@@ -1,0 +1,32 @@
+# Sistema / editores
+.DS_Store
+Thumbs.db
+*~
+.~lock.*#
+~$*
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+.env
+
+# LaTeX (auxiliares)
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+
+# Dados grandes
+*cache
+*.parquet
+*.zip

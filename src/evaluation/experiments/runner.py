@@ -1,0 +1,68 @@
+"""Execução de rodadas individuais e planejamento do que falta rodar.
+
+Protocolo experimental do trabalho (``docs/moodle/trabalho/criterios_avaliacao.md``):
+cada metaheurística roda 10 vezes em cada uma das 13 instâncias, com sementes
+distintas (0 a 9) e parada em ``J`` segundos. A semente controla toda a
+aleatoriedade da rodada (construtiva e metaheurística), então qualquer rodada
+pode ser reproduzida a partir de ``(instância, MH, semente)``, a menos do número
+de iterações, que depende da velocidade da máquina.
+"""
+
+from collections.abc import Iterable
+from pathlib import Path
+
+from src.domain.instance import Instance
+from src.evaluation.experiments.catalog import executar_metaheuristica
+from src.evaluation.experiments.run_records import RegistroRodada, caminho_rodada
+from src.utils.instance_reader import carregar_instancia
+from src.utils.paths import DIR_RODADAS
+
+
+def tempo_limite_padrao(inst: Instance) -> float:
+    """Critério de parada do trabalho: tantos segundos quantas forem as facilidades."""
+    return float(inst.J)
+
+
+def executar_rodada(
+    instancia: str,
+    mh: str,
+    semente: int,
+    fator_tempo: float = 1.0,
+    diretorio: Path = DIR_RODADAS,
+) -> RegistroRodada:
+    """Executa uma rodada, confere a solução e grava o registro.
+
+    Args:
+        instancia: nome da instância (por exemplo, ``"I_50"``).
+        mh: sigla da metaheurística (ver ``METAHEURISTICAS`` em ``catalog.py``).
+        semente: semente da rodada.
+        fator_tempo: multiplica o tempo limite (``1.0`` = J segundos, como no
+            trabalho; valores menores servem para testes rápidos).
+        diretorio: onde gravar o registro.
+
+    Returns:
+        O registro gravado.
+
+    """
+    inst = carregar_instancia(instancia)
+    tempo = tempo_limite_padrao(inst) * fator_tempo
+    resultado = executar_metaheuristica(mh, inst, semente, tempo)
+    registro = RegistroRodada.de_resultado(inst, mh, semente, tempo, resultado)
+    registro.salvar(diretorio)
+    return registro
+
+
+def rodadas_pendentes(
+    instancias: Iterable[str],
+    mhs: Iterable[str],
+    sementes: Iterable[int],
+    diretorio: Path = DIR_RODADAS,
+) -> list[tuple[str, str, int]]:
+    """Combinações ``(instância, MH, semente)`` que ainda não têm registro gravado."""
+    pendentes = []
+    for inst in instancias:
+        for mh in mhs:
+            for s in sementes:
+                if not caminho_rodada(inst, mh, s, diretorio).exists():
+                    pendentes.append((inst, mh, s))
+    return pendentes
