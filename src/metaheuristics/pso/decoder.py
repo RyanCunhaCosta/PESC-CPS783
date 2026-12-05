@@ -87,6 +87,22 @@ class Decodificador:
 
         """
         aberta = self.representacao.sortear_abertura(posicao, rng)
+        return self.decodificar_abertura(aberta, posicao)
+
+    def decodificar_abertura(self, aberta: NDArray[np.bool_], posicao: NDArray[np.float64]) -> tuple[Solucao, Aptidao]:
+        """Gera a solução a partir de uma abertura já definida (sem sorteio).
+
+        Usado pelo PSO binário (a abertura vem de ``sig(v)``) e pelo path relinking (a abertura é um ponto do
+        caminho entre duas soluções). A prioridade dos clientes, quando existe, vem de ``posicao``.
+
+        Args:
+            aberta: vetor ``(J,)`` com as facilidades a abrir.
+            posicao: posição de onde se lê a prioridade dos clientes (ou só o bloco de abertura, ignorado).
+
+        Returns:
+            A solução e a sua aptidão ``(demanda não atendida, custo)``.
+
+        """
         ordem = np.ascontiguousarray(self.representacao.ordem_clientes(posicao), dtype=np.int64)
         y, X, falta, custo = alocar(
             aberta,

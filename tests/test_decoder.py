@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
-from referencia_decodificador import DecodificadorReferencia
+from reference_decoder import DecodificadorReferencia
 
 from src.evaluation.solution.feasibility import verificar_viabilidade
 from src.evaluation.solution.objective import avaliacao

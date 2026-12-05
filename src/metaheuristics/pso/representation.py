@@ -52,18 +52,29 @@ class Representacao:
 
     """
 
-    def __init__(self, inst: Instance, usar_prioridade: bool) -> None:
+    def __init__(self, inst: Instance, usar_prioridade: bool, ordem_fixa: str = "demanda") -> None:
         """Prepara a representação.
 
         Args:
             inst: instância.
             usar_prioridade: ``True`` para incluir o bloco de prioridade.
+            ordem_fixa: ordem de atendimento sem o bloco de prioridade: ``"demanda"`` (maior demanda primeiro) ou
+                ``"custo"`` (cliente com o menor custo mínimo de transporte, ``min_j c_ij``, primeiro). A de custo
+                imita a gulosa, que atende os clientes mais baratos antes.
+
+        Raises:
+            ValueError: se a ordem fixa for desconhecida.
 
         """
         self.inst = inst
         self.usar_prioridade = usar_prioridade
         self.dimensao = inst.J + inst.I if usar_prioridade else inst.J
-        self._ordem_fixa = np.argsort(-inst.demandas, kind="stable")
+        if ordem_fixa == "demanda":
+            self._ordem_fixa = np.argsort(-inst.demandas, kind="stable")
+        elif ordem_fixa == "custo":
+            self._ordem_fixa = np.argsort(inst.custos_transporte.min(axis=1), kind="stable")
+        else:
+            raise ValueError(f"Ordem fixa desconhecida: {ordem_fixa}")
 
     def sortear_abertura(self, posicao: NDArray[np.float64], rng: np.random.Generator) -> NDArray[np.bool_]:
         """Sorteia ``y``: a facilidade ``j`` abre se ``sigmoide(x_j) > r``, ``r ~ U(0, 1)``."""

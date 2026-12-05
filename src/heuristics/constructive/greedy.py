@@ -3,7 +3,7 @@ r"""Heurística construtiva gulosa do enunciado.
 Abre as facilidades em ordem crescente de custo fixo por unidade de capacidade.
 Cada facilidade aberta atende os clientes do mais barato para o mais caro (custo
 de transporte), sem juntar clientes em conflito, até esgotar a capacidade.
-É a mesma regra do notebook do Renan (``busca_tabu_renan_v2.ipynb``).
+É a mesma regra do notebook do Renan (``tabu_search_renan_v2.ipynb``).
 
 Justificativa: $f_j / s_j$ é o custo fixo por unidade de capacidade, então
 abrir primeiro as facilidades com a menor razão tende a pagar pouco custo fixo
@@ -24,6 +24,15 @@ import numpy as np
 from src.domain.instance import Instance
 from src.domain.solution import Solucao
 from src.heuristics.constructive.allocation import construir_por_ordem
+
+
+def gulosa(inst: Instance, semente: int) -> Solucao:
+    """Construtiva gulosa no formato dos experimentos, ``(inst, semente) -> Solucao``.
+
+    A gulosa é determinística, então a semente não é usada; ela existe só para que
+    todas as construtivas tenham a mesma assinatura.
+    """
+    return solucao_gulosa(inst)
 
 
 def solucao_gulosa(inst: Instance) -> Solucao:

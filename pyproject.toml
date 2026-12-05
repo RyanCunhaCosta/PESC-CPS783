@@ -14,6 +14,7 @@ dependencies = [
     "numpy>=2.0",
     "pandas>=2.2",
     "scipy>=1.13",
+    "tqdm>=4.70.1",
 ]
 
 [dependency-groups]
@@ -27,8 +28,10 @@ dev = [
 ]
 
 [project.scripts]
-cflp-rodar = "src.evaluation.experiments.cli:rodar"
-cflp-tabela = "src.evaluation.experiments.cli:tabela"
+cflp-run = "src.evaluation.campaign.cli:run"
+cflp-table = "src.evaluation.campaign.cli:table"
+cflp-variants = "src.evaluation.campaign.cli:variants"
+cflp-diff = "src.evaluation.campaign.cli:diff"
 
 [build-system]
 requires = ["hatchling"]
@@ -44,7 +47,7 @@ pythonpath = [".", "tests"]
 [tool.ruff]
 line-length = 120
 target-version = "py311"
-extend-exclude = ["notebooks/historico", "docs"]
+extend-exclude = ["notebooks/history", "docs"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "D"]
@@ -52,6 +55,7 @@ ignore = ["D105", "D107", "D203", "D213", "D401", "D415", "E741", "UP007"]  # D4
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["D"]
+"experiments/**" = ["D103"]
 
 [tool.mypy]
 python_version = "3.11"

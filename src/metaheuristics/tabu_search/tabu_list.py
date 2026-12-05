@@ -57,6 +57,6 @@ class ListaTabu:
         """``True`` se o movimento está proibido."""
         if movimento in self.itens:
             return True
-        if len(movimento) == 4:
+        if len(movimento) >= 4:
             return movimento_equivalente(movimento) in self.itens
         return False

@@ -7,7 +7,9 @@ Percorre três vizinhanças e aplica cada movimento assim que ele reduz o custo
 
 1. realocação (N1), ``neighborhoods/relocation.py``;
 2. troca completa (N2), ``neighborhoods/swap.py``;
-3. troca parcial, ``neighborhoods/partial_swap.py``.
+3. troca parcial, ``neighborhoods/partial_swap.py``;
+4. opcionalmente, fechamento de facilidade (``fechar_facilidade``): realoca toda a demanda de uma facilidade para as
+   outras abertas e a fecha, se isso reduzir o custo (custo fixo menos o aumento de transporte).
 
 As passadas se repetem até nenhuma melhorar ou até ``max_passadas``. O resultado
 é um ótimo local em relação às três vizinhanças (se a busca não parar antes por
@@ -47,7 +49,7 @@ import numpy as np
 
 from src.domain.instance import Instance
 from src.domain.solution import Solucao
-from src.heuristics.local_search.first_improvement_kernel import realocar_cliente, trocar_a_partir_de
+from src.heuristics.local_search.first_improvement_kernel import fechar_facilidade, realocar_cliente, trocar_a_partir_de
 from src.utils.timing import passou_do_prazo
 
 
@@ -56,15 +58,18 @@ def busca_local(
     inst: Instance,
     max_passadas: int = 5,
     prazo: float | None = None,
+    fechamento: bool = False,
 ) -> Solucao:
-    """Melhora uma solução viável com N1, N2 e troca parcial (primeira melhora).
+    """Melhora uma solução viável com N1, N2 e troca parcial (primeira melhora), e opcionalmente fechamento.
 
     Args:
         solucao: solução viável de partida (não é alterada).
         inst: instância.
-        max_passadas: número máximo de passadas pelas três vizinhanças.
+        max_passadas: número máximo de passadas pelas vizinhanças.
         prazo: instante (``time.perf_counter()``) em que a busca deve parar,
             mesmo no meio de uma passada. ``None`` desliga o prazo.
+        fechamento: se ``True``, cada passada termina tentando fechar cada facilidade aberta
+            (``fechar_facilidade``, no núcleo compilado).
 
     Returns:
         Uma nova solução, viável e com custo menor ou igual ao da entrada.
@@ -105,6 +110,13 @@ def busca_local(
             if trocar_a_partir_de(f1, X, C, cap, carga, bloqueio, conflito, membros, n_membros, posicao,
                                   vizinhos, n_vizinhos):
                 melhorou = True
+        if fechamento:
+            for f in range(inst.J):  # fechamento: realoca toda a demanda de f e a fecha, se compensar
+                if passou_do_prazo(prazo):
+                    return Solucao(y, X)
+                if fechar_facilidade(f, y, X, C, F, cap, carga, bloqueio, membros, n_membros, posicao,
+                                     vizinhos, n_vizinhos):
+                    melhorou = True
         if not melhorou:
             break
     return Solucao(y, X)

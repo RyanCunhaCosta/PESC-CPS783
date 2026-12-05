@@ -1,69 +1,196 @@
-"""Rodadas, registro em disco e tabela-resumo."""
+"""Estrutura dos arquivos de ``experiments/variants/``: molde, nomes e coerência com a taxonomia."""
 
 from __future__ import annotations
 
-from pathlib import Path
+import re
+from types import ModuleType
 
-import pandas as pd
 import pytest
 
-from src.evaluation.experiments.catalog import METAHEURISTICAS
-from src.evaluation.experiments.run_records import carregar_rodadas
-from src.evaluation.experiments.runner import executar_rodada, rodadas_pendentes
-from src.evaluation.experiments.summary_table import tabela_markdown, tabela_resumo
+from src.evaluation.campaign.catalog import (
+    EXPERIMENTOS,
+    METAHEURISTICAS,
+    PLANEJADOS,
+    TODOS,
+    carregar_experimentos,
+    executar_metaheuristica,
+)
+from src.heuristics.constructive import aleatoria, demanda, gulosa
+from src.metaheuristics.pso.parameters import ParametrosPSO
+from src.metaheuristics.tabu_search.parameters import ParametrosTS
+from src.utils.paths import RAIZ
+
+CONSTRUTIVAS = {"G": gulosa, "D": demanda, "R": aleatoria}
+CONSTRUTIVAS_DA_TAXONOMIA = {"G", "D", "R"}
+ESTRUTURAS_PSO = {"Y": (False, False), "YP": (True, False), "YPL": (True, True)}
+INERCIAS = {"w_9to4_lin", "w_9to4_exp", "w_9to4_quad", "w_7_const", "w_adapt"}
+EXTRAS = {"bin_vel", "coef_lin", "close", "n22", "ord_cost", "restart", "relink"}
+LINHAS_OBRIGATORIAS = ("Hipótese:", "Baseline:", "Diferença:", "Autor:")
+SECOES_OBRIGATORIAS = ("Nocional", "Objetivo", "Referências")
+SECOES_DO_ESQUELETO = ("Configuração prevista", "Pendente")
 
 
-def test_rodadas_gravadas_e_tabela(tmp_path: Path) -> None:
-    for mh in METAHEURISTICAS:
-        for semente in range(2):
-            registro = executar_rodada("I_50", mh, semente, fator_tempo=0.01, diretorio=tmp_path)
-            assert registro.viavel, registro.violacoes
-    assert rodadas_pendentes(["I_50"], list(METAHEURISTICAS), range(2), tmp_path) == []
-
-    tabela = tabela_resumo(carregar_rodadas(tmp_path))
-    assert tabela["MH"].tolist() == list(METAHEURISTICAS)
-    assert (tabela["Best"] <= tabela["Max"]).all()
-    assert (tabela["Best"] <= tabela["BIni"]).all()
-    assert "| I_50 | TS |" in tabela_markdown(tabela)
-
-
-def test_tabela_calcula_metricas_do_enunciado() -> None:
-    rodadas = pd.DataFrame(
-        {
-            "instancia": ["I_50"] * 3,
-            "mh": ["TS"] * 3,
-            "viavel": [True] * 3,
-            "custo_inicial": [1600, 1524, 1700],
-            "custo": [1466, 1500, 1530],
-            "tempo_ate_melhor": [1.0, 2.0, 3.0],
+def _campos(nome: str) -> dict[str, object]:
+    """Decompõe um nome canônico nos campos da taxonomia."""
+    partes = nome.split("-")
+    construtiva, algoritmo = partes[0], partes[1]
+    if algoritmo == "PSO":
+        return {
+            "construtiva": construtiva,
+            "algoritmo": algoritmo,
+            "estrutura": partes[2],
+            "inercia": partes[3],
+            "extras": partes[4:],
         }
-    )
-    linha = tabela_resumo(rodadas).iloc[0]
-    assert linha["BIni"] == 1524 and linha["Best"] == 1466 and linha["Max"] == 1530
-    assert linha["Gap"] == pytest.approx(100 * (1524 - 1466) / 1466)
-    assert linha["Avg"] == pytest.approx(1498.6667, abs=1e-3)
-    assert linha["AvgT"] == pytest.approx(2.0)
+    return {"construtiva": construtiva, "algoritmo": algoritmo, "extras": partes[2:]}
 
 
-def test_linha_de_comando(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    from src.evaluation.experiments.cli import main
+def _arquivo(modulo: ModuleType) -> str:
+    return modulo.__name__.split(".")[-1]
 
-    runs, tabelas = tmp_path / "runs", tmp_path / "tabelas"
-    main(
-        [
-            "rodar",
-            "--instancias",
-            "I_50",
-            "--mh",
-            "TS",
-            "--sementes",
-            "1",
-            "--fator-tempo",
-            "0.01",
-            "--saida",
-            str(runs),
-        ]
-    )
-    main(["tabela", "--rodadas", str(runs), "--saida", str(tabelas)])
-    assert (tabelas / "resumo.csv").exists() and (tabelas / "resumo.md").exists()
-    assert "| I_50 | TS |" in capsys.readouterr().out
+
+def _linha(modulo: ModuleType, prefixo: str) -> str:
+    """Valor de uma linha ``Chave: valor`` do docstring."""
+    doc = modulo.__doc__ or ""
+    return next(linha.split(":", 1)[1].strip() for linha in doc.splitlines() if linha.startswith(prefixo))
+
+
+# ---------------------------------------------------------------------------
+# Todos os arquivos (implementados e planejados)
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("nome", list(TODOS))
+def test_arquivo_bate_com_o_nome(nome: str) -> None:
+    assert _arquivo(TODOS[nome]) == nome.lower().replace("-", "_")
+
+
+@pytest.mark.parametrize("nome", list(TODOS))
+def test_nome_segue_a_taxonomia(nome: str) -> None:
+    campos = _campos(nome)
+    assert campos["construtiva"] in CONSTRUTIVAS_DA_TAXONOMIA
+    assert campos["algoritmo"] in ("TS", "PSO")
+    extras = campos["extras"]
+    assert extras == sorted(extras), "os extras devem estar em ordem alfabética"
+    assert set(extras) <= EXTRAS, f"extra desconhecido: {set(extras) - EXTRAS}"
+    assert re.fullmatch(r"[A-Za-z0-9_-]+", nome), "o nome vira nome de pasta: só letras, números, _ e -"
+    if campos["algoritmo"] == "PSO":
+        assert campos["estrutura"] in ESTRUTURAS_PSO
+        assert campos["inercia"] in INERCIAS
+
+
+@pytest.mark.parametrize("nome", list(TODOS))
+def test_docstring_documenta_o_experimento(nome: str) -> None:
+    doc = TODOS[nome].__doc__ or ""
+    linhas = [linha.strip() for linha in doc.splitlines()]
+    for prefixo in LINHAS_OBRIGATORIAS:
+        assert any(linha.startswith(prefixo) for linha in linhas), f"{nome}: falta a linha '{prefixo}'"
+    for secao in SECOES_OBRIGATORIAS:
+        assert secao in linhas, f"{nome}: falta a seção '{secao}'"
+
+
+@pytest.mark.parametrize("nome", list(TODOS))
+def test_baseline_existe(nome: str) -> None:
+    baseline = _linha(TODOS[nome], "Baseline:")
+    assert baseline == "n/a" or baseline in TODOS, f"{nome}: baseline '{baseline}' não é um experimento"
+    assert baseline != nome
+
+
+@pytest.mark.parametrize("nome", list(TODOS))
+def test_hipotese_existe_em_docs(nome: str) -> None:
+    hipotese = _linha(TODOS[nome], "Hipótese:")
+    if hipotese.startswith("nenhuma"):
+        return
+    codigo = hipotese.split()[0]
+    assert re.fullmatch(r"H\d+", codigo), f"{nome}: hipótese '{hipotese}' fora do formato H#"
+    texto = (RAIZ / "experiments" / "hypotheses.md").read_text(encoding="utf-8")
+    assert f"| {codigo} |" in texto, f"{nome}: {codigo} não está em experiments/hypotheses.md"
+
+
+def test_nomes_unicos_e_ordenados() -> None:
+    assert len(set(TODOS)) == len(TODOS)
+    assert list(TODOS) == sorted(TODOS, key=str.lower)
+    assert list(carregar_experimentos()) == list(TODOS)
+
+
+def test_modelo_nao_e_carregado() -> None:
+    assert all(not _arquivo(modulo).startswith("_") for modulo in TODOS.values())
+
+
+def test_implementados_e_planejados_particionam_o_catalogo() -> None:
+    assert set(EXPERIMENTOS) | set(PLANEJADOS) == set(TODOS)
+    assert not set(EXPERIMENTOS) & set(PLANEJADOS)
+    assert METAHEURISTICAS == list(EXPERIMENTOS)
+
+
+# ---------------------------------------------------------------------------
+# Variantes implementadas
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("nome", METAHEURISTICAS)
+def test_modulo_tem_o_molde(nome: str) -> None:
+    modulo = EXPERIMENTOS[nome]
+    for atributo in ("NOME", "CONSTRUTIVA", "PARAMETROS", "executar"):
+        assert hasattr(modulo, atributo), f"{_arquivo(modulo)}.py não define {atributo}"
+    assert callable(modulo.CONSTRUTIVA) and callable(modulo.executar)
+    assert getattr(modulo, "IMPLEMENTADO", True) is True
+
+
+@pytest.mark.parametrize("nome", METAHEURISTICAS)
+def test_construtiva_e_parametros_batem_com_o_nome(nome: str) -> None:
+    modulo, campos = EXPERIMENTOS[nome], _campos(nome)
+    assert modulo.CONSTRUTIVA is CONSTRUTIVAS[str(campos["construtiva"])]
+    extras = set(campos["extras"])
+    if campos["algoritmo"] == "TS":
+        p = modulo.PARAMETROS
+        assert isinstance(p, ParametrosTS)
+        assert p.vizinhanca_n22 == ("n22" in extras)
+        assert (p.relink_periodo is not None) == ("relink" in extras)
+        return
+    p = modulo.PARAMETROS
+    assert isinstance(p, ParametrosPSO)
+    prioridade, busca_local = ESTRUTURAS_PSO[str(campos["estrutura"])]
+    assert (p.usar_prioridade, p.busca_local) == (prioridade, busca_local)
+    inercia = str(campos["inercia"])
+    if inercia.startswith("w_9to4_"):
+        assert (p.w_inicial, p.w_final) == (0.9, 0.4) and p.forma_inercia == inercia.removeprefix("w_9to4_")
+    elif inercia == "w_7_const":
+        assert (p.w_inicial, p.w_final) == (0.7, 0.7) and p.forma_inercia == "lin"
+    elif inercia == "w_adapt":
+        assert p.forma_inercia == "adapt"
+    # cada extra do nome liga exatamente o campo correspondente (e os que não estão no nome ficam desligados)
+    assert (p.c1_final != p.c1 or p.c2_final != p.c2) == ("coef_lin" in extras)
+    assert (p.ordem_fixa == "custo") == ("ord_cost" in extras)
+    assert p.abertura_por_velocidade == ("bin_vel" in extras)
+    assert p.fechamento_na_busca_local == ("close" in extras)
+    assert (p.reinicio_limite is not None) == ("restart" in extras)
+    assert (p.relink_periodo is not None) == ("relink" in extras)
+
+
+@pytest.mark.parametrize("nome", METAHEURISTICAS)
+def test_parada_so_por_tempo(nome: str) -> None:
+    p = EXPERIMENTOS[nome].PARAMETROS
+    limites = [p.max_iter, getattr(p, "max_sem_melhoria", None), getattr(p, "max_iter_sem_melhoria", None)]
+    assert all(limite is None for limite in limites)
+
+
+# ---------------------------------------------------------------------------
+# Variantes planejadas (esqueletos)
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("nome", PLANEJADOS)
+def test_esqueleto_documenta_configuracao_e_pendencias(nome: str) -> None:
+    doc = TODOS[nome].__doc__ or ""
+    linhas = [linha.strip() for linha in doc.splitlines()]
+    for secao in SECOES_DO_ESQUELETO:
+        assert secao in linhas, f"{nome}: falta a seção '{secao}'"
+    assert _linha(TODOS[nome], "Status:").startswith("planejada")
+
+
+@pytest.mark.parametrize("nome", PLANEJADOS)
+def test_esqueleto_nao_roda(nome: str) -> None:
+    assert TODOS[nome].IMPLEMENTADO is False
+    with pytest.raises(KeyError, match="planejada"):
+        executar_metaheuristica(nome, None, 0, 1.0)  # type: ignore[arg-type]

@@ -14,30 +14,30 @@ Consultado em: 2026-11-22
 
 | Tema | Item no Moodle | Arquivo local |
 |---|---|---|
-| 1. Introdução ao Curso | Introdução ao Curso (slides) | `aulas/01_tema1_introducao_curso.pdf` |
-| 2. Algoritmos Gulosos | Algoritmos Gulosos (slides) | `aulas/02_tema2_algoritmos_gulosos_agm_k01_tsp.pdf` |
-| 2 | Different Approaches to Solve the 0/1 Knapsack Problem (leitura) | `material/02_leitura_knapsack_01_abordagens.pdf` |
-| 2 | Heuristics for the Traveling Salesman Problem (leitura) | `material/02_leitura_heuristicas_tsp.pdf` |
-| 3. Introdução às Metaheurísticas | Introdução às MHs (slides) | `aulas/03_tema3_introducao_metaheuristicas.pdf` |
-| 3 | MHs in Combinatorial Optimization – Blum & Roli 2003 (leitura) | `material/03_leitura_blum_roli_2003_mhs_otimizacao_combinatoria.pdf` |
-| 4. Simulated Annealing | SA (slides) | `aulas/04_tema4_simulated_annealing.pdf` |
-| 4 | Artigo do Hajek 1988 (leitura) | `material/04_leitura_hajek_1988.pdf` |
-| 4 | Implementação do SA para a Mochila 0-1 (notebook) | `material/04_sa_mochila_0_1.ipynb` |
-| 5. Iterated Local Search | ILS (slides) | `aulas/05_tema5_iterated_local_search.pdf` |
-| 5 | Chapter 11 – Iterated Local Search (leitura) | `material/05_leitura_ils_handbook_mh_cap11.pdf` |
-| 6. Variable Neighborhood Search | VNS (slides) | `aulas/06_tema6_variable_neighborhood_search.pdf` |
-| 6 | Artigo VNS – Mladenović & Hansen 1997 (leitura) | `material/06_leitura_mladenovic_hansen_1997_vns.pdf` |
-| 7. Adaptive Large Neighborhood Search | ALNS (slides) | `aulas/07_tema7_adaptive_large_neighborhood_search.pdf` |
-| 7 | Artigo Ropke & Pisinger 2006 (leitura) | `material/07_leitura_ropke_pisinger_2006_alns.pdf` |
-| 7 | Artigo Ropke & Pisinger 2007 (leitura) | `material/07_leitura_ropke_pisinger_2007_alns.pdf` |
-| 7 | Artigo Shaw 1997 (leitura) | `material/07_leitura_shaw_1997_lns.pdf` |
-| 8. Tabu Search | TS (slides) | `aulas/08_tema8_tabu_search.pdf` |
-| 9. GRASP | GRASP (slides, com Path Relinking) | `aulas/09_tema9_grasp_path_relinking.pdf` |
-| 10. Particle Swarm Optimization | PSO (slides) | `aulas/10_tema10_particle_swarm_optimization.pdf` |
-| 11. Genetic Algorithm | GA (slides) | `aulas/11_tema11_algoritmo_genetico.pdf` |
-| 12. Ant Colony Optimization | ACO (slides) | `aulas/12_tema12_ant_colony_optimization.pdf` |
-| Códigos para a Mochila 0-1 | MHs_Mochila01 (notebook com todas as MHs + tabela comparativa) | `material/mochila_01_mhs_comparativo.ipynb` |
-| Códigos para a Mochila 0-1 | Guloso_BL (guloso por densidade + busca local swap) | `material/mochila_01_guloso_busca_local.ipynb` |
+| 1. Introdução ao Curso | Introdução ao Curso (slides) | `lectures/01_tema1_introducao_curso.pdf` |
+| 2. Algoritmos Gulosos | Algoritmos Gulosos (slides) | `lectures/02_tema2_algoritmos_gulosos_agm_k01_tsp.pdf` |
+| 2 | Different Approaches to Solve the 0/1 Knapsack Problem (leitura) | `readings/02_leitura_knapsack_01_abordagens.pdf` |
+| 2 | Heuristics for the Traveling Salesman Problem (leitura) | `readings/02_leitura_heuristicas_tsp.pdf` |
+| 3. Introdução às Metaheurísticas | Introdução às MHs (slides) | `lectures/03_tema3_introducao_metaheuristicas.pdf` |
+| 3 | MHs in Combinatorial Optimization – Blum & Roli 2003 (leitura) | `readings/03_leitura_blum_roli_2003_mhs_otimizacao_combinatoria.pdf` |
+| 4. Simulated Annealing | SA (slides) | `lectures/04_tema4_simulated_annealing.pdf` |
+| 4 | Artigo do Hajek 1988 (leitura) | `readings/04_leitura_hajek_1988.pdf` |
+| 4 | Implementação do SA para a Mochila 0-1 (notebook) | `readings/04_sa_mochila_0_1.ipynb` |
+| 5. Iterated Local Search | ILS (slides) | `lectures/05_tema5_iterated_local_search.pdf` |
+| 5 | Chapter 11 – Iterated Local Search (leitura) | `readings/05_leitura_ils_handbook_mh_cap11.pdf` |
+| 6. Variable Neighborhood Search | VNS (slides) | `lectures/06_tema6_variable_neighborhood_search.pdf` |
+| 6 | Artigo VNS – Mladenović & Hansen 1997 (leitura) | `readings/06_leitura_mladenovic_hansen_1997_vns.pdf` |
+| 7. Adaptive Large Neighborhood Search | ALNS (slides) | `lectures/07_tema7_adaptive_large_neighborhood_search.pdf` |
+| 7 | Artigo Ropke & Pisinger 2006 (leitura) | `readings/07_leitura_ropke_pisinger_2006_alns.pdf` |
+| 7 | Artigo Ropke & Pisinger 2007 (leitura) | `readings/07_leitura_ropke_pisinger_2007_alns.pdf` |
+| 7 | Artigo Shaw 1997 (leitura) | `readings/07_leitura_shaw_1997_lns.pdf` |
+| 8. Tabu Search | TS (slides) | `lectures/08_tema8_tabu_search.pdf` |
+| 9. GRASP | GRASP (slides, com Path Relinking) | `lectures/09_tema9_grasp_path_relinking.pdf` |
+| 10. Particle Swarm Optimization | PSO (slides) | `lectures/10_tema10_particle_swarm_optimization.pdf` |
+| 11. Genetic Algorithm | GA (slides) | `lectures/11_tema11_algoritmo_genetico.pdf` |
+| 12. Ant Colony Optimization | ACO (slides) | `lectures/12_tema12_ant_colony_optimization.pdf` |
+| Códigos para a Mochila 0-1 | MHs_Mochila01 (notebook com todas as MHs + tabela comparativa) | `readings/mochila_01_mhs_comparativo.ipynb` |
+| Códigos para a Mochila 0-1 | Guloso_BL (guloso por densidade + busca local swap) | `readings/mochila_01_guloso_busca_local.ipynb` |
 | Trabalho Computacional | Grupos, enunciado (CFLP com conflitos) e solução inicial gulosa (páginas) | `trabalhos/.later/enunciado/enunciado_trabalho_computacional.md` |
 | Trabalho Computacional | Instância toy.txt | `data/inputs/toy.txt` |
 | Trabalho Computacional | Classe Instance e leitura do arquivo (notebook) | `trabalhos/.later/enunciado/classe_instance_leitura_entrada.ipynb` |

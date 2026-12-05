@@ -187,3 +187,90 @@ def trocar_a_partir_de(
                     melhorou = True
                     break
     return melhorou
+
+
+@numba.njit(cache=True)
+def fechar_facilidade(
+    f: int,
+    y: NDArray[np.int64],
+    X: NDArray[np.int64],
+    custos_transporte: NDArray[np.int64],
+    custos_fixos: NDArray[np.int64],
+    capacidades: NDArray[np.int64],
+    carga: NDArray[np.int64],
+    bloqueio: NDArray[np.int64],
+    membros: NDArray[np.int64],
+    n_membros: NDArray[np.int64],
+    posicao: NDArray[np.int64],
+    vizinhos: NDArray[np.int64],
+    n_vizinhos: NDArray[np.int64],
+) -> bool:
+    """Fechamento: tenta realocar toda a demanda da facilidade ``f`` para as outras abertas e fechá-la.
+
+    É um movimento composto: a realocação cliente a cliente (N1) só reduz o custo fixo quando a facilidade
+    esvazia, passando por estados piores que a primeira melhora rejeita. Aqui a demanda de cada cliente de ``f`` vai,
+    em partes se preciso, para as facilidades já abertas de menor custo de transporte que tenham capacidade livre e
+    nenhum cliente em conflito. O movimento só vale se toda a demanda coube e o custo total diminuiu
+    (``custo fixo de f`` menos o aumento de transporte). Caso contrário, tudo é desfeito.
+
+    Returns:
+        ``True`` se a facilidade foi fechada.
+
+    """
+    if y[f] == 0 or carga[f] == 0:
+        return False
+    n_facilidades = y.shape[0]
+    clientes = membros[f, :n_membros[f]].copy()
+    n = clientes.shape[0]
+    mov_c = np.empty(n * n_facilidades, dtype=np.int64)
+    mov_g = np.empty(n * n_facilidades, dtype=np.int64)
+    mov_q = np.empty(n * n_facilidades, dtype=np.int64)
+    n_mov = 0
+    delta = -custos_fixos[f]
+    coube = True
+    for idx in range(n):
+        c = clientes[idx]
+        resto = X[c, f]
+        while resto > 0:
+            destino = -1
+            custo_destino = 0
+            for g in range(n_facilidades):
+                if g == f or y[g] == 0 or carga[g] >= capacidades[g] or bloqueio[c, g] > 0:
+                    continue
+                if destino < 0 or custos_transporte[c, g] < custo_destino:
+                    destino = g
+                    custo_destino = custos_transporte[c, g]
+            if destino < 0:
+                coube = False
+                break
+            q = min(resto, capacidades[destino] - carga[destino])
+            X[c, f] -= q
+            X[c, destino] += q
+            carga[f] -= q
+            carga[destino] += q
+            _entrar(c, destino, membros, n_membros, posicao, bloqueio, vizinhos, n_vizinhos)
+            if X[c, f] == 0:
+                _sair(c, f, membros, n_membros, posicao, bloqueio, vizinhos, n_vizinhos)
+            mov_c[n_mov] = c
+            mov_g[n_mov] = destino
+            mov_q[n_mov] = q
+            n_mov += 1
+            delta += q * (custos_transporte[c, destino] - custos_transporte[c, f])
+            resto -= q
+        if not coube:
+            break
+    if coube and delta < 0:
+        y[f] = 0
+        return True
+    for m in range(n_mov - 1, -1, -1):  # desfaz, do último movimento para o primeiro
+        c = mov_c[m]
+        g = mov_g[m]
+        q = mov_q[m]
+        X[c, g] -= q
+        X[c, f] += q
+        carga[g] -= q
+        carga[f] += q
+        if X[c, g] == 0:
+            _sair(c, g, membros, n_membros, posicao, bloqueio, vizinhos, n_vizinhos)
+        _entrar(c, f, membros, n_membros, posicao, bloqueio, vizinhos, n_vizinhos)
+    return False

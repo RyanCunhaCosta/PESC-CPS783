@@ -30,6 +30,8 @@ class Enxame:
         gbest_x: melhor posição do enxame.
         gbest_apt: aptidão do gbest.
         gbest_sol: solução do gbest.
+        melhoras_pbest: quantas partículas melhoraram o pbest desde a última vez que o contador foi zerado
+            (o laço o zera a cada iteração; a inércia adaptativa usa a fração).
 
     """
 
@@ -63,6 +65,7 @@ class Enxame:
         self.gbest_x = x[g].copy()
         self.gbest_apt = self.pbest_apt[g]
         self.gbest_sol = self.solucoes[g]
+        self.melhoras_pbest = 0
 
     def atualizar(self, k: int, solucao: Solucao, aptidao: Aptidao) -> bool:
         """Registra a nova solução da partícula ``k`` e atualiza pbest e gbest.
@@ -80,10 +83,36 @@ class Enxame:
         if aptidao >= self.pbest_apt[k]:
             return False
         self.pbest_x[k], self.pbest_apt[k] = self.x[k].copy(), aptidao
+        self.melhoras_pbest += 1
         if aptidao >= self.gbest_apt:
             return False
         self.gbest_x, self.gbest_apt, self.gbest_sol = self.x[k].copy(), aptidao, solucao
         return True
+
+    def reiniciar(
+        self,
+        indices: list[int],
+        x: NDArray[np.float64],
+        v: NDArray[np.float64],
+        decodificadas: list[tuple[Solucao, Aptidao]],
+    ) -> None:
+        """Reinicializa as partículas ``indices`` com novas posições e velocidades.
+
+        A partícula passa a ter como pbest a própria posição nova. O gbest não muda, mesmo que a partícula que o
+        gerou seja reinicializada, porque ele é guardado à parte.
+
+        Args:
+            indices: partículas a reinicializar.
+            x: novas posições, uma linha por índice.
+            v: novas velocidades, uma linha por índice.
+            decodificadas: solução e aptidão de cada nova posição.
+
+        """
+        for linha, k in enumerate(indices):
+            self.x[k], self.v[k] = x[linha], v[linha]
+            solucao, aptidao = decodificadas[linha]
+            self.solucoes[k], self.aptidoes[k] = solucao, aptidao
+            self.pbest_x[k], self.pbest_apt[k] = x[linha].copy(), aptidao
 
     def custo_medio(self) -> float:
         """Custo médio das soluções atuais (para a curva de convergência)."""

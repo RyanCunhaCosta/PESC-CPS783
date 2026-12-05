@@ -1,7 +1,7 @@
 """Classe ``Instance``: dados de uma instância do CFLP com conflitos.
 
 A classe e suas validações seguem o notebook que a professora disponibilizou no
-Moodle (``docs/moodle/trabalho/classe_instance_leitura_entrada.ipynb``). Os nomes dos
+Moodle (``docs/moodle/assignment/classe_instance_leitura_entrada.ipynb``). Os nomes dos
 atributos foram mantidos para que o código continue reconhecível por quem conhece o
 original. Os acréscimos são o nome da instância e algumas estruturas derivadas dos
 conflitos, calculadas uma única vez no final do ``__init__`` e usadas pelos algoritmos.

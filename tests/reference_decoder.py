@@ -78,10 +78,10 @@ class DecodificadorReferencia:
                 if livres_abertas.any():
                     j = int(np.argmin(np.where(livres_abertas, C[i], self._sem_custo)))
                 else:
-                    livres_fechadas = livres & ~aberta
-                    if not livres_fechadas.any():
+                    livres_closedas = livres & ~aberta
+                    if not livres_closedas.any():
                         break  # nenhuma facilidade pode atender o cliente
-                    j = int(np.argmin(np.where(livres_fechadas, self._custo_abrir[i], np.inf)))
+                    j = int(np.argmin(np.where(livres_closedas, self._custo_abrir[i], np.inf)))
                     aberta[j] = True
                 q = min(falta[i], sobra[j])
                 X[i, j] += q

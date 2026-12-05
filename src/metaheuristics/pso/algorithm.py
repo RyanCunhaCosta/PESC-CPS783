@@ -2,7 +2,7 @@ r"""Laço principal do PSO (Otimização por Enxame de Partículas) com decodifi
 
 Pseudocódigo, seguindo o slide 18 do tema 10::
 
-    inicializar posições x_k e velocidades v_k ao acaso; x_0 <- gulosa       # representation.py
+    inicializar posições x_k e velocidades v_k ao acaso; x_0 <- construtiva  # representation.py
     decodificar cada x_k numa solução e avaliar                              # decoder.py
     pbest_k <- x_k;  gbest <- melhor pbest                                   # swarm.py
     enquanto o critério de parada não for atingido:
@@ -47,13 +47,14 @@ import numpy as np
 from src.domain.instance import Instance
 from src.domain.result import ResultadoBusca
 from src.evaluation.solution.objective import avaliacao
-from src.heuristics.constructive.greedy import solucao_gulosa
+from src.heuristics.constructive import Construtiva
 from src.heuristics.local_search.first_improvement import busca_local
+from src.heuristics.relinking import ArquivoElite, pontos_do_caminho
 from src.metaheuristics.pso.decoder import Decodificador
-from src.metaheuristics.pso.dynamics import inercia, mover_particula
+from src.metaheuristics.pso.dynamics import coeficientes, inercia, mover_particula
 from src.metaheuristics.pso.incumbent import MelhorDaRodada
 from src.metaheuristics.pso.parameters import ParametrosPSO
-from src.metaheuristics.pso.representation import Representacao
+from src.metaheuristics.pso.representation import Representacao, sigmoide
 from src.metaheuristics.pso.swarm import Enxame
 from src.metaheuristics.stopping import CriterioParada
 
@@ -63,8 +64,77 @@ def _refinar_gbest(
 ) -> None:
     """PSO híbrido: busca local na solução do gbest, se a variante usar e ela for viável."""
     if p.busca_local and enxame.gbest_apt[0] == 0:
-        sol = busca_local(enxame.gbest_sol, inst, p.passadas_busca_local, prazo)
+        sol = busca_local(enxame.gbest_sol, inst, p.passadas_busca_local, prazo, p.fechamento_na_busca_local)
         melhor.registrar((0, avaliacao(sol, inst)), sol, "busca local", iteracao)
+
+
+def _sortear_particulas(
+    n: int, D: int, J: int, p: ParametrosPSO, rng: np.random.Generator
+) -> tuple[np.ndarray, np.ndarray]:
+    """Posições e velocidades iniciais de ``n`` partículas.
+
+    Posições em ``U(-4, 4)`` e velocidades em ``U(-1, 1)``. No PSO binário (``abertura_por_velocidade``), o bloco de
+    abertura da posição é, em vez disso, um bit sorteado com probabilidade 1/2.
+    """
+    x = rng.uniform(-4, 4, (n, D))
+    v = rng.uniform(-1, 1, (n, D))
+    if p.abertura_por_velocidade:
+        x[:, :J] = (rng.random((n, J)) < 0.5).astype(float)
+    return x, v
+
+
+def _decodificar(
+    decodificador: Decodificador, x: np.ndarray, J: int, p: ParametrosPSO, rng: np.random.Generator
+) -> tuple:
+    """Decodifica uma posição: abertura sorteada por ``sig(x)`` ou, no PSO binário, o bit já guardado em ``x``."""
+    if p.abertura_por_velocidade:
+        return decodificador.decodificar_abertura(x[:J] > 0.5, x)
+    return decodificador.decodificar(x, rng)
+
+
+def _reiniciar_piores(
+    enxame: Enxame, decodificador: Decodificador, J: int, p: ParametrosPSO, rng: np.random.Generator
+) -> int:
+    """Reinicialização por estagnação: sorteia de novo a fração ``reinicio_fracao`` das piores partículas.
+
+    A partícula com o melhor pbest é preservada. Devolve quantas foram reinicializadas.
+    """
+    N, D = enxame.x.shape
+    n = int(p.reinicio_fracao * N)
+    melhor_pbest = min(range(N), key=lambda k: enxame.pbest_apt[k])
+    piores = sorted((k for k in range(N) if k != melhor_pbest), key=lambda k: enxame.aptidoes[k], reverse=True)[:n]
+    if not piores:
+        return 0
+    x, v = _sortear_particulas(len(piores), D, J, p, rng)
+    decodificadas = [_decodificar(decodificador, x[i], J, p, rng) for i in range(len(piores))]
+    enxame.reiniciar(piores, x, v, decodificadas)
+    return len(piores)
+
+
+def _relink(
+    arquivo: ArquivoElite,
+    enxame: Enxame,
+    decodificador: Decodificador,
+    melhor: MelhorDaRodada,
+    p: ParametrosPSO,
+    rng: np.random.Generator,
+    iteracao: int,
+) -> bool:
+    """Path relinking entre uma elite sorteada (origem) e a melhor elite (guia).
+
+    Os pontos intermediários do caminho no vetor de abertura são decodificados (com a prioridade dos clientes do
+    gbest). Devolve ``True`` se algum melhorou a melhor solução da rodada.
+    """
+    guia, origem = arquivo.melhor(), arquivo.sortear_origem(rng)
+    if guia is None or origem is None:
+        return False
+    melhorou = False
+    for y in pontos_do_caminho(origem, guia[1], rng, p.relink_pontos):
+        sol, apt = decodificador.decodificar_abertura(y, enxame.gbest_x)
+        if apt < melhor.aptidao:
+            melhor.registrar(apt, sol, "relink", iteracao)
+            melhorou = True
+    return melhorou
 
 
 def _linha_historico(iteracao: int, inicio: float, enxame: Enxame, melhor: MelhorDaRodada) -> dict[str, Any]:
@@ -81,8 +151,9 @@ def _linha_historico(iteracao: int, inicio: float, enxame: Enxame, melhor: Melho
 
 def pso(
     inst: Instance,
-    parametros: ParametrosPSO | None = None,
-    semente: int = 0,
+    parametros: ParametrosPSO,
+    construtiva: Construtiva,
+    semente: int,
     tempo_limite: float | None = None,
     guardar_historico: bool = False,
 ) -> ResultadoBusca:
@@ -90,9 +161,10 @@ def pso(
 
     Args:
         inst: instância.
-        parametros: configuração (ver ``variants.py``); ``None`` usa os valores
-            padrão de ``ParametrosPSO``.
-        semente: semente do gerador de números aleatórios.
+        parametros: configuração (todos os campos são declarados pelo experimento).
+        construtiva: ``(inst, semente) -> Solucao``; gera a partícula semente do enxame
+            inicial e define o BIni.
+        semente: semente do gerador de números aleatórios do enxame e da construtiva.
         tempo_limite: limite de tempo em segundos (``None`` = sem limite).
         guardar_historico: se ``True``, registra gbest, média e inviáveis por iteração.
 
@@ -104,24 +176,25 @@ def pso(
         ValueError: se nenhum critério de parada for informado.
 
     """
-    p = parametros if parametros is not None else ParametrosPSO()
+    p = parametros
     parada = CriterioParada(p.max_iter, p.max_sem_melhoria, tempo_limite)
     inicio = time.perf_counter()
     prazo = inicio + tempo_limite if tempo_limite is not None else None
     rng = np.random.default_rng(semente)
-    representacao = Representacao(inst, p.usar_prioridade)
+    representacao = Representacao(inst, p.usar_prioridade, p.ordem_fixa)
     decodificador = Decodificador(inst, representacao)
-    D, N = representacao.dimensao, p.n_particulas
+    D, N, J = representacao.dimensao, p.n_particulas, inst.J
 
-    # construtiva (BIni) e enxame inicial, com uma partícula na solução gulosa
-    gulosa = solucao_gulosa(inst)
-    custo_inicial = avaliacao(gulosa, inst)
-    x = rng.uniform(-4, 4, (N, D))
-    v = rng.uniform(-1, 1, (N, D))
-    x[0] = representacao.posicao_da_solucao(gulosa)
+    # construtiva (BIni) e enxame inicial, com uma partícula na solução da construtiva
+    semente_solucao = construtiva(inst, semente)
+    custo_inicial = avaliacao(semente_solucao, inst)
+    x, v = _sortear_particulas(N, D, J, p, rng)
+    x[0] = representacao.posicao_da_solucao(semente_solucao)
+    if p.abertura_por_velocidade:
+        x[0, :J] = (x[0, :J] > 0).astype(float)  # a semente guarda o bit (0 ou 1), não a posição contínua
     decodificadas = []
     for k in range(N):
-        decodificadas.append(decodificador.decodificar(x[k], rng))
+        decodificadas.append(_decodificar(decodificador, x[k], J, p, rng))
     enxame = Enxame(x, v, decodificadas)
 
     melhor = MelhorDaRodada(enxame.gbest_apt, enxame.gbest_sol, inicio)
@@ -132,27 +205,47 @@ def pso(
         historico.append(_linha_historico(0, inicio, enxame, melhor))
     iteracao = 0
     sem_melhoria = 0
+    taxa_sucesso = 0.0
+    reinicios = 0
+    arquivo = ArquivoElite(p.relink_elites)
+    relinks_melhores = 0
     while True:
         decorrido = time.perf_counter() - inicio
         motivo = parada.motivo_parada(iteracao, sem_melhoria, decorrido)
         if motivo is not None:
             break
         iteracao += 1
-        w = inercia(p, parada.fracao_decorrida(iteracao, decorrido))
+        fracao = parada.fracao_decorrida(iteracao, decorrido)
+        w = inercia(p, fracao, taxa_sucesso)
+        c1, c2 = coeficientes(p, fracao)
         gbest_melhorou = False
+        enxame.melhoras_pbest = 0
         for k in range(N):
-            enxame.x[k], enxame.v[k] = mover_particula(
-                enxame.x[k], enxame.v[k], enxame.pbest_x[k], enxame.gbest_x, w, p, rng
+            x_novo, v_novo = mover_particula(
+                enxame.x[k], enxame.v[k], enxame.pbest_x[k], enxame.gbest_x, w, c1, c2, p, rng
             )
-            sol, apt = decodificador.decodificar(enxame.x[k], rng)
+            if p.abertura_por_velocidade:  # PSO binário: o bit é sorteado com probabilidade sig(v)
+                x_novo[:J] = (sigmoide(v_novo[:J]) > rng.random(J)).astype(float)
+            enxame.x[k], enxame.v[k] = x_novo, v_novo
+            sol, apt = _decodificar(decodificador, enxame.x[k], J, p, rng)
+            if p.relink_periodo is not None:
+                arquivo.oferecer(apt, sol.y)
             if enxame.atualizar(k, sol, apt):
                 gbest_melhorou = True
                 melhor.registrar(apt, sol, "PSO", iteracao)
+        taxa_sucesso = enxame.melhoras_pbest / N
         if gbest_melhorou:
             _refinar_gbest(enxame, melhor, inst, p, prazo, iteracao)
             sem_melhoria = 0
         else:
             sem_melhoria += 1
+        if p.reinicio_limite is not None and sem_melhoria >= p.reinicio_limite:
+            if _reiniciar_piores(enxame, decodificador, J, p, rng):
+                reinicios += 1
+            sem_melhoria = 0
+        if p.relink_periodo is not None and iteracao % p.relink_periodo == 0:
+            if _relink(arquivo, enxame, decodificador, melhor, p, rng, iteracao):
+                relinks_melhores += 1
         if guardar_historico:
             historico.append(_linha_historico(iteracao, inicio, enxame, melhor))
 
@@ -166,5 +259,10 @@ def pso(
         tempo_ate_melhor=melhor.melhorias[-1].tempo if melhor.melhorias else float("nan"),
         melhorias=melhor.melhorias,
         historico=historico,
-        extras={"origem": melhor.origem, "parada": motivo},
+        extras={
+            "origem": melhor.origem,
+            "parada": motivo,
+            "reinicios": reinicios,
+            "relinks_melhores": relinks_melhores,
+        },
     )

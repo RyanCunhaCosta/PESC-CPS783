@@ -6,7 +6,7 @@ isso ``solucao_aleatoria_viavel`` sorteia de novo até obter uma solução viáv
 (na toy, cerca de 1 em cada 4 sorteios falha; nas instâncias do trabalho, que
 têm mais folga de capacidade, as falhas são raras).
 
-Papel nos experimentos: é a construtiva da Busca Tabu. Como a Busca Tabu é
+Papel nos experimentos: é a construtiva do ``R-TS``. Como a Busca Tabu é
 determinística, partir sempre da gulosa faria as 10 rodadas idênticas; partir de
 uma solução aleatória sorteada com a semente da rodada dá a diversidade de
 pontos de partida que as estatísticas (Avg, Std) pressupõem. O preço é um BIni
@@ -18,6 +18,11 @@ import numpy as np
 from src.domain.instance import Instance
 from src.domain.solution import Solucao
 from src.heuristics.constructive.allocation import construir_por_ordem
+
+
+def aleatoria(inst: Instance, semente: int) -> Solucao:
+    """Construtiva aleatória viável no formato dos experimentos, ``(inst, semente) -> Solucao``."""
+    return solucao_aleatoria_viavel(inst, np.random.default_rng(semente))
 
 
 def solucao_aleatoria(inst: Instance, rng: np.random.Generator) -> tuple[Solucao, int]:
