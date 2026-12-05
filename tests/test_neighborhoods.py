@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
-import referencia_renan as ref
+import reference_renan as ref
 
 from src.domain.instance import Instance
 from src.evaluation.solution.feasibility import eh_viavel

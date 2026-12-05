@@ -1,6 +1,6 @@
 """Execução de rodadas individuais e planejamento do que falta rodar.
 
-Protocolo experimental do trabalho (``docs/moodle/trabalho/criterios_avaliacao.md``):
+Protocolo experimental do trabalho (``docs/moodle/assignment/grading_criteria.md``):
 cada metaheurística roda 10 vezes em cada uma das 13 instâncias, com sementes
 distintas (0 a 9) e parada em ``J`` segundos. A semente controla toda a
 aleatoriedade da rodada (construtiva e metaheurística), então qualquer rodada
@@ -12,8 +12,8 @@ from collections.abc import Iterable
 from pathlib import Path
 
 from src.domain.instance import Instance
-from src.evaluation.experiments.catalog import executar_metaheuristica
-from src.evaluation.experiments.run_records import RegistroRodada, caminho_rodada
+from src.evaluation.campaign.catalog import executar_metaheuristica, parametros_do_experimento
+from src.evaluation.campaign.run_records import RegistroRodada, caminho_rodada
 from src.utils.instance_reader import carregar_instancia
 from src.utils.paths import DIR_RODADAS
 
@@ -21,6 +21,11 @@ from src.utils.paths import DIR_RODADAS
 def tempo_limite_padrao(inst: Instance) -> float:
     """Critério de parada do trabalho: tantos segundos quantas forem as facilidades."""
     return float(inst.J)
+
+
+def orcamento_de_tempo(instancia: str, fator_tempo: float = 1.0) -> float:
+    """Segundos que uma rodada nesta instância pode usar (J × fator), para estimar o tempo restante."""
+    return tempo_limite_padrao(carregar_instancia(instancia)) * fator_tempo
 
 
 def executar_rodada(
@@ -47,7 +52,7 @@ def executar_rodada(
     inst = carregar_instancia(instancia)
     tempo = tempo_limite_padrao(inst) * fator_tempo
     resultado = executar_metaheuristica(mh, inst, semente, tempo)
-    registro = RegistroRodada.de_resultado(inst, mh, semente, tempo, resultado)
+    registro = RegistroRodada.de_resultado(inst, mh, semente, tempo, resultado, parametros_do_experimento(mh))
     registro.salvar(diretorio)
     return registro
 

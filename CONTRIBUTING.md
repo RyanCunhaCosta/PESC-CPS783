@@ -17,61 +17,62 @@ Antes de começar, rode `uv run pytest` para confirmar que está tudo passando (
 
 | Quero criar... | Onde | Precisa registrar em |
 |---|---|---|
-| uma variante do PSO (outros parâmetros) | `src/metaheuristics/pso/variants.py` | nada além disso |
-| uma configuração da Busca Tabu | `src/evaluation/experiments/catalog.py` | `METAHEURISTICAS` e `executar_metaheuristica` |
-| uma heurística construtiva | `src/heuristics/constructive/<nome>.py` | na metaheurística que vai usá-la |
+| uma variante do PSO ou da Busca Tabu (outros parâmetros, outra construtiva) | `experiments/variants/<nome_canonico>.py` (copie `experiments/variants/_modelo.py`) | nada: o catálogo descobre o arquivo |
+| uma heurística construtiva | `src/heuristics/constructive/<nome>.py` | `constructive/__init__.py` e o `CONSTRUTIVA` de um arquivo de `experiments/variants/` |
 | um movimento de vizinhança | `src/heuristics/neighborhoods/<nome>.py` | `neighborhood.py` (TS) ou busca local |
-| uma metaheurística nova | `src/metaheuristics/<nome>/` | `catalog.py` |
+| uma metaheurística nova | `src/metaheuristics/<nome>/` | um arquivo em `experiments/variants/` |
 
-Tudo o que é registrado no catálogo passa a funcionar em `cflp-rodar --mh <SIGLA>` e aparece na tabela.
+Tudo o que está em `experiments/variants/` passa a funcionar em `cflp-run --variants <NOME>` e aparece na tabela.
+
+Comandos úteis para trabalhar com as variantes:
+
+```powershell
+uv run cflp-run --list                  # nome, status, hipótese e baseline de cada variante
+uv run cflp-run --hypothesis H9 --instances I_50 --seeds 2 --time-factor 0.1   # variantes da hipótese e baselines
+uv run cflp-diff G-PSO-YP-w_9to4_lin G-PSO-YPL-w_9to4_lin                 # o que muda entre duas configurações
+uv run cflp-variants                       # regenera experiments/index.md (rode depois de criar ou editar uma variante)
+```
 
 ## 1. Nova variante do PSO
 
-As variantes são combinações de parâmetros de `ParametrosPSO` (`src/metaheuristics/pso/parameters.py`, onde
-cada parâmetro está documentado). Para criar uma, acrescente uma entrada em `VARIANTES_PSO`:
+Cada variante é **um arquivo em `experiments/variants/`**. O nome do arquivo é o nome canônico da taxonomia
+(`experiments/taxonomy.md`) em minúsculas, com `-` trocado por `_` (por exemplo,
+`experiments/variants/g_pso_ypl_w_9to4_lin.py`). O arquivo segue sempre o mesmo molde:
 
-```python
-# src/metaheuristics/pso/variants.py
-VARIANTES_PSO: dict[str, ParametrosPSO] = {
-    "PSO-Y": ParametrosPSO(usar_prioridade=False, busca_local=False),
-    "PSO-P": ParametrosPSO(usar_prioridade=True, busca_local=False),
-    "PSO-H": ParametrosPSO(usar_prioridade=True, busca_local=True),
-    "PSO-H50": ParametrosPSO(usar_prioridade=True, busca_local=True, n_particulas=50),  # nova
-}
+1. docstring com `Hipótese`, `Baseline`, `Diferença`, `Autor` e as seções `Nocional`, `Objetivo` e `Referências`;
+2. `NOME`: o nome canônico;
+3. `CONSTRUTIVA`: `gulosa` ou `aleatoria` (`src/heuristics/constructive`), ambas com a assinatura `(inst, semente)`;
+4. `PARAMETROS`: `ParametrosPSO(...)` com **todos** os campos (não há valores padrão;
+   `src/metaheuristics/pso/parameters.py` documenta cada um);
+5. `executar(inst, semente, tempo_limite)`, que só junta as peças.
+
+Passos: copie `experiments/variants/_modelo.py` para o novo nome, preencha o docstring e os parâmetros, e rode
+
+```powershell
+uv run cflp-run --variants <NOME> --instances I_50 --seeds 2 --time-factor 0.1
 ```
 
-Pronto: `uv run cflp-rodar --mh PSO-H50 --instancias I_50 --sementes 2 --fator-tempo 0.1` já funciona.
-Atualize também a tabela da docstring de `variants.py`, explicando o que a variante testa.
+O catálogo (`src/evaluation/campaign/catalog.py`) descobre o arquivo sozinho. Os testes de
+`tests/test_experiments.py` conferem o molde: o arquivo bate com o nome, o nome segue a taxonomia, os parâmetros
+são do tipo certo e coerentes com o nome, a parada é só por tempo e o docstring está completo.
+
+**Variante só planejada.** Crie o arquivo com o docstring (mais `Status`, `Configuração prevista` e `Pendente`),
+`NOME` e `IMPLEMENTADO = False`, sem `CONSTRUTIVA`, `PARAMETROS` nem `executar`. Ela aparece em `PLANEJADOS` no
+catálogo e não roda. Para implementá-la, declare o molde completo e apague `IMPLEMENTADO = False`.
+
+Os exemplos prontos são `experiments/variants/g_pso_y_w_9to4_lin.py`, `g_pso_yp_w_9to4_lin.py` e
+`g_pso_ypl_w_9to4_lin.py` (a ablação Y, YP, YPL). Se a variação for um parâmetro ou componente novo (um perfil de
+inércia, um extra como `close`), defina antes o token na taxonomia e acrescente o campo em `ParametrosPSO`.
 
 ## 2. Nova configuração da Busca Tabu
 
-A TS não tem um dicionário de variantes; as configurações são casos em `catalog.py`. Exemplo de uma TS com lista
-tabu de tamanho 16:
+Mesmo molde, com `ParametrosTS(tamanho_lista_tabu, max_iter, max_iter_sem_melhoria)` em `PARAMETROS` e
+`busca_tabu(inst, PARAMETROS, CONSTRUTIVA, semente, tempo_limite)` em `executar`. Os exemplos são
+`experiments/variants/g_ts.py` (início guloso) e `experiments/variants/r_ts.py` (início aleatório). A parada dos experimentos é só por
+tempo: deixe `max_iter` e `max_iter_sem_melhoria` em `None`.
 
-```python
-# src/evaluation/experiments/catalog.py
-METAHEURISTICAS: list[str] = ["TS", "TS-16"] + list(VARIANTES_PSO)
-
-
-def executar_ts(inst: Instance, semente: int, tempo_limite: float | None,
-                tamanho_lista_tabu: int = 8) -> ResultadoBusca:
-    inicial = solucao_aleatoria_viavel(inst, np.random.default_rng(semente))
-    if tempo_limite is None:
-        return busca_tabu(inst, inicial, tamanho_lista_tabu=tamanho_lista_tabu)
-    return busca_tabu(inst, inicial, tamanho_lista_tabu=tamanho_lista_tabu,
-                      max_iter=None, max_iter_sem_melhoria=None, tempo_limite=tempo_limite)
-
-
-def executar_metaheuristica(sigla, inst, semente, tempo_limite=None):
-    if sigla == "TS":
-        return executar_ts(inst, semente, tempo_limite)
-    if sigla == "TS-16":
-        return executar_ts(inst, semente, tempo_limite, tamanho_lista_tabu=16)
-    ...
-```
-
-Os parâmetros disponíveis estão na assinatura de `busca_tabu` (`src/metaheuristics/tabu_search/algorithm.py`).
-Com limite de tempo, desligue sempre os limites de iterações, como acima: a parada do trabalho é só por tempo.
+Para testes e comparações com o notebook, `busca_tabu_de_solucao(inst, solucao_inicial, parametros)` parte de uma
+solução já pronta e aceita limites de iterações.
 
 ## 3. Nova heurística construtiva
 
@@ -114,8 +115,9 @@ Regras:
 - se for aleatória, receba `rng: np.random.Generator` e use só ele (veja `randomized.py`);
 - garanta que toda a demanda é atendida, ou trate o caso em que não é (sortear de novo, avisar, abortar).
 
-Para usá-la, troque a construtiva na metaheurística: na TS, em `executar_ts` (`catalog.py`); no PSO, em
-`pso` (`src/metaheuristics/pso/algorithm.py`, linha da `solucao_gulosa`). Lembre que isso muda o BIni da tabela.
+Para usá-la nos experimentos, ofereça também a forma `(inst, semente) -> Solucao` (como `gulosa` e `aleatoria`),
+exporte em `src/heuristics/constructive/__init__.py` e use no `CONSTRUTIVA` de um arquivo de `experiments/variants/`.
+Lembre que isso muda o BIni da tabela.
 Acrescente um teste em `tests/test_constructive.py` que confira que a solução é viável (`eh_viavel`).
 
 ## 4. Novo movimento de vizinhança
@@ -198,18 +200,17 @@ def minha_mh(inst: Instance, semente: int = 0, tempo_limite: float | None = None
     )
 ```
 
-Depois registre no catálogo (`src/evaluation/experiments/catalog.py`): acrescente a sigla em
-`METAHEURISTICAS` e um caso em `executar_metaheuristica` que chame `minha_mh(inst, semente,
-tempo_limite)`, desligando os limites de iterações quando houver `tempo_limite`. Acrescente testes em
+Depois crie um arquivo em `experiments/variants/` (a partir de `_modelo.py`) cujo `executar(inst, semente, tempo_limite)`
+chame `minha_mh(inst, semente, tempo_limite)`, com os limites de iterações desligados. Acrescente testes em
 `tests/test_metaheuristics.py` (por exemplo: na toy, a solução é viável e o custo é ≤ BIni).
 
 ## Antes de terminar
 
 - [ ] `uv run pytest` passa;
-- [ ] `uv run ruff check src tests` e `uv run mypy` sem erros;
+- [ ] `uv run ruff check src tests experiments` e `uv run mypy` sem erros;
 - [ ] o arquivo novo abre com uma docstring que explica o método;
-- [ ] um teste rápido roda: `uv run cflp-rodar --mh <SIGLA> --instancias I_50 --sementes 2 --fator-tempo 0.1`;
-- [ ] se mudou uma MH que já tem rodadas gravadas, use uma sigla nova (ou apague as rodadas antigas dela em
-      `data/outputs/runs/<SIGLA>/`), para a tabela não misturar versões;
-- [ ] nas comparações, rode todas as MHs com o mesmo `--processos`;
-- [ ] se a mudança afeta o que o notebook mostra, reexecute `notebooks/trabalho.ipynb`.
+- [ ] um teste rápido roda: `uv run cflp-run --variants <NOME> --instances I_50 --seeds 2 --time-factor 0.1`;
+- [ ] se mudou uma MH que já tem rodadas gravadas, use um nome novo (outro arquivo em `experiments/variants/`, ou apague as rodadas antigas dele em
+      `data/outputs/runs/<NOME>/`), para a tabela não misturar versões;
+- [ ] nas comparações, rode todas as MHs com o mesmo `--processes`;
+- [ ] se a mudança afeta o que o notebook mostra, reexecute `notebooks/assignment.ipynb`.

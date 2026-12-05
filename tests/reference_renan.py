@@ -1,4 +1,4 @@
-"""Cópia fiel da avaliação de vizinhança do notebook ``busca_tabu_renan_v2.ipynb``.
+"""Cópia fiel da avaliação de vizinhança do notebook ``tabu_search_renan_v2.ipynb``.
 
 Serve apenas de referência para os testes: a versão vetorizada em
 ``src/heuristics/neighborhoods`` precisa gerar exatamente os mesmos

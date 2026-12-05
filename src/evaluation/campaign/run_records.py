@@ -1,6 +1,6 @@
 """Registro em disco de cada rodada (um arquivo JSON por rodada).
 
-Cada rodada fica em ``data/outputs/runs/<MH>/<instância>/semente_<s>.json``. Guardar
+Cada rodada fica em ``data/outputs/runs/<MH>/<instância>/seed_<s>.json``. Guardar
 uma rodada por arquivo permite interromper e retomar os experimentos (que somam
 dezenas de horas), dividi-los entre computadores e refazer as tabelas a
 qualquer momento sem rodar nada de novo.
@@ -31,7 +31,7 @@ class RegistroRodada:
 
     Attributes:
         instancia: nome da instância.
-        mh: sigla da metaheurística.
+        mh: nome canônico da variante (o ``NOME`` do arquivo em ``experiments/variants/``).
         semente: semente da rodada.
         tempo_limite: limite de tempo usado (segundos).
         custo_inicial: custo da construtiva da rodada (base do BIni).
@@ -45,6 +45,8 @@ class RegistroRodada:
         y: facilidades abertas na melhor solução.
         alocacoes: entradas não nulas de ``X`` como ``[cliente, facilidade, quantidade]``.
         extras: informações específicas da metaheurística.
+        parametros: o ``PARAMETROS`` do experimento usado na rodada, como dicionário (vazio em
+            registros antigos que não o gravavam).
         data_hora: quando a rodada terminou.
 
     """
@@ -64,11 +66,18 @@ class RegistroRodada:
     y: list[int]
     alocacoes: list[list[int]]
     extras: dict[str, Any] = field(default_factory=dict)
+    parametros: dict[str, Any] = field(default_factory=dict)
     data_hora: str = field(default_factory=_agora)
 
     @classmethod
     def de_resultado(
-        cls, inst: Instance, mh: str, semente: int, tempo_limite: float | None, resultado: ResultadoBusca
+        cls,
+        inst: Instance,
+        mh: str,
+        semente: int,
+        tempo_limite: float | None,
+        resultado: ResultadoBusca,
+        parametros: dict[str, Any] | None = None,
     ) -> "RegistroRodada":
         """Monta o registro e confere a melhor solução com o verificador independente."""
         violacoes = verificar_viabilidade(resultado.solucao, inst)
@@ -97,6 +106,7 @@ class RegistroRodada:
             y=resultado.solucao.y.tolist(),
             alocacoes=alocacoes,
             extras=resultado.extras,
+            parametros=parametros if parametros is not None else {},
         )
 
     def salvar(self, diretorio: Path = DIR_RODADAS) -> Path:
@@ -109,7 +119,7 @@ class RegistroRodada:
 
 def caminho_rodada(instancia: str, mh: str, semente: int, diretorio: Path = DIR_RODADAS) -> Path:
     """Caminho do arquivo de uma rodada."""
-    return diretorio / mh / instancia / f"semente_{semente:02d}.json"
+    return diretorio / mh / instancia / f"seed_{semente:02d}.json"
 
 
 def carregar_rodadas(diretorio: Path = DIR_RODADAS) -> pd.DataFrame:
@@ -124,9 +134,11 @@ def carregar_rodadas(diretorio: Path = DIR_RODADAS) -> pd.DataFrame:
 
     """
     linhas = []
-    for arquivo in sorted(diretorio.glob("*/*/semente_*.json")):
+    for arquivo in sorted(diretorio.glob("*/*/seed_*.json")):
+        if arquivo.relative_to(diretorio).parts[0].startswith("_"):
+            continue  # pastas com _ (como _replaced) são só registro, não entram na tabela
         dados = json.loads(arquivo.read_text(encoding="utf-8"))
-        for chave in ("melhorias", "y", "alocacoes", "violacoes", "extras"):
+        for chave in ("melhorias", "y", "alocacoes", "violacoes", "extras", "parametros"):
             dados.pop(chave, None)
         linhas.append(dados)
     return pd.DataFrame(linhas)

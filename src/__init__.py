@@ -37,7 +37,7 @@ Pasta                               Conteúdo
 ``src/evaluation/solution``         avaliar uma solução: função objetivo, viabilidade, ótimo exato (MILP)
 ``src/heuristics``                  construtivas, vizinhanças e busca local
 ``src/metaheuristics``              critério de parada, Busca Tabu (ponto a ponto) e PSO (populacional)
-``src/evaluation/experiments``      protocolo do trabalho: catálogo, rodadas, registros JSON, tabela, comandos
+``src/evaluation/campaign``         protocolo do trabalho: catálogo, rodadas, registros JSON, tabela, comandos
 ``src/utils``                       caminhos, leitura das instâncias e conferência de prazo
 ==================================  ==========================================================
 
@@ -47,8 +47,8 @@ Fluxo de uma rodada
 2. gerar a solução inicial com uma construtiva (``src/heuristics/constructive``);
 3. executar a metaheurística até o critério de parada (``J`` segundos no trabalho);
 4. conferir a melhor solução com o verificador independente (``src/evaluation/solution/feasibility.py``);
-5. gravar o registro da rodada (``src/evaluation/experiments/run_records.py``) e, ao final, calcular a tabela
-   (``src/evaluation/experiments/summary_table.py``).
+5. gravar o registro da rodada (``src/evaluation/campaign/run_records.py``) e, ao final, calcular a tabela
+   (``src/evaluation/campaign/summary_table.py``).
 
 Referências gerais
 ------------------

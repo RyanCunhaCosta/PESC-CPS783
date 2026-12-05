@@ -21,7 +21,7 @@ from typing import Any
 
 import pandas as pd
 
-from src.evaluation.experiments.catalog import METAHEURISTICAS
+from src.evaluation.campaign.catalog import METAHEURISTICAS
 from src.utils.paths import INSTANCIAS_TRABALHO
 
 COLUNAS = ["Inst", "MH", "Rodadas", "Viáveis", "BIni", "Best", "Gap", "Max", "Avg", "Std", "AvgT"]
@@ -75,7 +75,7 @@ def tabela_resumo(rodadas: pd.DataFrame) -> pd.DataFrame:
 
     Args:
         rodadas: uma linha por rodada, como devolvido por ``carregar_rodadas``
-            (``src/evaluation/experiments/run_records.py``).
+            (``src/evaluation/campaign/run_records.py``).
 
     Returns:
         Uma linha por (instância, MH), com as colunas de ``COLUNAS``.

@@ -15,10 +15,13 @@ DIR_INSTANCIAS = RAIZ / "data" / "inputs"
 """Arquivos de instância (``I_50.txt`` a ``I_1000.txt`` e ``toy.txt``)."""
 
 DIR_RODADAS = RAIZ / "data" / "outputs" / "runs"
-"""Um arquivo JSON por rodada: ``<MH>/<instância>/semente_XX.json``."""
+"""Um arquivo JSON por rodada: ``<MH>/<instância>/seed_XX.json``.
+
+Pastas que começam por ``_`` (como ``_replaced/``, com rodadas substituídas guardadas só como registro) não são
+lidas pela tabela-resumo."""
 
 DIR_TABELAS = RAIZ / "data" / "outputs" / "tables"
-"""Tabelas-resumo geradas a partir das rodadas (``resumo.csv`` e ``resumo.md``)."""
+"""Tabelas-resumo geradas a partir das rodadas (``summary.csv`` e ``summary.md``)."""
 
 INSTANCIAS_TRABALHO: list[str] = [
     "I_50",

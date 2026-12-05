@@ -14,14 +14,18 @@ Pseudocódigo::
 
 A parada fica em ``src/metaheuristics/stopping.py``.
 
-Em relação ao notebook ``busca_tabu_renan_v2.ipynb``, a sequência de soluções
+Em relação ao notebook ``tabu_search_renan_v2.ipynb``, a sequência de soluções
 visitadas é idêntica (``tests/test_metaheuristics.py`` compara iteração a
 iteração). O que muda é a velocidade: a avaliação da vizinhança é vetorizada e
 as estruturas auxiliares são atualizadas incrementalmente, o que leva a
 iteração na I_1000 para cerca de 0,4 s.
 
-Parâmetros padrão: lista tabu de tamanho 8, 300 iterações ou 50 sem melhora
-(valores da v2). Nos experimentos, a parada é só por tempo.
+Os parâmetros (``ParametrosTS``) não têm valores padrão: cada experimento declara todos. A v2 usa
+lista tabu de tamanho 8, 300 iterações ou 50 sem melhora; nos experimentos, a parada é só por tempo.
+
+Há duas portas de entrada: ``busca_tabu`` recebe a construtiva e a semente e monta a solução
+inicial (é o que os experimentos usam); ``busca_tabu_de_solucao`` parte de uma solução já pronta
+(útil em testes e para comparar com o notebook).
 
 Referências: Glover, F. (1986). Future paths for integer programming and links
 to artificial intelligence. *Computers & Operations Research*, 13(5), 533-549.
@@ -31,34 +35,91 @@ Glover, F.; Laguna, M. (1997). *Tabu Search*. Kluwer.
 import time
 from typing import Any
 
+import numpy as np
+
 from src.domain.instance import Instance
 from src.domain.result import Melhoria, ResultadoBusca
 from src.domain.solution import Solucao
+from src.heuristics.constructive import Construtiva
 from src.heuristics.neighborhoods.neighborhood import aplicar_movimento, avaliar_vizinhanca
 from src.heuristics.neighborhoods.state import EstadoBusca
+from src.heuristics.relinking import ArquivoElite, pontos_do_caminho
+from src.metaheuristics.pso.decoder import Decodificador
+from src.metaheuristics.pso.representation import Representacao
 from src.metaheuristics.stopping import CriterioParada
+from src.metaheuristics.tabu_search.parameters import ParametrosTS
 from src.metaheuristics.tabu_search.selection import escolher_movimento
 from src.metaheuristics.tabu_search.tabu_list import ListaTabu
 
 
+def _relink(
+    arquivo: ArquivoElite,
+    decodificador: Decodificador,
+    melhor_custo: int,
+    parametros: ParametrosTS,
+    inst: Instance,
+    iteracao: int,
+) -> tuple[Solucao, int] | None:
+    """Path relinking entre uma elite sorteada e a melhor elite; devolve o melhor ponto que bata ``melhor_custo``.
+
+    Os pontos intermediários do caminho no vetor de abertura são decodificados com a ordem fixa por demanda. O
+    sorteio da elite de origem e da ordem das trocas usa uma semente derivada do custo da guia e da iteração, para a
+    busca continuar determinística.
+    """
+    guia = arquivo.melhor()
+    rng = np.random.default_rng([int(guia[0][1]) if guia is not None else 0, iteracao])
+    origem = arquivo.sortear_origem(rng)
+    if guia is None or origem is None:
+        return None
+    melhor: tuple[Solucao, int] | None = None
+    base = np.zeros(inst.J)
+    for y in pontos_do_caminho(origem, guia[1], rng, parametros.relink_pontos):
+        solucao, aptidao = decodificador.decodificar_abertura(y, base)
+        if aptidao[0] == 0 and aptidao[1] < melhor_custo and (melhor is None or aptidao[1] < melhor[1]):
+            melhor = (solucao, aptidao[1])
+    return melhor
+
+
 def busca_tabu(
     inst: Instance,
-    solucao_inicial: Solucao,
-    tamanho_lista_tabu: int = 8,
-    max_iter: int | None = 300,
-    max_iter_sem_melhoria: int | None = 50,
+    parametros: ParametrosTS,
+    construtiva: Construtiva,
+    semente: int,
     tempo_limite: float | None = None,
     guardar_historico: bool = False,
 ) -> ResultadoBusca:
-    """Executa a Busca Tabu a partir de uma solução viável.
+    """Executa a Busca Tabu a partir da solução devolvida pela construtiva.
+
+    Args:
+        inst: instância.
+        parametros: configuração da busca.
+        construtiva: ``(inst, semente) -> Solucao``; gera a solução inicial (e o BIni).
+        semente: semente passada à construtiva.
+        tempo_limite: limite de tempo em segundos (``None`` = sem limite).
+        guardar_historico: se ``True``, registra o custo corrente e o melhor em
+            todas as iterações (para gráficos).
+
+    Returns:
+        O resultado da rodada.
+
+    """
+    inicial = construtiva(inst, semente)
+    return busca_tabu_de_solucao(inst, inicial, parametros, tempo_limite, guardar_historico)
+
+
+def busca_tabu_de_solucao(
+    inst: Instance,
+    solucao_inicial: Solucao,
+    parametros: ParametrosTS,
+    tempo_limite: float | None = None,
+    guardar_historico: bool = False,
+) -> ResultadoBusca:
+    """Executa a Busca Tabu a partir de uma solução viável já pronta.
 
     Args:
         inst: instância.
         solucao_inicial: ponto de partida (viável).
-        tamanho_lista_tabu: por quantas iterações um movimento fica proibido.
-        max_iter: limite de iterações (``None`` = sem limite).
-        max_iter_sem_melhoria: para após tantas iterações sem melhorar o melhor
-            custo (``None`` = sem limite).
+        parametros: configuração da busca.
         tempo_limite: limite de tempo em segundos (``None`` = sem limite).
         guardar_historico: se ``True``, registra o custo corrente e o melhor em
             todas as iterações (para gráficos).
@@ -70,7 +131,8 @@ def busca_tabu(
         ValueError: se nenhum critério de parada for informado.
 
     """
-    parada = CriterioParada(max_iter, max_iter_sem_melhoria, tempo_limite)
+    tamanho_lista_tabu = parametros.tamanho_lista_tabu
+    parada = CriterioParada(parametros.max_iter, parametros.max_iter_sem_melhoria, tempo_limite)
     inicio = time.perf_counter()
     estado = EstadoBusca(inst, solucao_inicial)
     custo_inicial = estado.custo
@@ -83,12 +145,18 @@ def busca_tabu(
     lista_tabu = ListaTabu(tamanho_lista_tabu)
     iteracao = 0
     sem_melhoria = 0
+    arquivo = ArquivoElite(parametros.relink_elites)
+    relinks_melhores = 0
+    decodificador = None
+    if parametros.relink_periodo is not None:
+        # decodificador do PSO (sem prioridade) para transformar um vetor de abertura em solução
+        decodificador = Decodificador(inst, Representacao(inst, usar_prioridade=False))
 
     while True:
         motivo = parada.motivo_parada(iteracao, sem_melhoria, time.perf_counter() - inicio)
         if motivo is not None:
             break
-        vizinhanca = avaliar_vizinhanca(estado)
+        vizinhanca = avaliar_vizinhanca(estado, parametros.vizinhanca_n22)
         if len(vizinhanca) == 0:
             motivo = "sem vizinhos"
             break
@@ -105,6 +173,17 @@ def busca_tabu(
             sem_melhoria = 0
         else:
             sem_melhoria += 1
+        if decodificador is not None and parametros.relink_periodo is not None:
+            arquivo.oferecer((0, estado.custo), estado.solucao.y)
+            if iteracao % parametros.relink_periodo == 0:
+                melhor_relink = _relink(arquivo, decodificador, melhor_custo, parametros, inst, iteracao)
+                if melhor_relink is not None:  # um ponto do caminho melhorou a melhor solução: a busca continua dele
+                    solucao_relink, custo_relink = melhor_relink
+                    estado = EstadoBusca(inst, solucao_relink)
+                    melhor_solucao, melhor_custo = solucao_relink.copia(), custo_relink
+                    melhorias.append(Melhoria(iteracao, time.perf_counter() - inicio, melhor_custo))
+                    sem_melhoria = 0
+                    relinks_melhores += 1
         if guardar_historico:
             historico.append(
                 {
@@ -125,5 +204,5 @@ def busca_tabu(
         tempo_ate_melhor=melhorias[-1].tempo,
         melhorias=melhorias,
         historico=historico,
-        extras={"parada": motivo, "tamanho_lista_tabu": tamanho_lista_tabu},
+        extras={"parada": motivo, "tamanho_lista_tabu": tamanho_lista_tabu, "relinks_melhores": relinks_melhores},
     )
