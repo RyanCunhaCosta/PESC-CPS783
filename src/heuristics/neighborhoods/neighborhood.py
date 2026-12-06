@@ -17,6 +17,7 @@ from dataclasses import dataclass, field
 import numpy as np
 from numpy.typing import NDArray
 
+from src.heuristics.neighborhoods.flexible_swap import avaliar_trocas_flexiveis
 from src.heuristics.neighborhoods.moves import Movimento
 from src.heuristics.neighborhoods.partial_swap import aplicar_troca_parcial, avaliar_trocas_parciais
 from src.heuristics.neighborhoods.relocation import aplicar_realocacao, avaliar_realocacoes
@@ -59,18 +60,26 @@ class VizinhancaAvaliada:
         return (int(c1), int(c2), int(f1), int(f2), int(q))
 
 
-def avaliar_vizinhanca(estado: EstadoBusca, incluir_n22: bool = False) -> VizinhancaAvaliada:
+def avaliar_vizinhanca(
+    estado: EstadoBusca, incluir_n22: bool = False, troca_flexivel: bool = False
+) -> VizinhancaAvaliada:
     """Avalia todos os vizinhos N1 e N2 (e, se pedido, N2_2) da solução corrente.
 
     Args:
         estado: solução corrente com as estruturas auxiliares.
-        incluir_n22: se ``True``, acrescenta a troca parcial (N2_2, ``partial_swap.py``) depois dos N2.
+        incluir_n22: se ``True``, acrescenta a troca parcial (N2_2, ``partial_swap.py``) depois dos N2, como
+            movimentos separados (um par de clientes pode aparecer como troca total e como troca parcial).
+        troca_flexivel: se ``True``, a troca é única: para cada par de clientes e facilidades fica só a melhor entre a
+            total e a parcial (no máximo um movimento por par, ver ``flexible_swap.py``).
 
     Returns:
         Movimentos válidos e deltas, na ordem do notebook original.
 
     """
     n1, delta1 = avaliar_realocacoes(estado)
+    if troca_flexivel:
+        n2, delta2, n22, delta22 = avaliar_trocas_flexiveis(estado)
+        return VizinhancaAvaliada(n1=n1, n2=n2, delta=np.concatenate((delta1, delta2, delta22)), n22=n22)
     n2, delta2 = avaliar_trocas(estado)
     if not incluir_n22:
         return VizinhancaAvaliada(n1=n1, n2=n2, delta=np.concatenate((delta1, delta2)))

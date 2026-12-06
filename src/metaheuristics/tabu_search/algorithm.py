@@ -128,9 +128,12 @@ def busca_tabu_de_solucao(
         O resultado da rodada. ``extras["parada"]`` informa o critério que parou a busca.
 
     Raises:
-        ValueError: se nenhum critério de parada for informado.
+        ValueError: se nenhum critério de parada for informado ou se ``vizinhanca_n22`` e ``troca_flexivel`` forem
+            usadas juntas.
 
     """
+    if parametros.vizinhanca_n22 and parametros.troca_flexivel:
+        raise ValueError("vizinhanca_n22 e troca_flexivel não podem ser usadas juntas")
     tamanho_lista_tabu = parametros.tamanho_lista_tabu
     parada = CriterioParada(parametros.max_iter, parametros.max_iter_sem_melhoria, tempo_limite)
     inicio = time.perf_counter()
@@ -156,7 +159,7 @@ def busca_tabu_de_solucao(
         motivo = parada.motivo_parada(iteracao, sem_melhoria, time.perf_counter() - inicio)
         if motivo is not None:
             break
-        vizinhanca = avaliar_vizinhanca(estado, parametros.vizinhanca_n22)
+        vizinhanca = avaliar_vizinhanca(estado, parametros.vizinhanca_n22, parametros.troca_flexivel)
         if len(vizinhanca) == 0:
             motivo = "sem vizinhos"
             break

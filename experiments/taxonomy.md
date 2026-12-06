@@ -15,7 +15,7 @@
 
 | Campo | Valores | Padrão | Vale para |
 |---|---|---|---|
-| `construtiva` | `G` gulosa por custo de transporte; `D` gulosa por demanda decrescente; `R` aleatória viável | `G` | TS e PSO |
+| `construtiva` | `G` gulosa por custo de transporte; `T` a mesma gulosa com os empates sorteados (usada só no TS); `D` gulosa por demanda decrescente; `R` aleatória viável | `G` | TS e PSO |
 | `algoritmo` | `TS`, `PSO` | n/a | todos |
 | `estrutura` | `Y` só abertura (`y`); `YP` abertura e prioridade; `YPL` abertura, prioridade e busca local | n/a | só PSO |
 | `inercia` | `w_9to4_lin`, `w_9to4_exp`, `w_9to4_quad`, `w_7_const`, `w_adapt` | `w_9to4_lin` | só PSO |
@@ -39,7 +39,8 @@
 | `bin_vel` | abertura sorteada por `sig(v)`, em vez de `sig(x)` | PSO | H10 |
 | `coef_lin` | c1 e c2 variando linearmente no tempo | PSO | H7 |
 | `close` | busca local com movimento de fechar uma facilidade | PSO (YPL) | H9 |
-| `n22` | vizinhança N2_2 (a confirmar o que é) | TS | H11 |
+| `n22` | vizinhança N2_2 (troca parcial) além de N1 e N2, como movimentos separados | TS | H11 |
+| `n2flex` | troca única por par de clientes, total ou parcial (a melhor das duas) | TS | H14 |
 | `ord_cost` | ordem fixa de atendimento por custo, em vez de demanda | PSO (só `Y`) | H2 |
 | `restart` | reinício dos piores por estagnação | PSO | H8 |
 | `relink` | path relinking entre soluções elite | PSO e TS | H12 |

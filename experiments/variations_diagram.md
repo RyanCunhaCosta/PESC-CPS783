@@ -20,10 +20,14 @@ flowchart TD
         TS2["R-TS"]:::rodado
         TS3["G-TS-n22"]:::plan
         TS4["G-TS-relink"]:::plan
+        TS5["G-TS-n2flex"]:::plan
+        TS6["T-TS"]:::plan
         TS0 -->|H1 construtiva| TS1
         TS0 -->|H3 construtiva| TS2
         TS0 -->|H11 vizinhança| TS3
         TS0 -->|H12 path relinking| TS4
+        TS3 -->|H14 troca única| TS5
+        TS0 -->|H15 desempate| TS6
     end
 
     subgraph ABL["PSO: ablação da estrutura"]

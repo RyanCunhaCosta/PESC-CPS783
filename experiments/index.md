@@ -2,7 +2,7 @@
 
 # Variantes
 
-21 variantes: 21 implementadas e 0 planejadas. A convenção dos nomes está em `experiments/taxonomy.md`, as hipóteses em `experiments/hypotheses.md` e o plano em `experiments/plan.md`. Cada linha vem de um arquivo de `experiments/variants/`.
+23 variantes: 23 implementadas e 0 planejadas. A convenção dos nomes está em `experiments/taxonomy.md`, as hipóteses em `experiments/hypotheses.md` e o plano em `experiments/plan.md`. Cada linha vem de um arquivo de `experiments/variants/`.
 
 O alias é o nome curto para gráficos: o algoritmo e, entre parênteses, só o que difere do padrão (construtiva `G`, inércia `w_9to4_lin`, sem extras).
 
@@ -28,9 +28,11 @@ O alias é o nome curto para gráficos: o algoritmo e, entre parênteses, só o 
 | `G-PSO-YPL-w_adapt-close-restart` | `PSO-YPL(adapt+close+restart)` | G | PSO | YPL | w_adapt | close, restart | H13 | `G-PSO-YPL-w_9to4_lin` | implementada |
 | `G-TS` | `TS` | G | TS | n/a | n/a | n/a | base | n/a | implementada |
 | `G-TS-n22` | `TS(n22)` | G | TS | n/a | n/a | n22 | H11 | `G-TS` | implementada |
+| `G-TS-n2flex` | `TS(n2flex)` | G | TS | n/a | n/a | n2flex | H14 | `G-TS-n22` | implementada |
 | `G-TS-relink` | `TS(relink)` | G | TS | n/a | n/a | relink | H12 | `G-TS` | implementada |
 | `R-PSO-YPL-w_9to4_lin` | `PSO-YPL(R)` | R | PSO | YPL | w_9to4_lin | n/a | H3 | `G-PSO-YPL-w_9to4_lin` | implementada |
 | `R-TS` | `TS(R)` | R | TS | n/a | n/a | n/a | H3 | `G-TS` | implementada |
+| `T-TS` | `TS(T)` | T | TS | n/a | n/a | n/a | H15 | `G-TS` | implementada |
 
 ## Por hipótese
 
@@ -89,3 +91,11 @@ O alias é o nome curto para gráficos: o algoritmo e, entre parênteses, só o 
 ### H13
 
 - `G-PSO-YPL-w_adapt-close-restart` (implementada): combina inércia adaptativa, fechamento de facilidade e reinício (exemplo; depende dos resultados).
+
+### H14
+
+- `G-TS-n2flex` (implementada): em vez de N2 e N2_2 como movimentos separados, cada par de clientes e facilidades tem uma única troca, a
+
+### H15
+
+- `T-TS` (implementada): construtiva `T` (gulosa com os empates sorteados com a semente) em vez da gulosa `G` (empates pelo índice).

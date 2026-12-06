@@ -24,7 +24,7 @@ OTIMO_TOY = 7932
 # Parâmetros da v2 do notebook (parada por iterações), usados nos testes que comparam com ele.
 TS_V2 = ParametrosTS(
     tamanho_lista_tabu=8, max_iter=300, max_iter_sem_melhoria=50, vizinhanca_n22=False,
-    relink_periodo=None, relink_elites=5, relink_pontos=10,
+    troca_flexivel=False, relink_periodo=None, relink_elites=5, relink_pontos=10,
 )
 
 
@@ -165,7 +165,9 @@ def test_relink_do_pso_e_contado(i50: Instance) -> None:
     assert r.extras["relinks_melhores"] >= 0 and r.viavel
 
 
-@pytest.mark.parametrize("mudancas", [{"vizinhanca_n22": True}, {"relink_periodo": 5}], ids=lambda m: "+".join(m))
+@pytest.mark.parametrize(
+    "mudancas", [{"vizinhanca_n22": True}, {"troca_flexivel": True}, {"relink_periodo": 5}], ids=lambda m: "+".join(m)
+)
 def test_variacoes_da_busca_tabu_dao_solucao_viavel(i50: Instance, mudancas: dict) -> None:
     p = replace(TS_V2, max_iter=None, max_iter_sem_melhoria=None, **mudancas)
     r = busca_tabu(i50, p, gulosa, 0, tempo_limite=1.5)
