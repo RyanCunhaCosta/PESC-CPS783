@@ -37,6 +37,7 @@ PARAMETROS = ParametrosTS(
     max_iter=None,
     max_iter_sem_melhoria=None,
     vizinhanca_n22=True,
+    troca_flexivel=False,
     relink_periodo=None,
     relink_elites=5,
     relink_pontos=10,

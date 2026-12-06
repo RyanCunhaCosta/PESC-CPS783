@@ -15,16 +15,16 @@ from src.evaluation.campaign.catalog import (
     carregar_experimentos,
     executar_metaheuristica,
 )
-from src.heuristics.constructive import aleatoria, demanda, gulosa
+from src.heuristics.constructive import aleatoria, demanda, gulosa, gulosa_desempate
 from src.metaheuristics.pso.parameters import ParametrosPSO
 from src.metaheuristics.tabu_search.parameters import ParametrosTS
 from src.utils.paths import RAIZ
 
-CONSTRUTIVAS = {"G": gulosa, "D": demanda, "R": aleatoria}
-CONSTRUTIVAS_DA_TAXONOMIA = {"G", "D", "R"}
+CONSTRUTIVAS = {"G": gulosa, "T": gulosa_desempate, "D": demanda, "R": aleatoria}
+CONSTRUTIVAS_DA_TAXONOMIA = {"G", "T", "D", "R"}
 ESTRUTURAS_PSO = {"Y": (False, False), "YP": (True, False), "YPL": (True, True)}
 INERCIAS = {"w_9to4_lin", "w_9to4_exp", "w_9to4_quad", "w_7_const", "w_adapt"}
-EXTRAS = {"bin_vel", "coef_lin", "close", "n22", "ord_cost", "restart", "relink"}
+EXTRAS = {"bin_vel", "coef_lin", "close", "n22", "n2flex", "ord_cost", "restart", "relink"}
 LINHAS_OBRIGATORIAS = ("Hipótese:", "Baseline:", "Diferença:", "Autor:")
 SECOES_OBRIGATORIAS = ("Nocional", "Objetivo", "Referências")
 SECOES_DO_ESQUELETO = ("Configuração prevista", "Pendente")
@@ -146,6 +146,7 @@ def test_construtiva_e_parametros_batem_com_o_nome(nome: str) -> None:
         p = modulo.PARAMETROS
         assert isinstance(p, ParametrosTS)
         assert p.vizinhanca_n22 == ("n22" in extras)
+        assert p.troca_flexivel == ("n2flex" in extras)
         assert (p.relink_periodo is not None) == ("relink" in extras)
         return
     p = modulo.PARAMETROS

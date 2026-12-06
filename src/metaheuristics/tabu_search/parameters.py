@@ -20,7 +20,10 @@ class ParametrosTS:
         max_iter: limite de iterações (``None`` = sem limite).
         max_iter_sem_melhoria: para após tantas iterações sem melhorar o melhor custo
             (``None`` = sem limite).
-        vizinhanca_n22: se ``True``, a vizinhança inclui a troca parcial (N2_2, ``partial_swap.py``) além de N1 e N2.
+        vizinhanca_n22: se ``True``, a vizinhança inclui a troca parcial (N2_2, ``partial_swap.py``) além de N1 e N2,
+            como movimentos separados.
+        troca_flexivel: se ``True``, a troca é única, total ou parcial: para cada par de clientes e facilidades vale só
+            a melhor entre a troca total (N2) e a parcial (N2_2). Não pode ser usado junto com ``vizinhanca_n22``.
         relink_periodo: a cada tantas iterações, faz path relinking entre soluções elite (``None`` = desligado).
         relink_elites: tamanho do conjunto de soluções elite.
         relink_pontos: máximo de soluções intermediárias avaliadas em cada caminho.
@@ -31,6 +34,7 @@ class ParametrosTS:
     max_iter: int | None
     max_iter_sem_melhoria: int | None
     vizinhanca_n22: bool
+    troca_flexivel: bool
     relink_periodo: int | None
     relink_elites: int
     relink_pontos: int
