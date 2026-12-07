@@ -16,7 +16,10 @@ class ParametrosTS:
     """Configuração de uma Busca Tabu.
 
     Attributes:
-        tamanho_lista_tabu: por quantas iterações um movimento fica proibido.
+        tamanho_lista_tabu: por quantas iterações um movimento fica proibido (``None`` quando o tamanho vem de
+            ``divisor_lista_tabu``).
+        divisor_lista_tabu: se informado, o tamanho da lista é proporcional à instância, ``(J + C) / divisor``
+            arredondado (J facilidades, C clientes), fixo durante a execução.
         max_iter: limite de iterações (``None`` = sem limite).
         max_iter_sem_melhoria: para após tantas iterações sem melhorar o melhor custo
             (``None`` = sem limite).
@@ -30,7 +33,8 @@ class ParametrosTS:
 
     """
 
-    tamanho_lista_tabu: int
+    tamanho_lista_tabu: int | None
+    divisor_lista_tabu: int | None
     max_iter: int | None
     max_iter_sem_melhoria: int | None
     vizinhanca_n22: bool
@@ -38,3 +42,24 @@ class ParametrosTS:
     relink_periodo: int | None
     relink_elites: int
     relink_pontos: int
+
+    def tamanho_para(self, n_facilidades: int, n_clientes: int) -> int:
+        """Tamanho da lista tabu numa instância.
+
+        Args:
+            n_facilidades: número de facilidades (J).
+            n_clientes: número de clientes (C).
+
+        Returns:
+            O tamanho fixo, ou ``(J + C) / divisor`` arredondado para o inteiro mais próximo (no mínimo 1).
+
+        Raises:
+            ValueError: se não for informado exatamente um entre ``tamanho_lista_tabu`` e ``divisor_lista_tabu``.
+
+        """
+        if (self.tamanho_lista_tabu is None) == (self.divisor_lista_tabu is None):
+            raise ValueError("informe exatamente um entre tamanho_lista_tabu e divisor_lista_tabu")
+        if self.tamanho_lista_tabu is not None:
+            return self.tamanho_lista_tabu
+        assert self.divisor_lista_tabu is not None
+        return max(1, int((n_facilidades + n_clientes) / self.divisor_lista_tabu + 0.5))

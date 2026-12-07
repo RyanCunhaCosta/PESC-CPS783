@@ -134,7 +134,7 @@ def busca_tabu_de_solucao(
     """
     if parametros.vizinhanca_n22 and parametros.troca_flexivel:
         raise ValueError("vizinhanca_n22 e troca_flexivel não podem ser usadas juntas")
-    tamanho_lista_tabu = parametros.tamanho_lista_tabu
+    tamanho_lista_tabu = parametros.tamanho_para(inst.J, inst.I)
     parada = CriterioParada(parametros.max_iter, parametros.max_iter_sem_melhoria, tempo_limite)
     inicio = time.perf_counter()
     estado = EstadoBusca(inst, solucao_inicial)

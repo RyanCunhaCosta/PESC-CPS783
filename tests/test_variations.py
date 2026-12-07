@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import numpy as np
 import pytest
 
@@ -16,6 +18,7 @@ from src.heuristics.relinking import ArquivoElite, pontos_do_caminho
 from src.metaheuristics.pso.dynamics import coeficientes, inercia
 from src.metaheuristics.pso.parameters import ParametrosPSO
 from src.metaheuristics.pso.representation import Representacao
+from src.metaheuristics.tabu_search.parameters import ParametrosTS
 from src.utils.instance_reader import carregar_instancia
 
 
@@ -224,10 +227,10 @@ def test_troca_flexivel_nao_pode_ser_usada_com_n22(toy: Instance) -> None:
     from dataclasses import replace
 
     from src.metaheuristics.tabu_search.algorithm import busca_tabu
-    from src.metaheuristics.tabu_search.parameters import ParametrosTS
 
     p = ParametrosTS(
-        tamanho_lista_tabu=8, max_iter=10, max_iter_sem_melhoria=5, vizinhanca_n22=True, troca_flexivel=True,
+        tamanho_lista_tabu=8, divisor_lista_tabu=None, max_iter=10, max_iter_sem_melhoria=5, vizinhanca_n22=True,
+        troca_flexivel=True,
         relink_periodo=None, relink_elites=5, relink_pontos=10,
     )
     with pytest.raises(ValueError, match="juntas"):
@@ -254,3 +257,13 @@ def test_gulosa_desempate_sem_empates_relevantes_igual_a_gulosa(toy: Instance) -
     from src.heuristics.constructive import gulosa_desempate
 
     assert avaliacao(gulosa_desempate(toy, 7), toy) == avaliacao(gulosa(toy, 0), toy)
+
+
+def test_tamanho_da_lista_tabu_proporcional_a_instancia() -> None:
+    base = ParametrosTS(
+        tamanho_lista_tabu=None, divisor_lista_tabu=20, max_iter=1, max_iter_sem_melhoria=None, vizinhanca_n22=False,
+        troca_flexivel=False, relink_periodo=None, relink_elites=5, relink_pontos=10,
+    )
+    assert [base.tamanho_para(j, c) for j, c in [(50, 115), (100, 253), (300, 705), (1000, 2305)]] == [8, 18, 50, 165]
+    with pytest.raises(ValueError, match="exatamente um"):
+        replace(base, tamanho_lista_tabu=8).tamanho_para(50, 115)

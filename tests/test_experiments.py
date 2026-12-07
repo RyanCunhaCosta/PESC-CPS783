@@ -24,7 +24,7 @@ CONSTRUTIVAS = {"G": gulosa, "T": gulosa_desempate, "D": demanda, "R": aleatoria
 CONSTRUTIVAS_DA_TAXONOMIA = {"G", "T", "D", "R"}
 ESTRUTURAS_PSO = {"Y": (False, False), "YP": (True, False), "YPL": (True, True)}
 INERCIAS = {"w_9to4_lin", "w_9to4_exp", "w_9to4_quad", "w_7_const", "w_adapt"}
-EXTRAS = {"bin_vel", "coef_lin", "close", "n22", "n2flex", "ord_cost", "restart", "relink"}
+EXTRAS = {"bin_vel", "coef_lin", "close", "n22", "n2flex", "ord_cost", "restart", "relink", "tabu_jc20"}
 LINHAS_OBRIGATORIAS = ("Hipótese:", "Baseline:", "Diferença:", "Autor:")
 SECOES_OBRIGATORIAS = ("Nocional", "Objetivo", "Referências")
 SECOES_DO_ESQUELETO = ("Configuração prevista", "Pendente")
@@ -148,6 +148,8 @@ def test_construtiva_e_parametros_batem_com_o_nome(nome: str) -> None:
         assert p.vizinhanca_n22 == ("n22" in extras)
         assert p.troca_flexivel == ("n2flex" in extras)
         assert (p.relink_periodo is not None) == ("relink" in extras)
+        assert p.divisor_lista_tabu == (20 if "tabu_jc20" in extras else None)
+        assert p.tamanho_lista_tabu == (None if "tabu_jc20" in extras else 8)
         return
     p = modulo.PARAMETROS
     assert isinstance(p, ParametrosPSO)

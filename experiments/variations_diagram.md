@@ -28,6 +28,12 @@ flowchart TD
         TS0 -->|H12 path relinking| TS4
         TS3 -->|H14 troca única| TS5
         TS0 -->|H15 desempate| TS6
+        TS7["G-TS-tabu_jc20"]:::plan
+        TS8["T-TS-tabu_jc20"]:::plan
+        TS9["G-TS-n2flex-tabu_jc20"]:::plan
+        TS0 -->|H16 lista tabu| TS7
+        TS6 -->|H16 lista tabu| TS8
+        TS5 -->|H16 lista tabu| TS9
     end
 
     subgraph ABL["PSO: ablação da estrutura"]
