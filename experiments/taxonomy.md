@@ -44,6 +44,7 @@
 | `ord_cost` | ordem fixa de atendimento por custo, em vez de demanda | PSO (só `Y`) | H2 |
 | `restart` | reinício dos piores por estagnação | PSO | H8 |
 | `relink` | path relinking entre soluções elite | PSO e TS | H12 |
+| `tabu_jc20` | lista tabu com (J + C)/20 posições, em vez de 8 | TS | H16 |
 
 ## Alias curto, para gráficos e legendas
 

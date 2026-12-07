@@ -33,6 +33,7 @@ CONSTRUTIVA = demanda
 
 PARAMETROS = ParametrosTS(
     tamanho_lista_tabu=8,
+    divisor_lista_tabu=None,
     max_iter=None,
     max_iter_sem_melhoria=None,
     vizinhanca_n22=False,

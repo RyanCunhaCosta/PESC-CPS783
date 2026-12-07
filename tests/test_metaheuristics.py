@@ -23,7 +23,7 @@ OTIMO_TOY = 7932
 
 # Parâmetros da v2 do notebook (parada por iterações), usados nos testes que comparam com ele.
 TS_V2 = ParametrosTS(
-    tamanho_lista_tabu=8, max_iter=300, max_iter_sem_melhoria=50, vizinhanca_n22=False,
+    tamanho_lista_tabu=8, divisor_lista_tabu=None, max_iter=300, max_iter_sem_melhoria=50, vizinhanca_n22=False,
     troca_flexivel=False, relink_periodo=None, relink_elites=5, relink_pontos=10,
 )
 

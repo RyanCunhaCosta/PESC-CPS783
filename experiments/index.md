@@ -2,7 +2,7 @@
 
 # Variantes
 
-23 variantes: 23 implementadas e 0 planejadas. A convenção dos nomes está em `experiments/taxonomy.md`, as hipóteses em `experiments/hypotheses.md` e o plano em `experiments/plan.md`. Cada linha vem de um arquivo de `experiments/variants/`.
+26 variantes: 26 implementadas e 0 planejadas. A convenção dos nomes está em `experiments/taxonomy.md`, as hipóteses em `experiments/hypotheses.md` e o plano em `experiments/plan.md`. Cada linha vem de um arquivo de `experiments/variants/`.
 
 O alias é o nome curto para gráficos: o algoritmo e, entre parênteses, só o que difere do padrão (construtiva `G`, inércia `w_9to4_lin`, sem extras).
 
@@ -29,10 +29,13 @@ O alias é o nome curto para gráficos: o algoritmo e, entre parênteses, só o 
 | `G-TS` | `TS` | G | TS | n/a | n/a | n/a | base | n/a | implementada |
 | `G-TS-n22` | `TS(n22)` | G | TS | n/a | n/a | n22 | H11 | `G-TS` | implementada |
 | `G-TS-n2flex` | `TS(n2flex)` | G | TS | n/a | n/a | n2flex | H14 | `G-TS-n22` | implementada |
+| `G-TS-n2flex-tabu_jc20` | `TS(n2flex+tabu_jc20)` | G | TS | n/a | n/a | n2flex, tabu_jc20 | H16 | `G-TS-n2flex` | implementada |
 | `G-TS-relink` | `TS(relink)` | G | TS | n/a | n/a | relink | H12 | `G-TS` | implementada |
+| `G-TS-tabu_jc20` | `TS(tabu_jc20)` | G | TS | n/a | n/a | tabu_jc20 | H16 | `G-TS` | implementada |
 | `R-PSO-YPL-w_9to4_lin` | `PSO-YPL(R)` | R | PSO | YPL | w_9to4_lin | n/a | H3 | `G-PSO-YPL-w_9to4_lin` | implementada |
 | `R-TS` | `TS(R)` | R | TS | n/a | n/a | n/a | H3 | `G-TS` | implementada |
 | `T-TS` | `TS(T)` | T | TS | n/a | n/a | n/a | H15 | `G-TS` | implementada |
+| `T-TS-tabu_jc20` | `TS(T+tabu_jc20)` | T | TS | n/a | n/a | tabu_jc20 | H16 | `T-TS` | implementada |
 
 ## Por hipótese
 
@@ -99,3 +102,9 @@ O alias é o nome curto para gráficos: o algoritmo e, entre parênteses, só o 
 ### H15
 
 - `T-TS` (implementada): construtiva `T` (gulosa com os empates sorteados com a semente) em vez da gulosa `G` (empates pelo índice).
+
+### H16
+
+- `G-TS-n2flex-tabu_jc20` (implementada): a lista tabu tem (J + C)/20 posições, em vez de 8.
+- `G-TS-tabu_jc20` (implementada): a lista tabu tem (J + C)/20 posições, em vez de 8.
+- `T-TS-tabu_jc20` (implementada): a lista tabu tem (J + C)/20 posições, em vez de 8.
