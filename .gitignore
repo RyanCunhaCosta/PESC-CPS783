@@ -30,3 +30,9 @@ venv/
 *cache
 *.parquet
 *.zip
+
+# página gerada por python -m src.evaluation.viewer
+data/outputs/viewer.html
+
+# rodadas suspeitas, renomeadas para serem refeitas
+*.json.old

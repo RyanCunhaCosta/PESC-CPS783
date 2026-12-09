@@ -39,9 +39,11 @@ configuração prevista e o que falta implementar; ver `experiments/plan.md`.
 | E13.1 | H13 | `G-PSO-YPL-w_adapt-close-restart` (a definir) | cada ganho isolado | combinação das variantes aprovadas | I_50, I_300, I_1000 | 5 | 1 h 53 | Avg, Best | resultados de E4 a E10 | rodado no piloto: **rejeitada** (não supera o `close` sozinho) |
 | E14.1 | H14 | `G-TS-n2flex` | `G-TS-n22` (e `G-TS`) | troca única em `neighborhoods/flexible_swap.py` e `neighborhood.py`; campo `troca_flexivel` em `tabu_search/parameters.py` | I_50, I_300, I_1000 | 1 | 22 min | Best | H11 (n22) já rodada | piloto parcial; **aceita** na validação em 13 instâncias × 1 semente (vs `n22`: melhor em 7, igual em 6, pior em 0, −0,25%, p = 0,016; vs `G-TS`: −2,54%, 12/13) |
 | E15.1 | H15 | `T-TS` | `G-TS` | construtiva `gulosa_desempate` em `constructive/greedy_tiebreak.py` | I_50, I_300, I_1000 | 5 | 1 h 53 | Best, Avg | nenhum | validação em 13 instâncias × 10 sementes: **Avg sem efeito** (−0,05%); Best melhor em 11/13 (−1,45%), favorecido por ser o mínimo de 10 rodadas contra uma só do `G-TS` |
+| E15.2 | H15 | `T-TS-n2flex` | `G-TS-n2flex` | combina `gulosa_desempate` com `troca_flexivel` | as 13 | 10 | 16 h 30 | Avg, Best | nenhum | **implementado** (rodada pendente) |
 | E16.1 | H16 | `G-TS-tabu_jc20` | `G-TS` | campo `divisor_lista_tabu` em `tabu_search/parameters.py` | as 13 | 1 | 1 h 40 | Avg, Best | nenhum | **sem efeito prático** (13 instâncias × 1 semente: −0,05%; melhor em 6, igual em 6, pior em 1) |
 | E16.2 | H16 | `T-TS-tabu_jc20` | `T-TS` | campo `divisor_lista_tabu` em `tabu_search/parameters.py` | as 13 | 10 | 16 h 30 | Avg, Best | nenhum | **sem efeito prático** (13 instâncias × 10 sementes: −0,03%; melhor em 11, igual em 1, pior em 1, p = 0,016) |
 | E16.3 | H16 | `G-TS-n2flex-tabu_jc20` | `G-TS-n2flex` | campo `divisor_lista_tabu` em `tabu_search/parameters.py` | as 13 | 1 | 1 h 40 | Avg, Best | nenhum | **rejeitada** (13 instâncias × 1 semente: +0,18%; piora na I_900 +0,9% e na I_1000 +1,7%) |
+| E16.4 | H16 | `T-TS-n2flex-tabu_jc20` | `T-TS-n2flex` | combina as três mudanças | as 13 | 10 | 16 h 30 | Avg, Best | E15.2 | **implementado** (rodada pendente) |
 
 ## Custo total
 

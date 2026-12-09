@@ -35,21 +35,31 @@ mesmo número de processos para todas as metaheurísticas comparadas.
 
 Em um terminal, ``run`` mostra uma barra de progresso (tqdm) que anda em segundos de orçamento de tempo
 (J × fator de cada rodada), por isso o tempo restante estimado já considera que as instâncias grandes demoram
-mais. Cada rodada concluída também escreve uma linha; sem terminal (por exemplo, redirecionando para um arquivo
-de log), só as linhas aparecem.
+mais, e a hora prevista de término. Com mais de um processo, há também uma barra por processo, com a instância, a
+variante, a semente e o tempo já usado da rodada. Cada rodada concluída escreve uma linha com o custo, as
+iterações e em que ponto do tempo a melhor solução apareceu; sem terminal (por exemplo, redirecionando para um
+arquivo de log), só as linhas aparecem.
 """
 
 import argparse
+import multiprocessing
 import sys
 import time
+from collections.abc import Collection
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from tqdm import tqdm
 
 from src.evaluation.campaign.catalog import METAHEURISTICAS
 from src.evaluation.campaign.run_records import RegistroRodada, carregar_rodadas
-from src.evaluation.campaign.runner import executar_rodada, orcamento_de_tempo, rodadas_pendentes
+from src.evaluation.campaign.runner import (
+    executar_rodada,
+    executar_rodada_avisando,
+    orcamento_de_tempo,
+    rodadas_pendentes,
+)
 from src.evaluation.campaign.summary_table import tabela_markdown, tabela_resumo
 from src.evaluation.campaign.variants import (
     documento_markdown,
@@ -61,8 +71,27 @@ from src.utils.paths import DIR_RODADAS, DIR_TABELAS, INSTANCIAS_TRABALHO, RAIZ
 
 ARQUIVO_VARIANTES = RAIZ / "experiments" / "index.md"
 
-FORMATO_BARRA = "{l_bar}{bar}| [{elapsed}<{remaining}]"
-"""Barra do ``cflp-run``: rodadas concluídas, percentual, barra e tempo decorrido < tempo restante."""
+FORMATO_BARRA = "{l_bar}{bar}| [{elapsed}<{remaining}]{postfix}"
+"""Barra do ``cflp-run``: rodadas concluídas, percentual, barra, tempo decorrido < restante e hora de término."""
+
+FORMATO_BARRA_PROCESSO = "{desc} |{bar}| {n:.0f}/{total:.0f} s"
+"""Barra de cada processo: o que ele está rodando e quanto do tempo da rodada já passou."""
+
+
+def distribuir_vagas(vagas: dict[tuple[str, str, int], int], ativas: Collection[tuple[str, str, int]], n: int) -> None:
+    """Atribui a cada rodada ativa uma vaga (barra) de ``0`` a ``n - 1``, mantendo a vaga de quem continua rodando.
+
+    Args:
+        vagas: vaga de cada rodada; é atualizada: sai quem terminou, entra quem começou.
+        ativas: rodadas em execução agora.
+        n: número de vagas.
+
+    """
+    for chave in [c for c in vagas if c not in ativas]:
+        del vagas[chave]
+    livres = [v for v in range(n) if v not in vagas.values()]
+    for chave in sorted(c for c in ativas if c not in vagas)[: len(livres)]:
+        vagas[chave] = livres.pop(0)
 
 
 def _parser_rodar(parser: argparse.ArgumentParser) -> argparse.ArgumentParser:
@@ -101,9 +130,12 @@ def _relatar(feitas: int, total: int, inicio: float, rodada: tuple[str, str, int
     """Escreve uma linha depois de cada rodada, sem quebrar a barra de progresso."""
     inst, mh, semente = rodada
     status = "ok" if registro.viavel else "INVIÁVEL"
+    ponto = ""
+    if registro.tempo_limite:
+        ponto = f", melhor aos {100 * registro.tempo_ate_melhor / registro.tempo_limite:.0f}% do tempo"
     tqdm.write(
-        f"[{feitas}/{total}] {inst} {mh} semente {semente}: {registro.custo} ({status}) "
-        f"- {time.perf_counter() - inicio:.0f} s decorridos"
+        f"[{feitas}/{total}] {inst} {mh} semente {semente}: {registro.custo} ({status}), "
+        f"{registro.iteracoes} iterações{ponto} - {time.perf_counter() - inicio:.0f} s decorridos"
     )
 
 
@@ -153,23 +185,37 @@ def executar_rodar(args: argparse.Namespace) -> None:
         disable=None,  # sem terminal (arquivo de log), só as linhas de cada rodada
     )
 
-    def concluir(feitas: int, rodada: tuple[str, str, int], registro: RegistroRodada) -> None:
-        barra.update(orcamento[rodada[0]])
+    concluido = 0.0  # orçamento de tempo das rodadas já concluídas
+
+    def concluir(feitas: int, rodada: tuple[str, str, int], registro: RegistroRodada, paralelo: bool) -> None:
+        nonlocal concluido
+        concluido += orcamento[rodada[0]]
         barra.set_description_str(f"rodadas {feitas}/{total}")
+        if not paralelo:  # em paralelo, a barra anda a cada segundo, junto com as rodadas em andamento
+            _avancar(barra, concluido, inicio)
         _relatar(feitas, total, inicio, rodada, registro)
 
     with barra:
         if args.processes <= 1:
             for feitas, (inst, mh, s) in enumerate(pendentes, 1):
                 registro = executar_rodada(inst, mh, s, args.time_factor, args.output)
-                concluir(feitas, (inst, mh, s), registro)
+                concluir(feitas, (inst, mh, s), registro, paralelo=False)
             return
 
         # em paralelo: cada rodada vira uma tarefa; os resultados chegam na ordem em que terminam
-        with ProcessPoolExecutor(max_workers=args.processes) as executor:
+        with multiprocessing.Manager() as gerente, ProcessPoolExecutor(max_workers=args.processes) as executor:
+            ativas = gerente.dict()  # (instância, variante, semente) -> instante de início, preenchido pelos processos
+            barras = [
+                tqdm(
+                    total=1, desc=f"processo {v + 1}: livre", bar_format=FORMATO_BARRA_PROCESSO, position=v + 1,
+                    leave=False, dynamic_ncols=True, disable=None,
+                )
+                for v in range(args.processes)
+            ]
+            vagas: dict[tuple[str, str, int], int] = {}
             rodada_da_tarefa = {}
             for inst, mh, s in pendentes:
-                tarefa = executor.submit(executar_rodada, inst, mh, s, args.time_factor, args.output)
+                tarefa = executor.submit(executar_rodada_avisando, ativas, inst, mh, s, args.time_factor, args.output)
                 rodada_da_tarefa[tarefa] = (inst, mh, s)
             abertas = set(rodada_da_tarefa)
             feitas = 0
@@ -177,8 +223,48 @@ def executar_rodar(args: argparse.Namespace) -> None:
                 prontas, abertas = wait(abertas, timeout=1.0, return_when=FIRST_COMPLETED)
                 for tarefa in prontas:
                     feitas += 1
-                    concluir(feitas, rodada_da_tarefa[tarefa], tarefa.result())
-                barra.refresh()  # a cada segundo, para o tempo decorrido andar mesmo sem rodada nova
+                    concluir(feitas, rodada_da_tarefa[tarefa], tarefa.result(), paralelo=True)
+                _atualizar_barras(barras, vagas, dict(ativas), orcamento, barra, concluido, inicio)
+            for b in barras:
+                b.close()
+
+
+def _atualizar_barras(
+    barras: list[tqdm],
+    vagas: dict[tuple[str, str, int], int],
+    ativas: dict[tuple[str, str, int], float],
+    orcamento: dict[str, float],
+    barra: tqdm,
+    concluido: float,
+    inicio: float,
+) -> None:
+    """Atualiza a barra de cada processo e a principal (a cada segundo, para o tempo andar sem rodada nova)."""
+    distribuir_vagas(vagas, ativas, len(barras))
+    agora = time.time()
+    por_vaga = {v: c for c, v in vagas.items()}
+    for v, b in enumerate(barras):
+        chave = por_vaga.get(v)
+        if chave is None:
+            b.set_description_str(f"processo {v + 1}: livre")
+            b.reset(total=1)
+        else:
+            inst, mh, semente = chave
+            b.set_description_str(f"processo {v + 1}: {inst} {mh} s{semente}")
+            b.total = orcamento[inst]
+            b.n = min(agora - ativas[chave], orcamento[inst])
+        b.refresh()
+    # a barra principal conta também o tempo já usado pelas rodadas em andamento: a previsão aparece desde o início
+    parcial = sum(min(agora - t, orcamento[c[0]]) for c, t in ativas.items())
+    _avancar(barra, concluido + parcial, inicio)
+
+
+def _avancar(barra: tqdm, feito: float, inicio: float) -> None:
+    """Leva a barra principal a ``feito`` segundos de orçamento e escreve a hora prevista de término."""
+    barra.update(max(0.0, feito - barra.n))
+    if barra.n > 0 and barra.total is not None:
+        restante = (barra.total - barra.n) * (time.perf_counter() - inicio) / barra.n
+        barra.set_postfix_str(f"término ~{datetime.now() + timedelta(seconds=restante):%d/%m %H:%M}")
+    barra.refresh()
 
 
 def executar_tabela(args: argparse.Namespace) -> None:

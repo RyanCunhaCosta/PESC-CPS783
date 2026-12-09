@@ -8,7 +8,8 @@ pode ser reproduzida a partir de ``(instância, MH, semente)``, a menos do núme
 de iterações, que depende da velocidade da máquina.
 """
 
-from collections.abc import Iterable
+import time
+from collections.abc import Iterable, MutableMapping
 from pathlib import Path
 
 from src.domain.instance import Instance
@@ -55,6 +56,27 @@ def executar_rodada(
     registro = RegistroRodada.de_resultado(inst, mh, semente, tempo, resultado, parametros_do_experimento(mh))
     registro.salvar(diretorio)
     return registro
+
+
+def executar_rodada_avisando(
+    ativas: MutableMapping[tuple[str, str, int], float],
+    instancia: str,
+    mh: str,
+    semente: int,
+    fator_tempo: float = 1.0,
+    diretorio: Path = DIR_RODADAS,
+) -> RegistroRodada:
+    """Como ``executar_rodada``, mas registra em ``ativas`` o instante de início enquanto a rodada está rodando.
+
+    ``ativas`` é um dicionário compartilhado entre processos (``multiprocessing.Manager().dict()``); a barra de
+    progresso o lê para mostrar o que cada processo está fazendo.
+    """
+    chave = (instancia, mh, semente)
+    ativas[chave] = time.time()
+    try:
+        return executar_rodada(instancia, mh, semente, fator_tempo, diretorio)
+    finally:
+        ativas.pop(chave, None)
 
 
 def rodadas_pendentes(

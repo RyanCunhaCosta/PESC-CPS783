@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resultados CFLP</title>
+<style>
+  :root { --bg:#fff; --fg:#1b1f24; --mut:#667; --line:#d8dce2; --win:#d7f0dc; --accent:#2563eb; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#14171b; --fg:#e6e8eb; --mut:#9aa; --line:#30363d; --win:#1f4a2c; --accent:#6ea8fe; }
+  }
+  body { background:var(--bg); color:var(--fg); font:14px system-ui, sans-serif; margin:0; padding:16px; }
+  h1 { font-size:20px; margin:0 0 12px; } h2 { font-size:15px; margin:24px 0 8px; }
+  .controls { display:flex; flex-wrap:wrap; gap:24px; align-items:center; position:sticky; top:0;
+              background:var(--bg); padding:8px 0; border-bottom:1px solid var(--line); }
+  input[type=range] { width:280px; vertical-align:middle; accent-color:var(--accent); }
+  #pct { display:inline-block; width:48px; font-weight:700; font-size:18px; }
+  #variants { display:flex; flex-wrap:wrap; gap:4px 16px; margin-top:12px; }
+  .scroll { overflow-x:auto; }
+  table { border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  th, td { border:1px solid var(--line); padding:4px 10px; text-align:right; white-space:nowrap; }
+  th:first-child, td:first-child { text-align:left; }
+  td.win { background:var(--win); font-weight:600; }
+  .note { color:var(--mut); max-width:80ch; }
+  svg text { fill:var(--mut); font-size:11px; }
+  .key { display:inline-block; width:10px; height:10px; margin-right:6px; }
+</style>
+</head>
+<body>
+<h1>Resultados com corte do tempo</h1>
+<div class="controls">
+  <label>Tempo usado <input id="slider" type="range" min="10" max="100" step="10" value="100"> <span id="pct"></span></label>
+  <label>Métrica <select id="metric"><option value="avg">Média das sementes</option><option value="best">Melhor semente</option></select></label>
+  <label>Comparar com <select id="base"></select></label>
+</div>
+<div id="variants"></div>
+<p class="note">Cada instância tem limite de J segundos (I_300: 300 s). O corte mostra o melhor custo que a rodada já tinha
+naquele ponto. Para a Busca Tabu isso equivale a rodar com menos tempo; no PSO não, porque a inércia segue a fração do
+tempo decorrido.</p>
+<h2>Resumo no tempo escolhido</h2>
+<div class="scroll"><table id="summary"></table></div>
+<h2>Diferença média para a referência ao longo do tempo (abaixo de zero é melhor)</h2>
+<div class="scroll" id="chart"></div>
+<h2>Custo por instância</h2>
+<div class="scroll"><table id="costs"></table></div>
+<script>
+const DATA = __DADOS__;
+const NAMES = Object.keys(DATA).sort();
+const COLORS = ["#2563eb","#d97706","#059669","#dc2626","#7c3aed","#0891b2","#be185d","#65a30d"];
+const $ = id => document.getElementById(id);
+const wanted = ["G-TS","G-TS-n2flex","G-TS-n2flex-tabu_jc20","T-TS-n2flex","T-TS-n2flex-tabu_jc20"];
+let selected = NAMES.filter(n => wanted.includes(n));
+if (!selected.length) selected = NAMES.slice(0, 4);
+
+NAMES.forEach(n => {
+  const l = document.createElement("label");
+  l.innerHTML = `<input type="checkbox" value="${n}" ${selected.includes(n) ? "checked" : ""}> ${n}`;
+  $("variants").appendChild(l);
+  $("base").add(new Option(n, n));
+});
+$("base").value = NAMES.includes("G-TS") ? "G-TS" : NAMES[0];
+
+// custo de uma variante numa instância, no passo i (0 = 10%)
+function value(name, inst, i) {
+  const runs = DATA[name]?.[inst];
+  if (!runs) return null;
+  const v = runs.map(r => r[i]);
+  return $("metric").value === "best" ? Math.min(...v) : v.reduce((a, b) => a + b, 0) / v.length;
+}
+const instances = () => [...new Set(selected.flatMap(n => Object.keys(DATA[n])))]
+  .sort((a, b) => +a.split("_")[1] - +b.split("_")[1]);
+
+function compare(name, i) {
+  const base = $("base").value, diffs = [];
+  Object.keys(DATA[name]).forEach(inst => {
+    const a = value(name, inst, i), b = value(base, inst, i);
+    if (b !== null) diffs.push((a / b - 1) * 100);
+  });
+  return { n: diffs.length, mean: diffs.length ? diffs.reduce((x, y) => x + y, 0) / diffs.length : null,
+           better: diffs.filter(d => d < 0).length, equal: diffs.filter(d => d === 0).length,
+           worse: diffs.filter(d => d > 0).length };
+}
+const signed = x => x === null ? "–" : (x > 0 ? "+" : "") + x.toFixed(2) + "%";
+
+function render() {
+  const i = $("slider").value / 10 - 1;
+  $("pct").textContent = $("slider").value + "%";
+
+  $("summary").innerHTML = "<tr><th>Variante</th><th>Instâncias</th><th>Diferença média</th><th>Melhor / igual / pior</th>"
+    + "<th>Rodadas já no custo final</th></tr>" + selected.map((n, k) => {
+      const c = compare(n, i), runs = Object.values(DATA[n]).flat();
+      const done = runs.filter(r => r[i] === r[9]).length;
+      return `<tr><td><span class="key" style="background:${COLORS[k % 8]}"></span>${n}</td><td>${c.n}</td>`
+        + `<td>${signed(c.mean)}</td><td>${c.better} / ${c.equal} / ${c.worse}</td>`
+        + `<td>${(100 * done / runs.length).toFixed(0)}% (${done} de ${runs.length})</td></tr>`;
+    }).join("");
+
+  const series = selected.map(n => Array.from({ length: 10 }, (_, k) => compare(n, k).mean));
+  const all = series.flat().filter(v => v !== null).concat(0);
+  let lo = Math.min(...all), hi = Math.max(...all);
+  if (hi - lo < 0.5) { hi += 0.25; lo -= 0.25; }
+  const W = 720, H = 260, x = k => 60 + k * (W - 80) / 9, y = v => 15 + (hi - v) * (H - 50) / (hi - lo);
+  let svg = `<svg width="${W}" height="${H}" role="img">`;
+  [lo, 0, hi].forEach(v => svg += `<line x1="60" x2="${W - 20}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/>`
+    + `<text x="52" y="${y(v) + 4}" text-anchor="end">${signed(v)}</text>`);
+  for (let k = 0; k < 10; k++) svg += `<text x="${x(k)}" y="${H - 12}" text-anchor="middle">${(k + 1) * 10}%</text>`;
+  svg += `<line x1="${x(i)}" x2="${x(i)}" y1="10" y2="${H - 30}" stroke="var(--accent)" stroke-dasharray="4 3"/>`;
+  series.forEach((s, k) => {
+    const pts = s.map((v, j) => v === null ? null : `${x(j)},${y(v)}`).filter(Boolean);
+    svg += `<polyline points="${pts.join(" ")}" fill="none" stroke="${COLORS[k % 8]}" stroke-width="2"/>`;
+    s.forEach((v, j) => { if (v !== null) svg += `<circle cx="${x(j)}" cy="${y(v)}" r="3" fill="${COLORS[k % 8]}">`
+      + `<title>${selected[k]}: ${signed(v)} em ${(j + 1) * 10}%</title></circle>`; });
+  });
+  $("chart").innerHTML = svg + "</svg>";
+
+  $("costs").innerHTML = "<tr><th>Instância</th>" + selected.map(n => `<th>${n}</th>`).join("") + "</tr>"
+    + instances().map(inst => {
+      const v = selected.map(n => value(n, inst, i));
+      const min = Math.min(...v.filter(x => x !== null));
+      return `<tr><td>${inst}</td>` + v.map(c => c === null ? "<td>–</td>"
+        : `<td class="${c === min ? "win" : ""}">${Math.round(c).toLocaleString("pt-BR")}</td>`).join("") + "</tr>";
+    }).join("");
+}
+["slider", "metric", "base"].forEach(id => $(id).addEventListener("input", render));
+$("variants").addEventListener("change", () => {
+  selected = [...$("variants").querySelectorAll("input:checked")].map(c => c.value);
+  render();
+});
+render();
+</script>
+</body>
+</html>

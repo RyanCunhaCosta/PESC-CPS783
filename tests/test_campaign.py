@@ -89,3 +89,17 @@ def test_rodar_em_paralelo_mostra_todas_as_rodadas(tmp_path: Path, capsys: pytes
     saida = capsys.readouterr().out
     assert "[1/2]" in saida and "[2/2]" in saida
     assert len(list(tmp_path.glob("*/I_50/seed_00.json"))) == 2
+
+
+def test_distribuir_vagas_mantem_quem_continua_e_libera_quem_terminou() -> None:
+    from src.evaluation.campaign.cli import distribuir_vagas
+
+    a, b, c, d = ("I_50", "G-TS", 0), ("I_50", "G-TS", 1), ("I_50", "G-TS", 2), ("I_50", "G-TS", 3)
+    vagas: dict[tuple[str, str, int], int] = {}
+    distribuir_vagas(vagas, [a, b], 2)
+    assert sorted(vagas.values()) == [0, 1]
+    vaga_de_b = vagas[b]
+    distribuir_vagas(vagas, [b, c], 2)  # a terminou, c começou: b mantém a vaga
+    assert a not in vagas and vagas[b] == vaga_de_b and vagas[c] != vaga_de_b
+    distribuir_vagas(vagas, [b, c, d], 2)  # sem vaga livre, d espera
+    assert d not in vagas and len(vagas) == 2
