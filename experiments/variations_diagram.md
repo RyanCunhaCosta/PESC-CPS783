@@ -34,6 +34,10 @@ flowchart TD
         TS0 -->|H16 lista tabu| TS7
         TS6 -->|H16 lista tabu| TS8
         TS5 -->|H16 lista tabu| TS9
+        TS10["T-TS-n2flex"]:::plan
+        TS11["T-TS-n2flex-tabu_jc20"]:::plan
+        TS5 -->|H15 desempate| TS10
+        TS10 -->|H16 lista tabu| TS11
     end
 
     subgraph ABL["PSO: ablação da estrutura"]

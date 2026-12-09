@@ -2,7 +2,7 @@
 
 # Variantes
 
-26 variantes: 26 implementadas e 0 planejadas. A convenção dos nomes está em `experiments/taxonomy.md`, as hipóteses em `experiments/hypotheses.md` e o plano em `experiments/plan.md`. Cada linha vem de um arquivo de `experiments/variants/`.
+28 variantes: 28 implementadas e 0 planejadas. A convenção dos nomes está em `experiments/taxonomy.md`, as hipóteses em `experiments/hypotheses.md` e o plano em `experiments/plan.md`. Cada linha vem de um arquivo de `experiments/variants/`.
 
 O alias é o nome curto para gráficos: o algoritmo e, entre parênteses, só o que difere do padrão (construtiva `G`, inércia `w_9to4_lin`, sem extras).
 
@@ -35,6 +35,8 @@ O alias é o nome curto para gráficos: o algoritmo e, entre parênteses, só o 
 | `R-PSO-YPL-w_9to4_lin` | `PSO-YPL(R)` | R | PSO | YPL | w_9to4_lin | n/a | H3 | `G-PSO-YPL-w_9to4_lin` | implementada |
 | `R-TS` | `TS(R)` | R | TS | n/a | n/a | n/a | H3 | `G-TS` | implementada |
 | `T-TS` | `TS(T)` | T | TS | n/a | n/a | n/a | H15 | `G-TS` | implementada |
+| `T-TS-n2flex` | `TS(T+n2flex)` | T | TS | n/a | n/a | n2flex | H15 | `G-TS-n2flex` | implementada |
+| `T-TS-n2flex-tabu_jc20` | `TS(T+n2flex+tabu_jc20)` | T | TS | n/a | n/a | n2flex, tabu_jc20 | H16 | `T-TS-n2flex` | implementada |
 | `T-TS-tabu_jc20` | `TS(T+tabu_jc20)` | T | TS | n/a | n/a | tabu_jc20 | H16 | `T-TS` | implementada |
 
 ## Por hipótese
@@ -102,9 +104,11 @@ O alias é o nome curto para gráficos: o algoritmo e, entre parênteses, só o 
 ### H15
 
 - `T-TS` (implementada): construtiva `T` (gulosa com os empates sorteados com a semente) em vez da gulosa `G` (empates pelo índice).
+- `T-TS-n2flex` (implementada): a gulosa inicial tem os empates sorteados com a semente (`T`), em vez de resolvidos pelo índice.
 
 ### H16
 
 - `G-TS-n2flex-tabu_jc20` (implementada): a lista tabu tem (J + C)/20 posições, em vez de 8.
 - `G-TS-tabu_jc20` (implementada): a lista tabu tem (J + C)/20 posições, em vez de 8.
+- `T-TS-n2flex-tabu_jc20` (implementada): a lista tabu tem (J + C)/20 posições, em vez de 8.
 - `T-TS-tabu_jc20` (implementada): a lista tabu tem (J + C)/20 posições, em vez de 8.
