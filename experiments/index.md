@@ -2,7 +2,7 @@
 
 # Variantes
 
-28 variantes: 28 implementadas e 0 planejadas. A convenção dos nomes está em `experiments/taxonomy.md`, as hipóteses em `experiments/hypotheses.md` e o plano em `experiments/plan.md`. Cada linha vem de um arquivo de `experiments/variants/`.
+30 variantes: 30 implementadas e 0 planejadas. A convenção dos nomes está em `experiments/taxonomy.md`, as hipóteses em `experiments/hypotheses.md` e o plano em `experiments/plan.md`. Cada linha vem de um arquivo de `experiments/variants/`.
 
 O alias é o nome curto para gráficos: o algoritmo e, entre parênteses, só o que difere do padrão (construtiva `G`, inércia `w_9to4_lin`, sem extras).
 
@@ -15,6 +15,8 @@ O alias é o nome curto para gráficos: o algoritmo e, entre parênteses, só o 
 | `G-PSO-Y-w_9to4_lin` | `PSO-Y` | G | PSO | Y | w_9to4_lin | n/a | base | n/a | implementada |
 | `G-PSO-Y-w_9to4_lin-ord_cost` | `PSO-Y(ord_cost)` | G | PSO | Y | w_9to4_lin | ord_cost | H2 | `G-PSO-Y-w_9to4_lin` | implementada |
 | `G-PSO-YP-w_9to4_lin` | `PSO-YP` | G | PSO | YP | w_9to4_lin | n/a | base | `G-PSO-Y-w_9to4_lin` | implementada |
+| `G-PSO-YP-w_9to4_lin-p100` | `PSO-YP(p100)` | G | PSO | YP | w_9to4_lin | p100 | H17 | `G-PSO-YP-w_9to4_lin` | implementada |
+| `G-PSO-YP-w_9to4_lin-p50` | `PSO-YP(p50)` | G | PSO | YP | w_9to4_lin | p50 | H17 | `G-PSO-YP-w_9to4_lin` | implementada |
 | `G-PSO-YPL-w_7_const` | `PSO-YPL(7_const)` | G | PSO | YPL | w_7_const | n/a | H6 | `G-PSO-YPL-w_9to4_lin` | implementada |
 | `G-PSO-YPL-w_9to4_exp` | `PSO-YPL(9to4_exp)` | G | PSO | YPL | w_9to4_exp | n/a | H5 | `G-PSO-YPL-w_9to4_lin` | implementada |
 | `G-PSO-YPL-w_9to4_lin` | `PSO-YPL` | G | PSO | YPL | w_9to4_lin | n/a | base | `G-PSO-YP-w_9to4_lin` | implementada |
@@ -112,3 +114,8 @@ O alias é o nome curto para gráficos: o algoritmo e, entre parênteses, só o 
 - `G-TS-tabu_jc20` (implementada): a lista tabu tem (J + C)/20 posições, em vez de 8.
 - `T-TS-n2flex-tabu_jc20` (implementada): a lista tabu tem (J + C)/20 posições, em vez de 8.
 - `T-TS-tabu_jc20` (implementada): a lista tabu tem (J + C)/20 posições, em vez de 8.
+
+### H17
+
+- `G-PSO-YP-w_9to4_lin-p100` (implementada): o enxame tem 100 partículas (n_particulas passa de 30 para 100).
+- `G-PSO-YP-w_9to4_lin-p50` (implementada): o enxame tem 50 partículas (n_particulas passa de 30 para 50).
