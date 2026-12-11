@@ -2,7 +2,7 @@
 
 # Variantes
 
-30 variantes: 30 implementadas e 0 planejadas. A convenção dos nomes está em `experiments/taxonomy.md`, as hipóteses em `experiments/hypotheses.md` e o plano em `experiments/plan.md`. Cada linha vem de um arquivo de `experiments/variants/`.
+32 variantes: 32 implementadas e 0 planejadas. A convenção dos nomes está em `experiments/taxonomy.md`, as hipóteses em `experiments/hypotheses.md` e o plano em `experiments/plan.md`. Cada linha vem de um arquivo de `experiments/variants/`.
 
 O alias é o nome curto para gráficos: o algoritmo e, entre parênteses, só o que difere do padrão (construtiva `G`, inércia `w_9to4_lin`, sem extras).
 
@@ -17,6 +17,7 @@ O alias é o nome curto para gráficos: o algoritmo e, entre parênteses, só o 
 | `G-PSO-YP-w_9to4_lin` | `PSO-YP` | G | PSO | YP | w_9to4_lin | n/a | base | `G-PSO-Y-w_9to4_lin` | implementada |
 | `G-PSO-YP-w_9to4_lin-p100` | `PSO-YP(p100)` | G | PSO | YP | w_9to4_lin | p100 | H17 | `G-PSO-YP-w_9to4_lin` | implementada |
 | `G-PSO-YP-w_9to4_lin-p50` | `PSO-YP(p50)` | G | PSO | YP | w_9to4_lin | p50 | H17 | `G-PSO-YP-w_9to4_lin` | implementada |
+| `G-PSO-YP-w_9to4_lin-pr` | `PSO-YP(pr)` | G | PSO | YP | w_9to4_lin | pr | H18 | `G-PSO-YP-w_9to4_lin` | implementada |
 | `G-PSO-YPL-w_7_const` | `PSO-YPL(7_const)` | G | PSO | YPL | w_7_const | n/a | H6 | `G-PSO-YPL-w_9to4_lin` | implementada |
 | `G-PSO-YPL-w_9to4_exp` | `PSO-YPL(9to4_exp)` | G | PSO | YPL | w_9to4_exp | n/a | H5 | `G-PSO-YPL-w_9to4_lin` | implementada |
 | `G-PSO-YPL-w_9to4_lin` | `PSO-YPL` | G | PSO | YPL | w_9to4_lin | n/a | base | `G-PSO-YP-w_9to4_lin` | implementada |
@@ -31,6 +32,7 @@ O alias é o nome curto para gráficos: o algoritmo e, entre parênteses, só o 
 | `G-TS` | `TS` | G | TS | n/a | n/a | n/a | base | n/a | implementada |
 | `G-TS-n22` | `TS(n22)` | G | TS | n/a | n/a | n22 | H11 | `G-TS` | implementada |
 | `G-TS-n2flex` | `TS(n2flex)` | G | TS | n/a | n/a | n2flex | H14 | `G-TS-n22` | implementada |
+| `G-TS-n2flex-pr` | `TS(n2flex+pr)` | G | TS | n/a | n/a | n2flex, pr | H18 | `G-TS-n2flex` | implementada |
 | `G-TS-n2flex-tabu_jc20` | `TS(n2flex+tabu_jc20)` | G | TS | n/a | n/a | n2flex, tabu_jc20 | H16 | `G-TS-n2flex` | implementada |
 | `G-TS-relink` | `TS(relink)` | G | TS | n/a | n/a | relink | H12 | `G-TS` | implementada |
 | `G-TS-tabu_jc20` | `TS(tabu_jc20)` | G | TS | n/a | n/a | tabu_jc20 | H16 | `G-TS` | implementada |
@@ -119,3 +121,8 @@ O alias é o nome curto para gráficos: o algoritmo e, entre parênteses, só o 
 
 - `G-PSO-YP-w_9to4_lin-p100` (implementada): o enxame tem 100 partículas (n_particulas passa de 30 para 100).
 - `G-PSO-YP-w_9to4_lin-p50` (implementada): o enxame tem 50 partículas (n_particulas passa de 30 para 50).
+
+### H18
+
+- `G-PSO-YP-w_9to4_lin-pr` (implementada): depois do prazo J, o path relinking sobre a elite usa até J/10 segundos a mais (path_relinking passa de False
+- `G-TS-n2flex-pr` (implementada): depois do prazo J, o path relinking sobre a elite usa até J/10 segundos a mais (path_relinking passa de False

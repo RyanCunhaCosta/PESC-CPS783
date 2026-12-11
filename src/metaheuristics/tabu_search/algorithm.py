@@ -43,6 +43,8 @@ from src.domain.solution import Solucao
 from src.heuristics.constructive import Construtiva
 from src.heuristics.neighborhoods.neighborhood import aplicar_movimento, avaliar_vizinhanca
 from src.heuristics.neighborhoods.state import EstadoBusca
+from src.heuristics.path_relinking.after_search import relinking_final
+from src.heuristics.path_relinking.elite import ListaElite
 from src.heuristics.relinking import ArquivoElite, pontos_do_caminho
 from src.metaheuristics.pso.decoder import Decodificador
 from src.metaheuristics.pso.representation import Representacao
@@ -150,6 +152,9 @@ def busca_tabu_de_solucao(
     sem_melhoria = 0
     arquivo = ArquivoElite(parametros.relink_elites)
     relinks_melhores = 0
+    elite_pr = ListaElite()
+    if parametros.path_relinking:
+        elite_pr.oferecer(estado.solucao, estado.custo)  # a elite começa só com a solução inicial (gulosa)
     decodificador = None
     if parametros.relink_periodo is not None:
         # decodificador do PSO (sem prioridade) para transformar um vetor de abertura em solução
@@ -174,6 +179,8 @@ def busca_tabu_de_solucao(
             melhor_custo = estado.custo
             melhorias.append(Melhoria(iteracao, time.perf_counter() - inicio, melhor_custo))
             sem_melhoria = 0
+            if parametros.path_relinking:
+                elite_pr.oferecer(melhor_solucao, melhor_custo)
         else:
             sem_melhoria += 1
         if decodificador is not None and parametros.relink_periodo is not None:
@@ -197,6 +204,15 @@ def busca_tabu_de_solucao(
                 }
             )
 
+    extras_pr: dict[str, Any] = {}
+    if parametros.path_relinking:
+        tempo_mh = time.perf_counter() - inicio
+        melhor_solucao, novo_custo, info = relinking_final(inst, elite_pr, melhor_solucao, melhor_custo, tempo_limite)
+        if novo_custo < melhor_custo:
+            melhor_custo = novo_custo
+            melhorias.append(Melhoria(iteracao, time.perf_counter() - inicio, melhor_custo))
+        extras_pr = {"path_relinking": info | {"tempo_mh": tempo_mh}}
+
     return ResultadoBusca(
         solucao=melhor_solucao,
         custo=melhor_custo,
@@ -207,5 +223,6 @@ def busca_tabu_de_solucao(
         tempo_ate_melhor=melhorias[-1].tempo,
         melhorias=melhorias,
         historico=historico,
-        extras={"parada": motivo, "tamanho_lista_tabu": tamanho_lista_tabu, "relinks_melhores": relinks_melhores},
+        extras={"parada": motivo, "tamanho_lista_tabu": tamanho_lista_tabu, "relinks_melhores": relinks_melhores}
+        | extras_pr,
     )

@@ -41,6 +41,7 @@
 | `close` | busca local com movimento de fechar uma facilidade | PSO (YPL) | H9 |
 | `n22` | vizinhança N2_2 (troca parcial) além de N1 e N2, como movimentos separados | TS | H11 |
 | `n2flex` | troca única por par de clientes, total ou parcial (a melhor das duas) | TS | H14 |
+| `pr` | path relinking sobre a elite ao fim do prazo, com até J/10 segundos a mais | TS e PSO | H18 |
 | `p50`, `p100` | enxame com 50 ou 100 partículas, em vez de 30 | PSO | H17 |
 | `ord_cost` | ordem fixa de atendimento por custo, em vez de demanda | PSO (só `Y`) | H2 |
 | `restart` | reinício dos piores por estagnação | PSO | H8 |

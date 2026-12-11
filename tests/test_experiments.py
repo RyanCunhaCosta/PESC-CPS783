@@ -24,7 +24,7 @@ CONSTRUTIVAS = {"G": gulosa, "T": gulosa_desempate, "D": demanda, "R": aleatoria
 CONSTRUTIVAS_DA_TAXONOMIA = {"G", "T", "D", "R"}
 ESTRUTURAS_PSO = {"Y": (False, False), "YP": (True, False), "YPL": (True, True)}
 INERCIAS = {"w_9to4_lin", "w_9to4_exp", "w_9to4_quad", "w_7_const", "w_adapt"}
-EXTRAS = {"bin_vel", "coef_lin", "close", "n22", "n2flex", "p50", "p100", "ord_cost", "restart", "relink", "tabu_jc20"}
+EXTRAS = {"bin_vel", "coef_lin", "close", "n22", "n2flex", "p50", "p100", "pr", "ord_cost", "restart", "relink", "tabu_jc20"}
 LINHAS_OBRIGATORIAS = ("Hipótese:", "Baseline:", "Diferença:", "Autor:")
 SECOES_OBRIGATORIAS = ("Nocional", "Objetivo", "Referências")
 SECOES_DO_ESQUELETO = ("Configuração prevista", "Pendente")
@@ -166,6 +166,7 @@ def test_construtiva_e_parametros_batem_com_o_nome(nome: str) -> None:
     assert (p.c1_final != p.c1 or p.c2_final != p.c2) == ("coef_lin" in extras)
     assert (p.ordem_fixa == "custo") == ("ord_cost" in extras)
     assert p.n_particulas == (50 if "p50" in extras else 100 if "p100" in extras else 30)
+    assert p.path_relinking == ("pr" in extras)
     assert p.abertura_por_velocidade == ("bin_vel" in extras)
     assert p.fechamento_na_busca_local == ("close" in extras)
     assert (p.reinicio_limite is not None) == ("restart" in extras)

@@ -68,6 +68,8 @@ class ParametrosPSO:
         relink_periodo: a cada tantas iterações, faz path relinking entre soluções elite (``None`` = desligado).
         relink_elites: tamanho do conjunto de soluções elite.
         relink_pontos: máximo de soluções intermediárias avaliadas em cada caminho.
+        path_relinking: se ``True``, depois do prazo ``J`` da metaheurística roda o path relinking sobre a lista
+            elite (até ``J/10`` segundos a mais; ver ``src/heuristics/path_relinking``).
 
     """
 
@@ -94,3 +96,4 @@ class ParametrosPSO:
     relink_periodo: int | None
     relink_elites: int
     relink_pontos: int
+    path_relinking: bool = False
