@@ -189,3 +189,28 @@ def test_elite_vazia_e_elite_unitaria(i50: Instance, duas_solucoes: tuple[Soluca
     assert resultado is not None and resultado.parada == "sem guia" and resultado.iteracoes == 0
     solucao, custo, info = relinking_final(i50, ListaElite(), inicial, avaliacao(inicial, i50), 10.0)
     assert custo == avaliacao(inicial, i50) and info["parada"] == "elite vazia"
+
+
+def test_guia_sorteada_nao_e_a_inicial(i50: Instance, duas_solucoes: tuple[Solucao, Solucao]) -> None:
+    elite = ListaElite(5)
+    for solucao in duas_solucoes:
+        elite.oferecer(solucao, avaliacao(solucao, i50))
+    inicial, guia = elite.escolher_inicial_e_guia(np.random.default_rng(0))
+    assert guia is not None and guia != inicial
+
+
+def test_variantes_novas_rodam_e_devolvem_solucao_viavel(i50: Instance) -> None:
+    """Rodada curta (tempo fixo) de cada variante nova: viável, custo coerente e extras de path relinking."""
+    from experiments.variants import (
+        g_pso_yp_w_9to4_lin_pr_per as per,
+        g_pso_yp_w_9to4_lin_pr_rand as rand,
+        g_ts_n2flex_pr_mix as mix,
+        g_ts_n2flex_pr_pso as hibrida,
+    )
+
+    for modulo in (per, rand, mix, hibrida):
+        resultado = modulo.executar(i50, 0, 3.0)
+        assert eh_viavel(resultado.solucao, i50), modulo.NOME
+        assert resultado.custo == avaliacao(resultado.solucao, i50), modulo.NOME
+        info = resultado.extras["path_relinking"]
+        assert info["custo_pr"] <= info["custo_mh"] and resultado.custo == info["custo_pr"], modulo.NOME

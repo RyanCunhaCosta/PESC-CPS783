@@ -7,6 +7,8 @@ registradas separadamente, para medir o ganho do procedimento sobre a mesma roda
 
 from typing import Any
 
+import numpy as np
+
 from src.domain.instance import Instance
 from src.domain.solution import Solucao
 from src.heuristics.path_relinking.elite import ListaElite
@@ -16,7 +18,12 @@ FRACAO_DO_PRAZO = 0.1
 
 
 def relinking_final(
-    inst: Instance, elite: ListaElite, solucao: Solucao, custo: int, tempo_limite: float | None
+    inst: Instance,
+    elite: ListaElite,
+    solucao: Solucao,
+    custo: int,
+    tempo_limite: float | None,
+    rng: np.random.Generator | None = None,
 ) -> tuple[Solucao, int, dict[str, Any]]:
     """Roda o path relinking e devolve a melhor entre a solução da metaheurística e a do caminho.
 
@@ -26,6 +33,7 @@ def relinking_final(
         solucao: melhor solução da metaheurística ao fim do prazo.
         custo: custo dela.
         tempo_limite: prazo ``J`` da metaheurística (o path relinking recebe ``J/10``); ``None`` = sem prazo.
+        rng: se informado, a guia é sorteada (ver ``ListaElite.escolher_inicial_e_guia``).
 
     Returns:
         A melhor solução, o custo dela e o dicionário ``pr`` para ``extras`` (custo da metaheurística, custo após o
@@ -33,7 +41,7 @@ def relinking_final(
 
     """
     limite = tempo_limite * FRACAO_DO_PRAZO if tempo_limite is not None else None
-    resultado = path_relinking(inst, elite, limite)
+    resultado = path_relinking(inst, elite, limite, rng)
     info: dict[str, Any] = {"custo_mh": custo, "custo_pr": custo, "tempo": 0.0, "iteracoes": 0}
     if resultado is None:
         return solucao, custo, info | {"parada": "elite vazia", "tamanho_elite": 0, "dif_inicial": 0}

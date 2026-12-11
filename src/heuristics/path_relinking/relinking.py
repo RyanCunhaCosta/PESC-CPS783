@@ -12,6 +12,8 @@ A lista elite não é alterada. Devolve sempre a melhor solução do caminho, qu
 import time
 from dataclasses import dataclass
 
+import numpy as np
+
 from src.domain.instance import Instance
 from src.domain.solution import Solucao
 from src.heuristics.neighborhoods.state import EstadoBusca
@@ -56,13 +58,16 @@ def _aplicar(estado: EstadoBusca, passo: Passo) -> None:
     estado.custo += passo.delta
 
 
-def path_relinking(inst: Instance, elite: ListaElite, tempo_limite: float | None) -> ResultadoPR | None:
+def path_relinking(
+    inst: Instance, elite: ListaElite, tempo_limite: float | None, rng: np.random.Generator | None = None
+) -> ResultadoPR | None:
     """Executa o path relinking.
 
     Args:
         inst: instância.
         elite: lista elite (não é alterada).
         tempo_limite: segundos que o path relinking pode usar (``None`` = sem limite; para quando não houver vizinhos).
+        rng: se informado, a guia é sorteada entre as soluções da elite em vez de ser a mais distante.
 
     Returns:
         O resultado, ou ``None`` se a elite estiver vazia.
@@ -72,7 +77,7 @@ def path_relinking(inst: Instance, elite: ListaElite, tempo_limite: float | None
         return None
     inicio = time.perf_counter()
     prazo = inicio + tempo_limite if tempo_limite is not None else None
-    k_inicial, k_guia = elite.escolher_inicial_e_guia()
+    k_inicial, k_guia = elite.escolher_inicial_e_guia(rng)
     inicial = elite.solucao(k_inicial)
     inicial.fechar_vazias()  # y passa a coincidir com "carga > 0", como o documento supõe
     estado = EstadoBusca(inst, inicial)

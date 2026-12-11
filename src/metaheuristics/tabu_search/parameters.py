@@ -32,6 +32,9 @@ class ParametrosTS:
         relink_pontos: máximo de soluções intermediárias avaliadas em cada caminho.
         path_relinking: se ``True``, depois do prazo ``J`` da metaheurística roda o path relinking sobre a lista
             elite (até ``J/10`` segundos a mais; ver ``src/heuristics/path_relinking``).
+        pr_elite: capacidade da lista elite do path relinking (padrão 20, o valor do documento do grupo).
+        pr_guia: guia do path relinking: ``"distante"`` (a mais distante da inicial, como no documento) ou
+            ``"aleatoria"`` (sorteada entre as outras da elite; controle da escolha da guia).
 
     """
 
@@ -45,6 +48,8 @@ class ParametrosTS:
     relink_elites: int
     relink_pontos: int
     path_relinking: bool = False
+    pr_elite: int = 20
+    pr_guia: str = "distante"
 
     def tamanho_para(self, n_facilidades: int, n_clientes: int) -> int:
         """Tamanho da lista tabu numa instância.
