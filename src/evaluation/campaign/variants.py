@@ -244,7 +244,10 @@ def selecionar_por_hipotese(codigos: list[str]) -> tuple[list[str], list[str]]:
 
 
 def configuracao(nome: str) -> dict[str, Any]:
-    """A configuração completa de uma variante implementada: construtiva e todos os parâmetros.
+    """A configuração completa de uma variante implementada: construtiva, parâmetros e ``PROTOCOLO``.
+
+    ``PROTOCOLO`` (opcional, dicionário no módulo da variante) guarda o que muda fora dos parâmetros do algoritmo,
+    como o fator do prazo ou a divisão do prazo em etapas.
 
     Raises:
         ValueError: se a variante for só planejada (não tem configuração declarada).
@@ -253,7 +256,7 @@ def configuracao(nome: str) -> dict[str, Any]:
     modulo = TODOS[nome]
     if not esta_implementado(modulo):
         raise ValueError(f"{nome} é só planejada: não há configuração declarada")
-    return {"construtiva": modulo.CONSTRUTIVA.__name__, **asdict(modulo.PARAMETROS)}
+    return {"construtiva": modulo.CONSTRUTIVA.__name__, **asdict(modulo.PARAMETROS), **getattr(modulo, "PROTOCOLO", {})}
 
 
 def diferenca(a: str, b: str) -> list[tuple[str, Any, Any]]:

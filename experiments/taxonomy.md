@@ -42,6 +42,12 @@
 | `n22` | vizinhança N2_2 (troca parcial) além de N1 e N2, como movimentos separados | TS | H11 |
 | `n2flex` | troca única por par de clientes, total ou parcial (a melhor das duas) | TS | H14 |
 | `pr` | path relinking sobre a elite ao fim do prazo, com até J/10 segundos a mais | TS e PSO | H18 |
+| `pr_e5`, `pr_e50` | path relinking com elite de 5 ou 50 soluções, em vez de 20 | PSO | H21 |
+| `pr_mix` | path relinking sobre a elite de três configurações da Busca Tabu (J/3 cada) | TS | H20 |
+| `pr_per` | além do final, três path relinkings dentro do prazo J, cujo resultado entra no enxame | PSO | H22 |
+| `pr_pso` | path relinking sobre a elite da Busca Tabu (J/2) e do PSO-YP (J/2) | TS (híbrida) | H20 |
+| `pr_rand` | path relinking com a guia sorteada, em vez da mais distante | PSO | H21 |
+| `t110` | prazo de 1,1 J, sem path relinking (controle de tempo do `pr`) | TS e PSO | H19 |
 | `p50`, `p100` | enxame com 50 ou 100 partículas, em vez de 30 | PSO | H17 |
 | `ord_cost` | ordem fixa de atendimento por custo, em vez de demanda | PSO (só `Y`) | H2 |
 | `restart` | reinício dos piores por estagnação | PSO | H8 |

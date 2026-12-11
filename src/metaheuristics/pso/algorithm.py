@@ -51,6 +51,7 @@ from src.heuristics.constructive import Construtiva
 from src.heuristics.local_search.first_improvement import busca_local
 from src.heuristics.path_relinking.after_search import relinking_final
 from src.heuristics.path_relinking.elite import ListaElite
+from src.heuristics.path_relinking.relinking import path_relinking
 from src.heuristics.relinking import ArquivoElite, pontos_do_caminho
 from src.metaheuristics.pso.decoder import Decodificador
 from src.metaheuristics.pso.dynamics import coeficientes, inercia, mover_particula
@@ -139,6 +140,36 @@ def _relink(
     return melhorou
 
 
+def _pr_periodico(
+    inst: Instance,
+    elite: ListaElite,
+    enxame: Enxame,
+    melhor: MelhorDaRodada,
+    representacao: Representacao,
+    limite: float,
+    rng_guia: np.random.Generator | None,
+    iteracao: int,
+) -> int:
+    """Path relinking no meio da busca (``pr_periodico``): se melhora o gbest, a solução entra no enxame.
+
+    A solução nova substitui a pior partícula (com velocidade zero) e vira o gbest; também entra na elite. Devolve 1
+    se melhorou e 0 se não.
+    """
+    resultado = path_relinking(inst, elite, limite, rng_guia)
+    if resultado is None or resultado.custo >= enxame.gbest_apt[1]:
+        return 0
+    apt = (0, resultado.custo)
+    pior = max(range(len(enxame.aptidoes)), key=lambda k: enxame.aptidoes[k])
+    x = representacao.posicao_da_solucao(resultado.solucao)
+    enxame.x[pior], enxame.v[pior] = x, np.zeros_like(x)
+    enxame.solucoes[pior], enxame.aptidoes[pior] = resultado.solucao, apt
+    enxame.pbest_x[pior], enxame.pbest_apt[pior] = x.copy(), apt
+    enxame.gbest_x, enxame.gbest_apt, enxame.gbest_sol = x.copy(), apt, resultado.solucao
+    melhor.registrar(apt, resultado.solucao, "path relinking", iteracao)
+    elite.oferecer(resultado.solucao, resultado.custo)
+    return 1
+
+
 def _linha_historico(iteracao: int, inicio: float, enxame: Enxame, melhor: MelhorDaRodada) -> dict[str, Any]:
     """Uma linha do histórico por iteração (para os gráficos de convergência)."""
     return {
@@ -158,6 +189,7 @@ def pso(
     semente: int,
     tempo_limite: float | None = None,
     guardar_historico: bool = False,
+    elite_compartilhada: ListaElite | None = None,
 ) -> ResultadoBusca:
     """Executa o PSO.
 
@@ -169,6 +201,8 @@ def pso(
         semente: semente do gerador de números aleatórios do enxame e da construtiva.
         tempo_limite: limite de tempo em segundos (``None`` = sem limite).
         guardar_historico: se ``True``, registra gbest, média e inviáveis por iteração.
+        elite_compartilhada: elite de path relinking de fora (variantes híbridas): recebe as melhorias e o path
+            relinking final não roda aqui; quem passou a elite o roda.
 
     Returns:
         O resultado da rodada. ``extras["origem"]`` diz se a melhor solução veio
@@ -211,7 +245,10 @@ def pso(
     reinicios = 0
     arquivo = ArquivoElite(p.relink_elites)
     relinks_melhores = 0
-    elite_pr = ListaElite()
+    elite_pr = elite_compartilhada if elite_compartilhada is not None else ListaElite(p.pr_elite)
+    rng_guia = np.random.default_rng(semente + 1) if p.pr_guia == "aleatoria" else None
+    n_periodicos = p.pr_periodico if tempo_limite is not None and elite_compartilhada is None else 0
+    proximo_periodico, periodicos_melhoraram = 1, 0
     if p.path_relinking:
         elite_pr.oferecer(semente_solucao, custo_inicial)  # a elite começa só com a solução da construtiva (gulosa)
     while True:
@@ -250,6 +287,14 @@ def pso(
             if _reiniciar_piores(enxame, decodificador, J, p, rng):
                 reinicios += 1
             sem_melhoria = 0
+        if proximo_periodico <= n_periodicos and time.perf_counter() - inicio >= (
+            proximo_periodico * tempo_limite / (n_periodicos + 1)
+        ):
+            proximo_periodico += 1
+            if enxame.gbest_apt[0] == 0:
+                periodicos_melhoraram += _pr_periodico(
+                    inst, elite_pr, enxame, melhor, representacao, tempo_limite / 10 / (n_periodicos + 1), rng_guia, iteracao
+                )
         if p.relink_periodo is not None and iteracao % p.relink_periodo == 0:
             if _relink(arquivo, enxame, decodificador, melhor, p, rng, iteracao):
                 relinks_melhores += 1
@@ -259,12 +304,14 @@ def pso(
     extras_pr: dict[str, Any] = {}
     custo_final = melhor.aptidao[1]
     solucao_final = melhor.solucao
-    if p.path_relinking and melhor.aptidao[0] == 0:
+    if p.path_relinking and melhor.aptidao[0] == 0 and elite_compartilhada is None:
         tempo_mh = time.perf_counter() - inicio
-        solucao_final, custo_final, info = relinking_final(inst, elite_pr, melhor.solucao, custo_final, tempo_limite)
+        solucao_final, custo_final, info = relinking_final(
+            inst, elite_pr, melhor.solucao, custo_final, tempo_limite, rng_guia
+        )
         if custo_final < melhor.aptidao[1]:
             melhor.registrar((0, custo_final), solucao_final, "path relinking", iteracao)
-        extras_pr = {"path_relinking": info | {"tempo_mh": tempo_mh}}
+        extras_pr = {"path_relinking": info | {"tempo_mh": tempo_mh, "periodicos_melhoraram": periodicos_melhoraram}}
 
     return ResultadoBusca(
         solucao=melhor.solucao,

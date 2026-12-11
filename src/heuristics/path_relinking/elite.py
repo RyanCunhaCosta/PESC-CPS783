@@ -60,14 +60,18 @@ class ListaElite:
         """``DIF_ABSOLUTA``: soma, sobre clientes e facilidades, de ``|X_a - X_b|``."""
         return int(abs(self.itens[a].X - self.itens[b].X).sum())
 
-    def escolher_inicial_e_guia(self) -> tuple[int, int | None]:
+    def escolher_inicial_e_guia(self, rng: np.random.Generator | None = None) -> tuple[int, int | None]:
         """Índices da solução inicial (menor custo) e da guia (a mais distante dela; empate: a de maior custo).
 
+        Com ``rng``, a guia é sorteada entre as outras soluções (variante de controle ``pr_rand``).
         Devolve ``guia = None`` quando a lista tem uma só solução.
         """
         inicial = min(range(len(self.itens)), key=lambda k: self.itens[k].custo)
         if len(self.itens) == 1:
             return inicial, None
+        if rng is not None:
+            outros = [k for k in range(len(self.itens)) if k != inicial]
+            return inicial, int(rng.choice(outros))
         guia = 0
         maior = self.dif_absoluta(0, inicial)
         for k in range(1, len(self.itens)):

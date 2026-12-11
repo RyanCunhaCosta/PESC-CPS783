@@ -89,6 +89,7 @@ def busca_tabu(
     semente: int,
     tempo_limite: float | None = None,
     guardar_historico: bool = False,
+    elite_compartilhada: ListaElite | None = None,
 ) -> ResultadoBusca:
     """Executa a Busca Tabu a partir da solução devolvida pela construtiva.
 
@@ -100,13 +101,15 @@ def busca_tabu(
         tempo_limite: limite de tempo em segundos (``None`` = sem limite).
         guardar_historico: se ``True``, registra o custo corrente e o melhor em
             todas as iterações (para gráficos).
+        elite_compartilhada: elite de path relinking de fora (variantes híbridas): recebe as melhorias e o path
+            relinking final não roda aqui; quem passou a elite o roda.
 
     Returns:
         O resultado da rodada.
 
     """
     inicial = construtiva(inst, semente)
-    return busca_tabu_de_solucao(inst, inicial, parametros, tempo_limite, guardar_historico)
+    return busca_tabu_de_solucao(inst, inicial, parametros, tempo_limite, guardar_historico, elite_compartilhada)
 
 
 def busca_tabu_de_solucao(
@@ -115,6 +118,7 @@ def busca_tabu_de_solucao(
     parametros: ParametrosTS,
     tempo_limite: float | None = None,
     guardar_historico: bool = False,
+    elite_compartilhada: ListaElite | None = None,
 ) -> ResultadoBusca:
     """Executa a Busca Tabu a partir de uma solução viável já pronta.
 
@@ -125,6 +129,7 @@ def busca_tabu_de_solucao(
         tempo_limite: limite de tempo em segundos (``None`` = sem limite).
         guardar_historico: se ``True``, registra o custo corrente e o melhor em
             todas as iterações (para gráficos).
+        elite_compartilhada: ver ``busca_tabu``.
 
     Returns:
         O resultado da rodada. ``extras["parada"]`` informa o critério que parou a busca.
@@ -152,7 +157,7 @@ def busca_tabu_de_solucao(
     sem_melhoria = 0
     arquivo = ArquivoElite(parametros.relink_elites)
     relinks_melhores = 0
-    elite_pr = ListaElite()
+    elite_pr = elite_compartilhada if elite_compartilhada is not None else ListaElite(parametros.pr_elite)
     if parametros.path_relinking:
         elite_pr.oferecer(estado.solucao, estado.custo)  # a elite começa só com a solução inicial (gulosa)
     decodificador = None
@@ -205,9 +210,12 @@ def busca_tabu_de_solucao(
             )
 
     extras_pr: dict[str, Any] = {}
-    if parametros.path_relinking:
+    if parametros.path_relinking and elite_compartilhada is None:
         tempo_mh = time.perf_counter() - inicio
-        melhor_solucao, novo_custo, info = relinking_final(inst, elite_pr, melhor_solucao, melhor_custo, tempo_limite)
+        rng_guia = np.random.default_rng(0) if parametros.pr_guia == "aleatoria" else None
+        melhor_solucao, novo_custo, info = relinking_final(
+            inst, elite_pr, melhor_solucao, melhor_custo, tempo_limite, rng_guia
+        )
         if novo_custo < melhor_custo:
             melhor_custo = novo_custo
             melhorias.append(Melhoria(iteracao, time.perf_counter() - inicio, melhor_custo))
