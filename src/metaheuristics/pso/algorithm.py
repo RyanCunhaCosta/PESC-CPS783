@@ -49,6 +49,8 @@ from src.domain.result import ResultadoBusca
 from src.evaluation.solution.objective import avaliacao
 from src.heuristics.constructive import Construtiva
 from src.heuristics.local_search.first_improvement import busca_local
+from src.heuristics.path_relinking.after_search import relinking_final
+from src.heuristics.path_relinking.elite import ListaElite
 from src.heuristics.relinking import ArquivoElite, pontos_do_caminho
 from src.metaheuristics.pso.decoder import Decodificador
 from src.metaheuristics.pso.dynamics import coeficientes, inercia, mover_particula
@@ -209,6 +211,9 @@ def pso(
     reinicios = 0
     arquivo = ArquivoElite(p.relink_elites)
     relinks_melhores = 0
+    elite_pr = ListaElite()
+    if p.path_relinking:
+        elite_pr.oferecer(semente_solucao, custo_inicial)  # a elite começa só com a solução da construtiva (gulosa)
     while True:
         decorrido = time.perf_counter() - inicio
         motivo = parada.motivo_parada(iteracao, sem_melhoria, decorrido)
@@ -233,6 +238,8 @@ def pso(
             if enxame.atualizar(k, sol, apt):
                 gbest_melhorou = True
                 melhor.registrar(apt, sol, "PSO", iteracao)
+                if p.path_relinking and apt[0] == 0:
+                    elite_pr.oferecer(sol, apt[1])
         taxa_sucesso = enxame.melhoras_pbest / N
         if gbest_melhorou:
             _refinar_gbest(enxame, melhor, inst, p, prazo, iteracao)
@@ -249,6 +256,16 @@ def pso(
         if guardar_historico:
             historico.append(_linha_historico(iteracao, inicio, enxame, melhor))
 
+    extras_pr: dict[str, Any] = {}
+    custo_final = melhor.aptidao[1]
+    solucao_final = melhor.solucao
+    if p.path_relinking and melhor.aptidao[0] == 0:
+        tempo_mh = time.perf_counter() - inicio
+        solucao_final, custo_final, info = relinking_final(inst, elite_pr, melhor.solucao, custo_final, tempo_limite)
+        if custo_final < melhor.aptidao[1]:
+            melhor.registrar((0, custo_final), solucao_final, "path relinking", iteracao)
+        extras_pr = {"path_relinking": info | {"tempo_mh": tempo_mh}}
+
     return ResultadoBusca(
         solucao=melhor.solucao,
         custo=melhor.aptidao[1],
@@ -264,5 +281,6 @@ def pso(
             "parada": motivo,
             "reinicios": reinicios,
             "relinks_melhores": relinks_melhores,
-        },
+        }
+        | extras_pr,
     )
