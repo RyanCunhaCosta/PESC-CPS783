@@ -157,5 +157,6 @@ class ParametrosPSO:
 
     def __post_init__(self) -> None:
         """Recusa a combinação que o PSO não trata: path relinking periódico com o PSO binário."""
-        if self.path_relinking is not None and self.path_relinking.periodicos and self.codificacao.abertura_por_velocidade:
+        periodico = self.path_relinking is not None and self.path_relinking.periodicos > 0
+        if periodico and self.codificacao.abertura_por_velocidade:
             raise ValueError("path relinking periódico não funciona com abertura_por_velocidade")

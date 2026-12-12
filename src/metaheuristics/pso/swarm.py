@@ -114,6 +114,23 @@ class Enxame:
             self.solucoes[k], self.aptidoes[k] = solucao, aptidao
             self.pbest_x[k], self.pbest_apt[k] = x[linha].copy(), aptidao
 
+    def substituir_pior(self, x: NDArray[np.float64], solucao: Solucao, aptidao: Aptidao) -> None:
+        """Põe uma solução de fora (melhor que o gbest) no lugar da pior partícula, com velocidade zero.
+
+        A solução vira a posição, o pbest e o gbest dessa partícula.
+
+        Args:
+            x: posição da solução.
+            solucao: a solução.
+            aptidao: aptidão dela, menor que a do gbest.
+
+        """
+        pior = max(range(len(self.aptidoes)), key=lambda k: self.aptidoes[k])
+        self.x[pior], self.v[pior] = x, np.zeros_like(x)
+        self.solucoes[pior], self.aptidoes[pior] = solucao, aptidao
+        self.pbest_x[pior], self.pbest_apt[pior] = x.copy(), aptidao
+        self.gbest_x, self.gbest_apt, self.gbest_sol = x.copy(), aptidao, solucao
+
     def custo_medio(self) -> float:
         """Custo médio das soluções atuais (para a curva de convergência)."""
         custos = [apt[1] for apt in self.aptidoes]
