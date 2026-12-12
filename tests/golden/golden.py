@@ -44,7 +44,7 @@ _CHAVES_DE_TEMPO = {"tempo", "tempo_mh", "tempo_total", "tempo_ate_melhor"}
 
 
 def _variantes() -> dict[str, ModuleType]:
-    from src.evaluation.campaign.catalog import EXPERIMENTOS
+    from src.experiments.catalog import EXPERIMENTOS
 
     return dict(EXPERIMENTOS)
 

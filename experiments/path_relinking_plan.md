@@ -20,16 +20,16 @@ distorcer o tempo (ver seção 4).
 
 ## 2. Implementação (passos, em ordem)
 
-1. **Módulo novo `src/heuristics/path_relinking/`**, um arquivo por responsabilidade (padrão do repositório, ~150
+1. **Módulo novo `src/heuristics/relinking/`**, um arquivo por responsabilidade (padrão do repositório, ~150
    linhas): `elite.py` (lista elite, capacidade 20, sem clones), `selection.py` (inicial e guia), `moves.py` (N1_R e
-   N2_R), `relinking.py` (laço com o relógio de J/10). O `src/heuristics/relinking.py` atual trabalha só no vetor `y`
+   N2_R), `relinking.py` (laço com o relógio de J/10). O `src/heuristics/relinking/opening_space.py` atual trabalha só no vetor `y`
    e é a outra técnica (H12); **não reaproveitar**, para não misturar as duas.
 2. **Gancho no TS e no PSO:** chamar `atualizar_elite` quando o melhor custo conhecido melhora (a elite começa só com a
    gulosa). Ao fim do prazo J, chamar o PR. Parâmetro novo opcional (`path_relinking: bool`, padrão `False`), para as
    variantes existentes ficarem idênticas.
 3. **Resultado com dois valores:** guardar o melhor custo ao fim de J (`best_mh`) e o melhor depois do PR
    (`best_pr`), mais o tempo gasto no PR. Sem isso não dá para medir o ganho do PR (é o que o pseudocódigo pede, seção 9).
-4. **Duas variantes novas** em `experiments/variants/`, copiadas das bases, com `H18` (hipótese do PR) em
+4. **Duas variantes novas** em `src/experiments/variants/`, copiadas das bases, com `H18` (hipótese do PR) em
    `hypotheses.md`, token na taxonomia e no teste `EXTRAS`.
 5. **Testes:** (a) N1_R e N2_R só geram vizinhos viáveis e com `DIF_ABSOLUTA` estritamente menor; (b) o PR nunca
    devolve custo maior que o da inicial; (c) com elite de 1 solução devolve a inicial; (d) respeita o prazo J/10;

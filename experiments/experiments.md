@@ -3,7 +3,7 @@
 Cada experimento aponta para uma hipótese de `experiments/hypotheses.md` (coluna **Hipótese**, que é a chave).
 Todos estão com status **planejado**, exceto o E3.2, que já tem dados.
 
-Cada variante planejada tem um arquivo-esqueleto em `experiments/variants/` (`IMPLEMENTADO = False`), com o nocional, a
+Cada variante planejada tem um arquivo-esqueleto em `src/experiments/variants/` (`IMPLEMENTADO = False`), com o nocional, a
 configuração prevista e o que falta implementar; ver `experiments/plan.md`.
 
 ## Protocolo comum

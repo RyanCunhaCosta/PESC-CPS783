@@ -7,10 +7,10 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from src.evaluation.campaign.catalog import METAHEURISTICAS, parametros_do_experimento
-from src.evaluation.campaign.run_records import carregar_rodadas
-from src.evaluation.campaign.runner import executar_rodada, rodadas_pendentes
-from src.evaluation.campaign.summary_table import tabela_markdown, tabela_resumo
+from src.experiments.catalog import METAHEURISTICAS, parametros_do_experimento
+from src.experiments.run_records import carregar_rodadas
+from src.experiments.runner import executar_rodada, rodadas_pendentes
+from src.reporting.summary_table import tabela_markdown, tabela_resumo
 
 
 def test_rodadas_gravadas_e_tabela(tmp_path: Path) -> None:
@@ -47,7 +47,7 @@ def test_tabela_calcula_metricas_do_enunciado() -> None:
 
 
 def test_linha_de_comando(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    from src.evaluation.campaign.cli import main
+    from src.experiments.cli import main
 
     runs, tabelas = tmp_path / "runs", tmp_path / "tabelas"
     main(
@@ -82,7 +82,7 @@ def test_pastas_com_underscore_nao_entram_na_tabela(tmp_path: Path) -> None:
 
 
 def test_rodar_em_paralelo_mostra_todas_as_rodadas(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    from src.evaluation.campaign.cli import main
+    from src.experiments.cli import main
 
     main(["run", "--instances", "I_50", "--variants", "G-TS", "R-TS", "--seeds", "1", "--time-factor", "0.01",
           "--processes", "2", "--output", str(tmp_path)])
@@ -92,7 +92,7 @@ def test_rodar_em_paralelo_mostra_todas_as_rodadas(tmp_path: Path, capsys: pytes
 
 
 def test_distribuir_vagas_mantem_quem_continua_e_libera_quem_terminou() -> None:
-    from src.evaluation.campaign.cli import distribuir_vagas
+    from src.experiments.cli import distribuir_vagas
 
     a, b, c, d = ("I_50", "G-TS", 0), ("I_50", "G-TS", 1), ("I_50", "G-TS", 2), ("I_50", "G-TS", 3)
     vagas: dict[tuple[str, str, int], int] = {}

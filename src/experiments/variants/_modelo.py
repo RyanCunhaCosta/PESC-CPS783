@@ -14,7 +14,7 @@ Objetivo
 Referências
     - Autor (ano). Título. Veículo. Arquivo: docs/articles/... (se houver).
 
-Para criar uma variante nova: copie este arquivo para ``experiments/variants/<nome_canonico>.py`` (nome canônico
+Para criar uma variante nova: copie este arquivo para ``src/experiments/variants/<nome_canonico>.py`` (nome canônico
 em minúsculas, com ``-`` trocado por ``_``), preencha o docstring e declare ``NOME``, ``CONSTRUTIVA`` e
 ``PARAMETROS`` por inteiro. Este arquivo começa por ``_`` e por isso não é carregado como experimento.
 

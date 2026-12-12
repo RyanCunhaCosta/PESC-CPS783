@@ -23,12 +23,12 @@ Referências
 from src.domain.instance import Instance
 from src.domain.result import ResultadoBusca
 from src.heuristics.constructive import gulosa
-from src.metaheuristics.tabu_search.algorithm import busca_tabu
-from src.metaheuristics.tabu_search.parameters import ParametrosTS
-from src.heuristics.path_relinking.combined import relinking_das_etapas
-from src.heuristics.path_relinking.elite import ListaElite
+from src.heuristics.relinking.elite import ListaElite
 from src.metaheuristics.pso.algorithm import pso
 from src.metaheuristics.pso.parameters import ParametrosPSO
+from src.metaheuristics.stages import relinking_das_etapas
+from src.metaheuristics.tabu_search.algorithm import busca_tabu
+from src.metaheuristics.tabu_search.parameters import ParametrosTS
 
 NOME = "G-TS-n2flex-pr_pso"
 

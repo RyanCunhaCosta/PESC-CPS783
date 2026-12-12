@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from src.evaluation.viewer.build import cortar
+from src.reporting.viewer.build import cortar
 
 
 def test_cortar_usa_a_ultima_melhoria_ate_o_instante() -> None:

@@ -41,13 +41,13 @@ from src.domain.instance import Instance
 from src.domain.result import Melhoria, ResultadoBusca
 from src.domain.solution import Solucao
 from src.heuristics.constructive import Construtiva
+from src.heuristics.decoder.decoder import Decodificador
+from src.heuristics.decoder.representation import Representacao
 from src.heuristics.neighborhoods.neighborhood import aplicar_movimento, avaliar_vizinhanca
 from src.heuristics.neighborhoods.state import EstadoBusca
-from src.heuristics.path_relinking.after_search import relinking_final
-from src.heuristics.path_relinking.elite import ListaElite
-from src.heuristics.relinking import ArquivoElite, pontos_do_caminho
-from src.metaheuristics.pso.decoder import Decodificador
-from src.metaheuristics.pso.representation import Representacao
+from src.heuristics.relinking.after_search import relinking_final
+from src.heuristics.relinking.elite import ListaElite
+from src.heuristics.relinking.opening_space import ArquivoElite, pontos_do_caminho
 from src.metaheuristics.stopping import CriterioParada
 from src.metaheuristics.tabu_search.parameters import ParametrosTS
 from src.metaheuristics.tabu_search.selection import escolher_movimento

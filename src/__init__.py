@@ -22,7 +22,7 @@ sujeito a
 
 Um cliente pode ser atendido por mais de uma facilidade (múltiplas fontes). A
 restrição de conflito é não linear como escrita acima; o modelo exato em
-``src/evaluation/solution/milp.py`` a lineariza com variáveis binárias de uso.
+``src/exact/milp.py`` a lineariza com variáveis binárias de uso.
 
 Organização
 -----------
@@ -46,9 +46,9 @@ Fluxo de uma rodada
 1. ler a instância (``src/utils/instance_reader.py``);
 2. gerar a solução inicial com uma construtiva (``src/heuristics/constructive``);
 3. executar a metaheurística até o critério de parada (``J`` segundos no trabalho);
-4. conferir a melhor solução com o verificador independente (``src/evaluation/solution/feasibility.py``);
-5. gravar o registro da rodada (``src/evaluation/campaign/run_records.py``) e, ao final, calcular a tabela
-   (``src/evaluation/campaign/summary_table.py``).
+4. conferir a melhor solução com o verificador independente (``src/domain/feasibility.py``);
+5. gravar o registro da rodada (``src/experiments/run_records.py``) e, ao final, calcular a tabela
+   (``src/reporting/summary_table.py``).
 
 Referências gerais
 ------------------
@@ -57,4 +57,9 @@ Referências gerais
 - Notas de aula de CPS783, temas 8 (Busca Tabu) e 10 (PSO), 2026/3.
 """
 
-__version__ = "1.2.0"
+from importlib.metadata import PackageNotFoundError, version
+
+try:
+    __version__ = version("cflp-metaheuristicas")
+except PackageNotFoundError:  # rodando direto do repositório, sem instalar
+    __version__ = "desconhecida"

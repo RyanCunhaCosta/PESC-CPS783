@@ -11,8 +11,8 @@ import numpy as np
 
 from src.domain.instance import Instance
 from src.domain.solution import Solucao
-from src.heuristics.path_relinking.elite import ListaElite
-from src.heuristics.path_relinking.relinking import path_relinking
+from src.heuristics.relinking.allocation_space.path import path_relinking
+from src.heuristics.relinking.elite import ListaElite
 
 FRACAO_DO_PRAZO = 0.1
 

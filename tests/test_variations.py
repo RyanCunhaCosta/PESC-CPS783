@@ -7,17 +7,17 @@ from dataclasses import replace
 import numpy as np
 import pytest
 
+from src.domain.feasibility import eh_viavel
 from src.domain.instance import Instance
-from src.evaluation.solution.feasibility import eh_viavel
-from src.evaluation.solution.objective import avaliacao
+from src.domain.objective import avaliacao
 from src.heuristics.constructive import aleatoria, demanda, gulosa
+from src.heuristics.decoder.representation import Representacao
 from src.heuristics.local_search.first_improvement import busca_local
 from src.heuristics.neighborhoods.neighborhood import aplicar_movimento, avaliar_vizinhanca
 from src.heuristics.neighborhoods.state import EstadoBusca
-from src.heuristics.relinking import ArquivoElite, pontos_do_caminho
+from src.heuristics.relinking.opening_space import ArquivoElite, pontos_do_caminho
 from src.metaheuristics.pso.dynamics import coeficientes, inercia
 from src.metaheuristics.pso.parameters import ParametrosPSO
-from src.metaheuristics.pso.representation import Representacao
 from src.metaheuristics.tabu_search.parameters import ParametrosTS
 from src.utils.instance_reader import carregar_instancia
 

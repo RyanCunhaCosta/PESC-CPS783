@@ -75,7 +75,7 @@ def _extrair_matriz(texto: str, nome: str, aceita_vazia: bool = False) -> list[l
     return matriz
 
 
-def parse_instance_text(texto: str, nome: str = "instancia") -> Instance:
+def ler_texto_instancia(texto: str, nome: str = "instancia") -> Instance:
     """Monta uma ``Instance`` a partir do texto de um arquivo de instância.
 
     Args:
@@ -110,7 +110,7 @@ def load_instance_from_txt(caminho: str | Path) -> Instance:
 
     """
     caminho = Path(caminho)
-    return parse_instance_text(caminho.read_text(encoding="utf-8"), nome=caminho.stem)
+    return ler_texto_instancia(caminho.read_text(encoding="utf-8"), nome=caminho.stem)
 
 
 def carregar_instancia(nome: str) -> Instance:

@@ -13,7 +13,7 @@ Objetivo
     Verificar se o path relinking melhora o PSO-YPL (H12).
 
 Implementação
-    Path relinking (src/heuristics/relinking.py) a cada 10 iterações: um arquivo guarda as 5 melhores soluções
+    Path relinking (src/heuristics/relinking/opening_space.py) a cada 10 iterações: um arquivo guarda as 5 melhores soluções
     viáveis e distintas vistas; o caminho vai de uma elite sorteada à melhor, trocando no vetor de abertura as
     facilidades em que diferem (ordem sorteada); até 10 pontos intermediários igualmente espaçados são
     decodificados (com a prioridade do gbest). O melhor ponto só entra na melhor solução da rodada, sem voltar ao

@@ -11,7 +11,7 @@ import time
 
 from src.domain.result import Melhoria
 from src.domain.solution import Solucao
-from src.metaheuristics.pso.decoder import Aptidao
+from src.heuristics.decoder.decoder import Aptidao
 
 
 class MelhorDaRodada:

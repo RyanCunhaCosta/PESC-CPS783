@@ -10,9 +10,9 @@ import numpy as np
 from numpy.typing import NDArray
 
 from src.domain.instance import Instance
+from src.domain.objective import avaliacao
 from src.domain.solution import Solucao
-from src.evaluation.solution.objective import avaliacao
-from src.metaheuristics.pso.representation import Representacao
+from src.heuristics.decoder.representation import Representacao
 
 Aptidao = tuple[int, int]
 

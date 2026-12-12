@@ -1,4 +1,4 @@
-"""Testes do path relinking (``src/heuristics/path_relinking``), com a I_50.
+"""Testes do path relinking (``src/heuristics/relinking``), com a I_50.
 
 Os movimentos N1_R e N2_R são conferidos contra uma enumeração ingênua, escrita como no pseudocódigo do documento
 (todas as combinações, vizinho copiado e avaliado por inteiro).
@@ -9,17 +9,17 @@ import time
 import numpy as np
 import pytest
 
+from src.domain.feasibility import eh_viavel
 from src.domain.instance import Instance
+from src.domain.objective import avaliacao
 from src.domain.solution import Solucao
-from src.evaluation.solution.feasibility import eh_viavel
-from src.evaluation.solution.objective import avaliacao
 from src.heuristics.constructive import gulosa
 from src.heuristics.neighborhoods.state import EstadoBusca
-from src.heuristics.path_relinking.after_search import relinking_final
-from src.heuristics.path_relinking.elite import ListaElite
-from src.heuristics.path_relinking.n1_directed import melhor_n1, pares_direcionais
-from src.heuristics.path_relinking.n2_directed import melhor_n2
-from src.heuristics.path_relinking.relinking import _aplicar, path_relinking
+from src.heuristics.relinking.after_search import relinking_final
+from src.heuristics.relinking.allocation_space.n1_directed import melhor_n1, pares_direcionais
+from src.heuristics.relinking.allocation_space.n2_directed import melhor_n2
+from src.heuristics.relinking.allocation_space.path import _aplicar, path_relinking
+from src.heuristics.relinking.elite import ListaElite
 from src.metaheuristics.tabu_search.algorithm import busca_tabu_de_solucao
 from src.metaheuristics.tabu_search.parameters import ParametrosTS
 
@@ -201,10 +201,16 @@ def test_guia_sorteada_nao_e_a_inicial(i50: Instance, duas_solucoes: tuple[Soluc
 
 def test_variantes_novas_rodam_e_devolvem_solucao_viavel(i50: Instance) -> None:
     """Rodada curta (tempo fixo) de cada variante nova: viável, custo coerente e extras de path relinking."""
-    from experiments.variants import (
+    from src.experiments.variants import (
         g_pso_yp_w_9to4_lin_pr_per as per,
+    )
+    from src.experiments.variants import (
         g_pso_yp_w_9to4_lin_pr_rand as rand,
+    )
+    from src.experiments.variants import (
         g_ts_n2flex_pr_mix as mix,
+    )
+    from src.experiments.variants import (
         g_ts_n2flex_pr_pso as hibrida,
     )
 

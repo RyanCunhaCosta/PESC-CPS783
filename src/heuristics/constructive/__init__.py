@@ -1,6 +1,6 @@
 """Heurísticas construtivas, todas com a assinatura ``(inst, semente) -> Solucao``.
 
-Os experimentos (``experiments/variants/``) escolhem a construtiva por estas funções:
+Os experimentos (``src/experiments/variants/``) escolhem a construtiva por estas funções:
 
 - ``gulosa`` (``G``): determinística, abre por custo fixo/capacidade e atende por custo de transporte
   (``greedy.py``);

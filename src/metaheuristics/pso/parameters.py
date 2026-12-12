@@ -1,6 +1,6 @@
 """Parâmetros do PSO e a origem dos valores de referência.
 
-Os campos não têm valores padrão: cada experimento (``experiments/variants/``) declara todos, para que a
+Os campos não têm valores padrão: cada experimento (``src/experiments/variants/``) declara todos, para que a
 configuração completa fique visível no próprio arquivo. Valores de referência usados nas variantes
 atuais:
 
@@ -69,7 +69,7 @@ class ParametrosPSO:
         relink_elites: tamanho do conjunto de soluções elite.
         relink_pontos: máximo de soluções intermediárias avaliadas em cada caminho.
         path_relinking: se ``True``, depois do prazo ``J`` da metaheurística roda o path relinking sobre a lista
-            elite (até ``J/10`` segundos a mais; ver ``src/heuristics/path_relinking``).
+            elite (até ``J/10`` segundos a mais; ver ``src/heuristics/relinking``).
         pr_elite: capacidade da lista elite do path relinking (padrão 20, o valor do documento do grupo).
         pr_guia: guia do path relinking: ``"distante"`` (a mais distante da inicial, como no documento) ou
             ``"aleatoria"`` (sorteada entre as outras da elite; controle da escolha da guia).

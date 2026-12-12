@@ -6,9 +6,9 @@ import numpy as np
 import pytest
 import reference_renan as ref
 
+from src.domain.feasibility import eh_viavel
 from src.domain.instance import Instance
-from src.evaluation.solution.feasibility import eh_viavel
-from src.evaluation.solution.objective import avaliacao
+from src.domain.objective import avaliacao
 from src.heuristics.constructive.greedy import solucao_gulosa
 from src.heuristics.constructive.randomized import solucao_aleatoria_viavel
 from src.heuristics.local_search.first_improvement import busca_local

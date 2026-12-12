@@ -6,10 +6,10 @@ import numpy as np
 import pytest
 from reference_decoder import DecodificadorReferencia
 
-from src.evaluation.solution.feasibility import verificar_viabilidade
-from src.evaluation.solution.objective import avaliacao
-from src.metaheuristics.pso.decoder import Decodificador
-from src.metaheuristics.pso.representation import Representacao
+from src.domain.feasibility import verificar_viabilidade
+from src.domain.objective import avaliacao
+from src.heuristics.decoder.decoder import Decodificador
+from src.heuristics.decoder.representation import Representacao
 from src.utils.instance_reader import carregar_instancia
 
 

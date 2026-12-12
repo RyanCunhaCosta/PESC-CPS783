@@ -13,7 +13,7 @@ Objetivo
     Verificar se o path relinking melhora a Busca Tabu (H12).
 
 Implementação
-    Path relinking (src/heuristics/relinking.py) a cada 10 iterações: um arquivo guarda as 5 melhores soluções
+    Path relinking (src/heuristics/relinking/opening_space.py) a cada 10 iterações: um arquivo guarda as 5 melhores soluções
     distintas visitadas; o caminho vai de uma elite sorteada à melhor no vetor de abertura, com até 10 pontos
     decodificados pelo decodificador do PSO (ordem fixa por demanda). Se um ponto superar a melhor solução, a
     busca continua dele. Os acertos ficam em `extras["relinks_melhores"]`.
