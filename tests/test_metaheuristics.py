@@ -123,7 +123,7 @@ def test_reinicio_por_estagnacao_dispara_e_e_contado(i50: Instance) -> None:
     r = pso(i50, pso_por_tempo(PSO_YPL, reinicio=Reinicio(limite=10, fracao=0.4)), gulosa, 0, tempo_limite=1.5)
     assert r.extras["reinicios"] >= 1
     sem = pso(i50, pso_por_tempo(PSO_YPL), gulosa, 0, tempo_limite=0.5)
-    assert sem.extras["reinicios"] == 0
+    assert "reinicios" not in sem.extras  # recurso desligado: a chave não aparece
 
 
 def test_relink_do_pso_e_contado(i50: Instance) -> None:

@@ -48,33 +48,83 @@ from src.heuristics.neighborhoods.state import EstadoBusca
 from src.heuristics.relinking.after_search import relinking_final
 from src.heuristics.relinking.elite import ListaElite
 from src.heuristics.relinking.opening_space import EliteDeAberturas, caminho_decodificado
+from src.heuristics.relinking.parameters import PathRelinking, RelinkAberturas
 from src.metaheuristics.stopping import CriterioParada
 from src.metaheuristics.tabu_search.parameters import ParametrosTS
 from src.metaheuristics.tabu_search.selection import escolher_movimento
 from src.metaheuristics.tabu_search.tabu_list import ListaTabu
 
 
-def _relink(
-    elite: EliteDeAberturas,
-    decodificador: Decodificador,
-    melhor_custo: int,
-    pontos: int,
-    inst: Instance,
-    iteracao: int,
-) -> tuple[Solucao, int] | None:
-    """Path relinking no vetor de abertura; devolve o melhor ponto viável que bata ``melhor_custo``.
+class _MelhorDaBusca:
+    """Melhor solução vista na rodada e a curva de convergência (um ponto por melhora)."""
 
-    Os pontos são decodificados com a ordem fixa por demanda. O sorteio da origem e da ordem das trocas usa uma
-    semente derivada do custo da guia e da iteração, para a busca continuar determinística.
+    def __init__(self, solucao: Solucao, custo: int, inicio: float) -> None:
+        """Começa na solução inicial, registrada no instante zero."""
+        self.solucao = solucao.copia()
+        self.custo = custo
+        self.inicio = inicio
+        self.melhorias = [Melhoria(0, 0.0, custo)]
+
+    def registrar(self, solucao: Solucao, custo: int, iteracao: int) -> None:
+        """Guarda ``solucao`` (já copiada pelo chamador) como a nova melhor."""
+        self.solucao, self.custo = solucao, custo
+        self.melhorias.append(Melhoria(iteracao, time.perf_counter() - self.inicio, custo))
+
+
+class _RelinkNasAberturas:
+    """Path relinking no vetor de abertura: a busca continua do ponto do caminho que melhora a melhor solução.
+
+    A solução corrente de cada iteração é oferecida a um arquivo de aberturas distintas. Os pontos do caminho são
+    decodificados com a ordem fixa por demanda (o decodificador do PSO, sem prioridade). O sorteio da origem e da
+    ordem das trocas usa uma semente derivada do custo da guia e da iteração, para a busca continuar determinística.
     """
-    guia = elite.melhor()
-    rng = np.random.default_rng([int(guia[0][1]) if guia is not None else 0, iteracao])
-    melhor: tuple[Solucao, int] | None = None
-    sem_prioridade = np.zeros(inst.J)
-    for solucao, aptidao in caminho_decodificado(elite, decodificador, sem_prioridade, rng, pontos):
-        if aptidao[0] == 0 and aptidao[1] < melhor_custo and (melhor is None or aptidao[1] < melhor[1]):
-            melhor = (solucao, aptidao[1])
-    return melhor
+
+    def __init__(self, inst: Instance, parametros: RelinkAberturas) -> None:
+        """Cria o arquivo de aberturas e o decodificador."""
+        self.p = parametros
+        self.arquivo = EliteDeAberturas(parametros.elites)
+        self.decodificador = Decodificador(inst, Representacao(inst, usar_prioridade=False))
+        self.sem_prioridade = np.zeros(inst.J)
+        self.relinks_melhores = 0
+
+    def ponto_melhor(self, estado: EstadoBusca, melhor_custo: int, iteracao: int) -> tuple[Solucao, int] | None:
+        """Oferece a solução corrente ao arquivo e, no período, devolve o melhor ponto que bate ``melhor_custo``.
+
+        A cada ``periodo`` iterações, percorre o caminho e devolve o melhor ponto viável com custo menor que
+        ``melhor_custo``; nas demais iterações, ou se nenhum ponto bater, devolve ``None``.
+        """
+        self.arquivo.oferecer((0, estado.custo), estado.solucao.y)
+        if iteracao % self.p.periodo != 0:
+            return None
+        guia = self.arquivo.melhor()
+        rng = np.random.default_rng([int(guia[0][1]) if guia is not None else 0, iteracao])
+        melhor: tuple[Solucao, int] | None = None
+        caminho = caminho_decodificado(self.arquivo, self.decodificador, self.sem_prioridade, rng, self.p.pontos)
+        for solucao, aptidao in caminho:
+            if aptidao[0] == 0 and aptidao[1] < melhor_custo and (melhor is None or aptidao[1] < melhor[1]):
+                melhor = (solucao, aptidao[1])
+        if melhor is not None:
+            self.relinks_melhores += 1
+        return melhor
+
+
+def _path_relinking_final(
+    inst: Instance,
+    elite: ListaElite,
+    parametros: PathRelinking,
+    melhor: _MelhorDaBusca,
+    tempo_limite: float | None,
+    iteracao: int,
+) -> dict[str, Any]:
+    """Path relinking nas alocações depois do prazo, a partir da melhor solução; devolve o ``extras`` dele."""
+    tempo_mh = time.perf_counter() - melhor.inicio
+    rng_guia = np.random.default_rng(0) if parametros.guia == "aleatoria" else None
+    solucao, custo, info = relinking_final(inst, elite, melhor.solucao, melhor.custo, tempo_limite, rng_guia)
+    if custo < melhor.custo:
+        melhor.registrar(solucao, custo, iteracao)
+    else:
+        melhor.solucao = solucao
+    return {"path_relinking": info | {"tempo_mh": tempo_mh}}
 
 
 def busca_tabu(
@@ -138,26 +188,20 @@ def busca_tabu_de_solucao(
     inicio = time.perf_counter()
     estado = EstadoBusca(inst, solucao_inicial)
     custo_inicial = estado.custo
-    melhor_solucao = estado.solucao.copia()
-    melhor_custo = estado.custo
-    melhorias = [Melhoria(0, 0.0, melhor_custo)]
+    melhor = _MelhorDaBusca(estado.solucao, estado.custo, inicio)
     historico: list[dict[str, Any]] = []
     if guardar_historico:
-        historico.append({"iteracao": 0, "tempo": 0.0, "atual": estado.custo, "melhor": melhor_custo})
+        historico.append({"iteracao": 0, "tempo": 0.0, "atual": estado.custo, "melhor": melhor.custo})
     lista_tabu = ListaTabu(tamanho_lista_tabu)
+    relink = _RelinkNasAberturas(inst, parametros.relink) if parametros.relink is not None else None
+    pr = parametros.path_relinking
+    elite_pr: ListaElite | None = None
+    if pr is not None:
+        elite_pr = elite_compartilhada if elite_compartilhada is not None else ListaElite(pr.elite)
+        elite_pr.oferecer(estado.solucao, estado.custo)  # a elite começa só com a solução inicial (gulosa)
+
     iteracao = 0
     sem_melhoria = 0
-    relink, pr = parametros.relink, parametros.path_relinking
-    arquivo = EliteDeAberturas(relink.elites if relink is not None else 0)
-    relinks_melhores = 0
-    elite_pr = elite_compartilhada if elite_compartilhada is not None else ListaElite(pr.elite if pr is not None else 20)
-    if pr is not None:
-        elite_pr.oferecer(estado.solucao, estado.custo)  # a elite começa só com a solução inicial (gulosa)
-    decodificador = None
-    if relink is not None:
-        # decodificador do PSO (sem prioridade) para transformar um vetor de abertura em solução
-        decodificador = Decodificador(inst, Representacao(inst, usar_prioridade=False))
-
     while True:
         motivo = parada.motivo_parada(iteracao, sem_melhoria, time.perf_counter() - inicio)
         if motivo is not None:
@@ -167,63 +211,40 @@ def busca_tabu_de_solucao(
             motivo = "sem vizinhos"
             break
         iteracao += 1
-
-        movimento, delta = escolher_movimento(vizinhanca, estado.custo, melhor_custo, lista_tabu)
+        movimento, delta = escolher_movimento(vizinhanca, estado.custo, melhor.custo, lista_tabu)
         lista_tabu.registrar(movimento)
         aplicar_movimento(estado, movimento, delta)
 
-        if estado.custo < melhor_custo:
-            melhor_solucao = estado.solucao.copia()
-            melhor_custo = estado.custo
-            melhorias.append(Melhoria(iteracao, time.perf_counter() - inicio, melhor_custo))
+        if estado.custo < melhor.custo:
+            melhor.registrar(estado.solucao.copia(), estado.custo, iteracao)
             sem_melhoria = 0
-            if pr is not None:
-                elite_pr.oferecer(melhor_solucao, melhor_custo)
+            if elite_pr is not None:
+                elite_pr.oferecer(melhor.solucao, melhor.custo)
         else:
             sem_melhoria += 1
-        if decodificador is not None and relink is not None:
-            arquivo.oferecer((0, estado.custo), estado.solucao.y)
-            if iteracao % relink.periodo == 0:
-                melhor_relink = _relink(arquivo, decodificador, melhor_custo, relink.pontos, inst, iteracao)
-                if melhor_relink is not None:  # um ponto do caminho melhorou a melhor solução: a busca continua dele
-                    solucao_relink, custo_relink = melhor_relink
-                    estado = EstadoBusca(inst, solucao_relink)
-                    melhor_solucao, melhor_custo = solucao_relink.copia(), custo_relink
-                    melhorias.append(Melhoria(iteracao, time.perf_counter() - inicio, melhor_custo))
-                    sem_melhoria = 0
-                    relinks_melhores += 1
+        if relink is not None and (ponto := relink.ponto_melhor(estado, melhor.custo, iteracao)) is not None:
+            estado = EstadoBusca(inst, ponto[0])
+            melhor.registrar(ponto[0].copia(), ponto[1], iteracao)
+            sem_melhoria = 0
         if guardar_historico:
-            historico.append(
-                {
-                    "iteracao": iteracao,
-                    "tempo": time.perf_counter() - inicio,
-                    "atual": estado.custo,
-                    "melhor": melhor_custo,
-                }
-            )
+            tempo = time.perf_counter() - inicio
+            historico.append({"iteracao": iteracao, "tempo": tempo, "atual": estado.custo, "melhor": melhor.custo})
 
-    extras_pr: dict[str, Any] = {}
-    if pr is not None and elite_compartilhada is None:
-        tempo_mh = time.perf_counter() - inicio
-        rng_guia = np.random.default_rng(0) if pr.guia == "aleatoria" else None
-        melhor_solucao, novo_custo, info = relinking_final(
-            inst, elite_pr, melhor_solucao, melhor_custo, tempo_limite, rng_guia
-        )
-        if novo_custo < melhor_custo:
-            melhor_custo = novo_custo
-            melhorias.append(Melhoria(iteracao, time.perf_counter() - inicio, melhor_custo))
-        extras_pr = {"path_relinking": info | {"tempo_mh": tempo_mh}}
+    extras: dict[str, Any] = {"parada": motivo, "tamanho_lista_tabu": tamanho_lista_tabu}
+    if relink is not None:
+        extras["relinks_melhores"] = relink.relinks_melhores
+    if pr is not None and elite_pr is not None and elite_compartilhada is None:
+        extras |= _path_relinking_final(inst, elite_pr, pr, melhor, tempo_limite, iteracao)
 
     return ResultadoBusca(
-        solucao=melhor_solucao,
-        custo=melhor_custo,
+        solucao=melhor.solucao,
+        custo=melhor.custo,
         custo_inicial=custo_inicial,
-        nao_atendida=melhor_solucao.demanda_nao_atendida(inst),
+        nao_atendida=melhor.solucao.demanda_nao_atendida(inst),
         iteracoes=iteracao,
         tempo_total=time.perf_counter() - inicio,
-        tempo_ate_melhor=melhorias[-1].tempo,
-        melhorias=melhorias,
+        tempo_ate_melhor=melhor.melhorias[-1].tempo,
+        melhorias=melhor.melhorias,
         historico=historico,
-        extras={"parada": motivo, "tamanho_lista_tabu": tamanho_lista_tabu, "relinks_melhores": relinks_melhores}
-        | extras_pr,
+        extras=extras,
     )
