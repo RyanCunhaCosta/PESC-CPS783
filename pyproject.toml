@@ -43,6 +43,7 @@ packages = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = [".", "tests"]
+markers = ["slow: rodadas longas (golden, campanha); rode com -m slow"]
 
 [tool.ruff]
 line-length = 120
