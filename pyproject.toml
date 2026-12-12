@@ -1,6 +1,6 @@
 [project]
 name = "cflp-metaheuristicas"
-version = "1.2.0"
+version = "1.0.0"
 description = "CPS783 (PESC/COPPE/UFRJ): Busca Tabu e PSO para o CFLP de múltiplas fontes com pares de clientes conflitantes"
 readme = "README.md"
 authors = [
