@@ -15,7 +15,7 @@ from src.heuristics.decoder.representation import Representacao
 from src.heuristics.local_search.first_improvement import busca_local
 from src.heuristics.neighborhoods.neighborhood import aplicar_movimento, avaliar_vizinhanca
 from src.heuristics.neighborhoods.state import EstadoBusca
-from src.heuristics.relinking.opening_space import ArquivoElite, pontos_do_caminho
+from src.heuristics.relinking.opening_space import EliteDeAberturas, pontos_do_caminho
 from src.metaheuristics.pso.dynamics import coeficientes, inercia
 from src.metaheuristics.pso.parameters import ParametrosPSO
 from src.metaheuristics.tabu_search.parameters import ParametrosTS
@@ -95,7 +95,7 @@ def test_ordem_fixa_por_custo_ordena_pelo_menor_custo(toy: Instance) -> None:
 
 
 def test_arquivo_elite_guarda_as_melhores_distintas_e_viaveis() -> None:
-    arq = ArquivoElite(2)
+    arq = EliteDeAberturas(2)
     a, b, c = np.array([1, 0, 1]), np.array([1, 1, 0]), np.array([0, 1, 1])
     assert arq.oferecer((0, 50), a) and arq.oferecer((0, 40), b)
     assert not arq.oferecer((0, 40), b)          # repetida
@@ -105,7 +105,7 @@ def test_arquivo_elite_guarda_as_melhores_distintas_e_viaveis() -> None:
     assert [apt for apt, _ in arq.itens] == [(0, 30), (0, 40)]
     assert arq.melhor() is not None and arq.melhor()[0] == (0, 30)
     assert arq.sortear_origem(np.random.default_rng(0)) is not None
-    assert ArquivoElite(3).sortear_origem(np.random.default_rng(0)) is None
+    assert EliteDeAberturas(3).sortear_origem(np.random.default_rng(0)) is None
 
 
 def test_pontos_do_caminho_ficam_entre_origem_e_guia() -> None:

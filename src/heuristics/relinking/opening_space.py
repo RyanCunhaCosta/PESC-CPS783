@@ -10,34 +10,36 @@ decodificado numa solução completa pelo decodificador do PSO (``Decodificador.
 cuida de capacidade, conflitos e da alocação dos clientes. Como o caminho pode ter centenas de passos, só até
 ``max_pontos`` pontos igualmente espaçados são avaliados.
 
-O conjunto de soluções elite (``ArquivoElite``) guarda só o vetor ``y`` e a aptidão das melhores soluções
+O conjunto de soluções elite (``EliteDeAberturas``) guarda só o vetor ``y`` e a aptidão das melhores soluções
 distintas vistas durante a busca; a guia é a melhor delas e a origem é sorteada entre as demais.
 """
+
+from collections.abc import Iterator
 
 import numpy as np
 from numpy.typing import NDArray
 
-Aptidao = tuple[int, int]
-"""``(demanda não atendida, custo)``; menor é melhor, em ordem lexicográfica."""
+from src.domain.solution import Solucao
+from src.heuristics.decoder.decoder import Aptidao, Decodificador
 
 
-class ArquivoElite:
+class EliteDeAberturas:
     """As melhores soluções viáveis e distintas vistas até agora (só ``y`` e a aptidão).
 
     Attributes:
-        tamanho: número máximo de soluções guardadas.
+        capacidade: número máximo de soluções guardadas.
         itens: ``(aptidão, y)`` em ordem crescente de aptidão (o primeiro é o melhor).
 
     """
 
-    def __init__(self, tamanho: int) -> None:
-        """Cria o arquivo vazio.
+    def __init__(self, capacidade: int) -> None:
+        """Cria a elite vazia.
 
         Args:
-            tamanho: número máximo de soluções guardadas.
+            capacidade: número máximo de soluções guardadas.
 
         """
-        self.tamanho = tamanho
+        self.capacidade = capacidade
         self.itens: list[tuple[Aptidao, NDArray[np.bool_]]] = []
 
     def __len__(self) -> int:
@@ -56,7 +58,7 @@ class ArquivoElite:
         """
         if aptidao[0] > 0:
             return False
-        if len(self.itens) >= self.tamanho and aptidao >= self.itens[-1][0]:
+        if len(self.itens) >= self.capacidade and aptidao >= self.itens[-1][0]:
             return False
         aberta = y.astype(bool)
         for _, outro in self.itens:
@@ -64,11 +66,11 @@ class ArquivoElite:
                 return False
         self.itens.append((aptidao, aberta.copy()))
         self.itens.sort(key=lambda item: item[0])
-        del self.itens[self.tamanho :]
+        del self.itens[self.capacidade :]
         return True
 
     def melhor(self) -> tuple[Aptidao, NDArray[np.bool_]] | None:
-        """A melhor solução guardada, ou ``None`` se o arquivo estiver vazio."""
+        """A melhor solução guardada, ou ``None`` se a elite estiver vazia."""
         return self.itens[0] if self.itens else None
 
     def sortear_origem(self, rng: np.random.Generator) -> NDArray[np.bool_] | None:
@@ -108,3 +110,32 @@ def pontos_do_caminho(
         feitos = int(passo)
         pontos.append(atual.copy())
     return pontos
+
+
+def caminho_decodificado(
+    elite: EliteDeAberturas,
+    decodificador: Decodificador,
+    prioridade: NDArray[np.float64],
+    rng: np.random.Generator,
+    max_pontos: int,
+) -> Iterator[tuple[Solucao, Aptidao]]:
+    """Decodifica os pontos do caminho entre uma elite sorteada (origem) e a melhor (guia).
+
+    É o passo comum ao relinking da Busca Tabu e do PSO; cada um decide o que fazer com os pontos.
+
+    Args:
+        elite: elite de vetores de abertura.
+        decodificador: transforma um vetor de abertura em solução.
+        prioridade: posição cujo bloco de prioridade ordena os clientes no decodificador (ignorado sem prioridade).
+        rng: sorteia a origem e a ordem das trocas no caminho.
+        max_pontos: máximo de pontos avaliados.
+
+    Yields:
+        ``(solução, aptidão)`` de cada ponto, na ordem do caminho. Nada, se a elite tiver menos de duas soluções.
+
+    """
+    guia, origem = elite.melhor(), elite.sortear_origem(rng)
+    if guia is None or origem is None:
+        return
+    for y in pontos_do_caminho(origem, guia[1], rng, max_pontos):
+        yield decodificador.decodificar_abertura(y, prioridade)

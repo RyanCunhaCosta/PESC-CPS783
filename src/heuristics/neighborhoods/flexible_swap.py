@@ -28,8 +28,15 @@ aos conflitos são feitas uma vez por par, e os deltas só são calculados para 
 import numpy as np
 from numpy.typing import NDArray
 
+from src.heuristics.neighborhoods._blocks import (
+    blocos,
+    entradas,
+    ordenar,
+    troca_parcial_valida,
+    troca_total_valida,
+)
 from src.heuristics.neighborhoods.state import EstadoBusca
-from src.heuristics.neighborhoods.swap import TAMANHO_BLOCO, delta_troca
+from src.heuristics.neighborhoods.swap import delta_troca
 
 
 def avaliar_trocas_flexiveis(
@@ -45,59 +52,29 @@ def avaliar_trocas_flexiveis(
         ``(m, 5)``), cada uma em ordem lexicográfica, com os deltas. Nenhum par aparece nas duas.
 
     """
-    inst, X = estado.inst, estado.solucao.X
-    C, cap, carga, bloqueio = inst.custos_transporte, inst.capacidades, estado.carga, estado.bloqueio
-    conflito = inst.matriz_conflitos
-    cli, fac = np.nonzero(X)
-    qtd = X[cli, fac]
-
+    C = estado.inst.custos_transporte
+    cli, fac, qtd = entradas(estado)
     totais: list[NDArray[np.int64]] = []
     delta_totais: list[NDArray[np.int64]] = []
     parciais: list[NDArray[np.int64]] = []
     delta_parciais: list[NDArray[np.int64]] = []
-    for inicio in range(0, len(cli), TAMANHO_BLOCO):
-        fim = inicio + TAMANHO_BLOCO
-        c1, f1, q1 = cli[inicio:fim, None], fac[inicio:fim, None], qtd[inicio:fim, None]
-        c2, f2, q2 = cli[None, :], fac[None, :], qtd[None, :]
-
-        par = (c1 < c2) & (f1 != f2)
-        bloqueio_c1_f2, bloqueio_c2_f1, em_conflito = bloqueio[c1, f2], bloqueio[c2, f1], conflito[c1, c2]
-        q = np.minimum(q1, q2)
-
-        total_valida = par & (bloqueio_c1_f2 - em_conflito == 0) & (bloqueio_c2_f1 - em_conflito == 0)
-        total_valida &= (carga[f1] - q1 + q2 <= cap[f1]) & (carga[f2] - q2 + q1 <= cap[f2])
-        # parcial: c2 só deixa de contar em f2 se sair por inteiro (q2 == q), e o mesmo para c1 em f1
-        parcial_valida = par & (q1 != q2)
-        parcial_valida &= bloqueio_c1_f2 - ((q2 == q) * em_conflito) == 0
-        parcial_valida &= bloqueio_c2_f1 - ((q1 == q) * em_conflito) == 0
-
+    for b in blocos(cli, fac, qtd):
+        total_valida, parcial_valida = troca_total_valida(estado, b), troca_parcial_valida(estado, b)
         linhas, colunas = np.nonzero(total_valida | parcial_valida)
-        k1, k2 = inicio + linhas, colunas
+        k1, k2 = b.inicio + linhas, colunas
         cliente1, cliente2, fac1, fac2 = cli[k1], cli[k2], fac[k1], fac[k2]
-        a, b = qtd[k1], qtd[k2]
-        menor = np.minimum(a, b)
+        q1, q2 = qtd[k1], qtd[k2]
+        q = np.minimum(q1, q2)
         c1_f1, c1_f2, c2_f1, c2_f2 = C[cliente1, fac1], C[cliente1, fac2], C[cliente2, fac1], C[cliente2, fac2]
-        d_total = delta_troca(a, b, c1_f1, c1_f2, c2_f1, c2_f2)
-        d_parcial = delta_troca(menor, menor, c1_f1, c1_f2, c2_f1, c2_f2)
+        d_total = delta_troca(q1, q2, c1_f1, c1_f2, c2_f1, c2_f2)
+        d_parcial = delta_troca(q, q, c1_f1, c1_f2, c2_f1, c2_f2)
 
-        tv, pv = total_valida[linhas, colunas], parcial_valida[linhas, colunas]
-        usar_parcial = pv & (~tv | (d_parcial < d_total))
+        # para cada par, a parcial só fica se a total for inválida ou pior
+        usar_parcial = parcial_valida[linhas, colunas] & (~total_valida[linhas, colunas] | (d_parcial < d_total))
         usar_total = ~usar_parcial
         totais.append(np.column_stack((cliente1, cliente2, fac1, fac2))[usar_total])
         delta_totais.append(d_total[usar_total])
-        parciais.append(np.column_stack((cliente1, cliente2, fac1, fac2, menor))[usar_parcial])
+        parciais.append(np.column_stack((cliente1, cliente2, fac1, fac2, q))[usar_parcial])
         delta_parciais.append(d_parcial[usar_parcial])
 
-    return (*_ordenar(totais, delta_totais, 4), *_ordenar(parciais, delta_parciais, 5))
-
-
-def _ordenar(
-    partes: list[NDArray[np.int64]], deltas: list[NDArray[np.int64]], colunas: int
-) -> tuple[NDArray[np.int64], NDArray[np.int64]]:
-    """Junta os blocos e ordena por ``c1, c2, f1, f2`` (a ordem de geração das outras trocas)."""
-    if not partes:
-        return np.empty((0, colunas), dtype=np.int64), np.empty(0, dtype=np.int64)
-    movimentos = np.concatenate(partes).astype(np.int64)
-    delta = np.concatenate(deltas).astype(np.int64)
-    ordem = np.lexsort((movimentos[:, 3], movimentos[:, 2], movimentos[:, 1], movimentos[:, 0]))
-    return movimentos[ordem], delta[ordem]
+    return (*ordenar(totais, delta_totais, 4), *ordenar(parciais, delta_parciais, 5))

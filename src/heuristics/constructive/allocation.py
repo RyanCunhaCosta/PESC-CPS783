@@ -1,18 +1,14 @@
-r"""Procedimento de alocação comum às construtivas gulosa e aleatória.
+r"""Procedimento de alocação comum a todas as construtivas.
 
-As duas heurísticas do grupo seguem o mesmo esquema e só mudam as ordens:
+Todas as construtivas seguem o mesmo esquema e só mudam as ordens:
 
 1. abrir as facilidades, uma de cada vez, numa ordem dada;
 2. a facilidade recém-aberta atende clientes, também numa ordem dada, enquanto
    tiver capacidade, sem atender dois clientes em conflito;
 3. parar quando toda a demanda estiver atendida.
 
-=========================  ========================================  ================================
-Construtiva                Ordem das facilidades                     Ordem dos clientes
-=========================  ========================================  ================================
-gulosa (enunciado)         crescente em custo fixo / capacidade      crescente em custo de transporte
-aleatória (Renan)          aleatória                                 aleatória
-=========================  ========================================  ================================
+As ordens de cada construtiva estão em ``greedy.py`` (gulosa, com desempate e por demanda) e ``randomized.py``
+(aleatória: facilidades e clientes em ordem aleatória).
 
 O conflito é checado contra os clientes que a facilidade já atende, o que
 garante que a solução construída nunca viola a restrição de conflito. Como cada

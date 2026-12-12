@@ -54,7 +54,7 @@ from src.heuristics.local_search.first_improvement import busca_local
 from src.heuristics.relinking.after_search import relinking_final
 from src.heuristics.relinking.allocation_space.path import path_relinking
 from src.heuristics.relinking.elite import ListaElite
-from src.heuristics.relinking.opening_space import ArquivoElite, pontos_do_caminho
+from src.heuristics.relinking.opening_space import EliteDeAberturas, caminho_decodificado
 from src.metaheuristics.pso.dynamics import coeficientes, inercia, mover_particula
 from src.metaheuristics.pso.incumbent import MelhorDaRodada
 from src.metaheuristics.pso.parameters import ParametrosPSO
@@ -115,7 +115,7 @@ def _reiniciar_piores(
 
 
 def _relink(
-    arquivo: ArquivoElite,
+    elite: EliteDeAberturas,
     enxame: Enxame,
     decodificador: Decodificador,
     melhor: MelhorDaRodada,
@@ -123,17 +123,12 @@ def _relink(
     rng: np.random.Generator,
     iteracao: int,
 ) -> bool:
-    """Path relinking entre uma elite sorteada (origem) e a melhor elite (guia).
+    """Path relinking no vetor de abertura, com a prioridade dos clientes do gbest.
 
-    Os pontos intermediários do caminho no vetor de abertura são decodificados (com a prioridade dos clientes do
-    gbest). Devolve ``True`` se algum melhorou a melhor solução da rodada.
+    Todo ponto do caminho que melhora a melhor solução da rodada é registrado. Devolve ``True`` se algum melhorou.
     """
-    guia, origem = arquivo.melhor(), arquivo.sortear_origem(rng)
-    if guia is None or origem is None:
-        return False
     melhorou = False
-    for y in pontos_do_caminho(origem, guia[1], rng, p.relink_pontos):
-        sol, apt = decodificador.decodificar_abertura(y, enxame.gbest_x)
+    for sol, apt in caminho_decodificado(elite, decodificador, enxame.gbest_x, rng, p.relink_pontos):
         if apt < melhor.aptidao:
             melhor.registrar(apt, sol, "relink", iteracao)
             melhorou = True
@@ -243,7 +238,7 @@ def pso(
     sem_melhoria = 0
     taxa_sucesso = 0.0
     reinicios = 0
-    arquivo = ArquivoElite(p.relink_elites)
+    arquivo = EliteDeAberturas(p.relink_elites)
     relinks_melhores = 0
     elite_pr = elite_compartilhada if elite_compartilhada is not None else ListaElite(p.pr_elite)
     rng_guia = np.random.default_rng(semente + 1) if p.pr_guia == "aleatoria" else None

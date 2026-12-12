@@ -127,7 +127,7 @@ w_final = 0,7`) e `R-PSO-YPL-w_9to4_lin` (construtiva `aleatoria`). Os arquivos 
   passada (`flexible_swap.py`); usa os mesmos movimentos de 4 e 5 posições e não pode ser usada com `n22`.
 
 - **Construtiva `T` (H15, 2026-12-05)**: a gulosa com os empates das duas ordenações sorteados com a semente
-  (`greedy_tiebreak.py`). Os custos de transporte são inteiros e muito repetidos, então 10 sementes dão 10 custos iniciais
+  (`greedy.py`). Os custos de transporte são inteiros e muito repetidos, então 10 sementes dão 10 custos iniciais
   distintos, na faixa de ±1% do custo da gulosa. Na toy não há efeito (não há empates que importem). Só o TS usa a `T`: o PSO já tem muitas partes aleatórias, e a diferença ficaria dentro da margem de erro.
 
 - **`tabu_jc20` (H16, 2026-12-07)**: lista tabu com (J + C)/20 posições, fixa durante a execução (campo
