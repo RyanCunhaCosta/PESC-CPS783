@@ -58,7 +58,7 @@ def _relink(
     elite: EliteDeAberturas,
     decodificador: Decodificador,
     melhor_custo: int,
-    parametros: ParametrosTS,
+    pontos: int,
     inst: Instance,
     iteracao: int,
 ) -> tuple[Solucao, int] | None:
@@ -71,7 +71,7 @@ def _relink(
     rng = np.random.default_rng([int(guia[0][1]) if guia is not None else 0, iteracao])
     melhor: tuple[Solucao, int] | None = None
     sem_prioridade = np.zeros(inst.J)
-    for solucao, aptidao in caminho_decodificado(elite, decodificador, sem_prioridade, rng, parametros.relink_pontos):
+    for solucao, aptidao in caminho_decodificado(elite, decodificador, sem_prioridade, rng, pontos):
         if aptidao[0] == 0 and aptidao[1] < melhor_custo and (melhor is None or aptidao[1] < melhor[1]):
             melhor = (solucao, aptidao[1])
     return melhor
@@ -130,12 +130,9 @@ def busca_tabu_de_solucao(
         O resultado da rodada. ``extras["parada"]`` informa o critério que parou a busca.
 
     Raises:
-        ValueError: se nenhum critério de parada for informado ou se ``vizinhanca_n22`` e ``troca_flexivel`` forem
-            usadas juntas.
+        ValueError: se nenhum critério de parada for informado.
 
     """
-    if parametros.vizinhanca_n22 and parametros.troca_flexivel:
-        raise ValueError("vizinhanca_n22 e troca_flexivel não podem ser usadas juntas")
     tamanho_lista_tabu = parametros.tamanho_para(inst.J, inst.I)
     parada = CriterioParada(parametros.max_iter, parametros.max_iter_sem_melhoria, tempo_limite)
     inicio = time.perf_counter()
@@ -150,13 +147,14 @@ def busca_tabu_de_solucao(
     lista_tabu = ListaTabu(tamanho_lista_tabu)
     iteracao = 0
     sem_melhoria = 0
-    arquivo = EliteDeAberturas(parametros.relink_elites)
+    relink, pr = parametros.relink, parametros.path_relinking
+    arquivo = EliteDeAberturas(relink.elites if relink is not None else 0)
     relinks_melhores = 0
-    elite_pr = elite_compartilhada if elite_compartilhada is not None else ListaElite(parametros.pr_elite)
-    if parametros.path_relinking:
+    elite_pr = elite_compartilhada if elite_compartilhada is not None else ListaElite(pr.elite if pr is not None else 20)
+    if pr is not None:
         elite_pr.oferecer(estado.solucao, estado.custo)  # a elite começa só com a solução inicial (gulosa)
     decodificador = None
-    if parametros.relink_periodo is not None:
+    if relink is not None:
         # decodificador do PSO (sem prioridade) para transformar um vetor de abertura em solução
         decodificador = Decodificador(inst, Representacao(inst, usar_prioridade=False))
 
@@ -179,14 +177,14 @@ def busca_tabu_de_solucao(
             melhor_custo = estado.custo
             melhorias.append(Melhoria(iteracao, time.perf_counter() - inicio, melhor_custo))
             sem_melhoria = 0
-            if parametros.path_relinking:
+            if pr is not None:
                 elite_pr.oferecer(melhor_solucao, melhor_custo)
         else:
             sem_melhoria += 1
-        if decodificador is not None and parametros.relink_periodo is not None:
+        if decodificador is not None and relink is not None:
             arquivo.oferecer((0, estado.custo), estado.solucao.y)
-            if iteracao % parametros.relink_periodo == 0:
-                melhor_relink = _relink(arquivo, decodificador, melhor_custo, parametros, inst, iteracao)
+            if iteracao % relink.periodo == 0:
+                melhor_relink = _relink(arquivo, decodificador, melhor_custo, relink.pontos, inst, iteracao)
                 if melhor_relink is not None:  # um ponto do caminho melhorou a melhor solução: a busca continua dele
                     solucao_relink, custo_relink = melhor_relink
                     estado = EstadoBusca(inst, solucao_relink)
@@ -205,9 +203,9 @@ def busca_tabu_de_solucao(
             )
 
     extras_pr: dict[str, Any] = {}
-    if parametros.path_relinking and elite_compartilhada is None:
+    if pr is not None and elite_compartilhada is None:
         tempo_mh = time.perf_counter() - inicio
-        rng_guia = np.random.default_rng(0) if parametros.pr_guia == "aleatoria" else None
+        rng_guia = np.random.default_rng(0) if pr.guia == "aleatoria" else None
         melhor_solucao, novo_custo, info = relinking_final(
             inst, elite_pr, melhor_solucao, melhor_custo, tempo_limite, rng_guia
         )

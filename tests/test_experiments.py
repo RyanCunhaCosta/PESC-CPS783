@@ -131,10 +131,22 @@ def test_implementados_e_planejados_particionam_o_catalogo() -> None:
 @pytest.mark.parametrize("nome", METAHEURISTICAS)
 def test_modulo_tem_o_molde(nome: str) -> None:
     modulo = EXPERIMENTOS[nome]
-    for atributo in ("NOME", "CONSTRUTIVA", "PARAMETROS", "executar"):
+    for atributo in ("NOME", "CONSTRUTIVA", "PARAMETROS"):
         assert hasattr(modulo, atributo), f"{_arquivo(modulo)}.py não define {atributo}"
-    assert callable(modulo.CONSTRUTIVA) and callable(modulo.executar)
+    assert callable(modulo.CONSTRUTIVA)
+    # executar próprio só nas variantes com protocolo próprio (as demais usam o executar padrão do catálogo)
+    assert hasattr(modulo, "executar") == hasattr(modulo, "PROTOCOLO"), _arquivo(modulo)
     assert getattr(modulo, "IMPLEMENTADO", True) is True
+
+
+@pytest.mark.parametrize("nome", METAHEURISTICAS)
+def test_parametros_derivam_do_baseline_declarado(nome: str) -> None:
+    modulo = EXPERIMENTOS[nome]
+    baseline = _linha(modulo, "Baseline:")
+    if hasattr(modulo, "baseline"):
+        assert modulo.baseline.NOME == baseline, f"{_arquivo(modulo)}.py importa o baseline errado"
+    else:  # só as raízes da árvore (ou um baseline de outro algoritmo) declaram a configuração inteira
+        assert baseline == "n/a" or type(EXPERIMENTOS[baseline].PARAMETROS) is not type(modulo.PARAMETROS)
 
 
 @pytest.mark.parametrize("nome", METAHEURISTICAS)
@@ -142,39 +154,42 @@ def test_construtiva_e_parametros_batem_com_o_nome(nome: str) -> None:
     modulo, campos = EXPERIMENTOS[nome], _campos(nome)
     assert modulo.CONSTRUTIVA is CONSTRUTIVAS[str(campos["construtiva"])]
     extras = set(campos["extras"])
+    tem_pr = any(e == "pr" or e.startswith("pr_") for e in extras)
     if campos["algoritmo"] == "TS":
         p = modulo.PARAMETROS
         assert isinstance(p, ParametrosTS)
         assert p.vizinhanca_n22 == ("n22" in extras)
         assert p.troca_flexivel == ("n2flex" in extras)
-        assert (p.relink_periodo is not None) == ("relink" in extras)
+        assert (p.relink is not None) == ("relink" in extras)
         assert p.divisor_lista_tabu == (20 if "tabu_jc20" in extras else None)
         assert p.tamanho_lista_tabu == (None if "tabu_jc20" in extras else 8)
-        assert p.path_relinking == any(e == "pr" or e.startswith("pr_") for e in extras)
+        assert (p.path_relinking is not None) == tem_pr
         return
     p = modulo.PARAMETROS
     assert isinstance(p, ParametrosPSO)
+    d, cod = p.dinamica, p.codificacao
     prioridade, busca_local = ESTRUTURAS_PSO[str(campos["estrutura"])]
-    assert (p.usar_prioridade, p.busca_local) == (prioridade, busca_local)
+    assert (cod.usar_prioridade, p.busca_local is not None) == (prioridade, busca_local)
     inercia = str(campos["inercia"])
     if inercia.startswith("w_9to4_"):
-        assert (p.w_inicial, p.w_final) == (0.9, 0.4) and p.forma_inercia == inercia.removeprefix("w_9to4_")
+        assert (d.w_inicial, d.w_final) == (0.9, 0.4) and d.forma_inercia == inercia.removeprefix("w_9to4_")
     elif inercia == "w_7_const":
-        assert (p.w_inicial, p.w_final) == (0.7, 0.7) and p.forma_inercia == "lin"
+        assert (d.w_inicial, d.w_final) == (0.7, 0.7) and d.forma_inercia == "lin"
     elif inercia == "w_adapt":
-        assert p.forma_inercia == "adapt"
+        assert d.forma_inercia == "adapt"
     # cada extra do nome liga exatamente o campo correspondente (e os que não estão no nome ficam desligados)
-    assert (p.c1_final != p.c1 or p.c2_final != p.c2) == ("coef_lin" in extras)
-    assert (p.ordem_fixa == "custo") == ("ord_cost" in extras)
+    assert (d.c1_final != d.c1 or d.c2_final != d.c2) == ("coef_lin" in extras)
+    assert (cod.ordem_fixa == "custo") == ("ord_cost" in extras)
     assert p.n_particulas == (50 if "p50" in extras else 100 if "p100" in extras else 30)
-    assert p.path_relinking == any(e == "pr" or e.startswith("pr_") for e in extras)
-    assert p.pr_elite == (5 if "pr_e5" in extras else 50 if "pr_e50" in extras else 20)
-    assert p.pr_guia == ("aleatoria" if "pr_rand" in extras else "distante")
-    assert p.pr_periodico == (3 if "pr_per" in extras else 0)
-    assert p.abertura_por_velocidade == ("bin_vel" in extras)
-    assert p.fechamento_na_busca_local == ("close" in extras)
-    assert (p.reinicio_limite is not None) == ("restart" in extras)
-    assert (p.relink_periodo is not None) == ("relink" in extras)
+    assert (p.path_relinking is not None) == tem_pr
+    if p.path_relinking is not None:
+        assert p.path_relinking.elite == (5 if "pr_e5" in extras else 50 if "pr_e50" in extras else 20)
+        assert p.path_relinking.guia == ("aleatoria" if "pr_rand" in extras else "distante")
+        assert p.path_relinking.periodicos == (3 if "pr_per" in extras else 0)
+    assert cod.abertura_por_velocidade == ("bin_vel" in extras)
+    assert (p.busca_local is not None and p.busca_local.fechamento) == ("close" in extras)
+    assert (p.reinicio is not None) == ("restart" in extras)
+    assert (p.relink is not None) == ("relink" in extras)
 
 
 @pytest.mark.parametrize("nome", METAHEURISTICAS)

@@ -66,8 +66,8 @@ def _refinar_gbest(
     enxame: Enxame, melhor: MelhorDaRodada, inst: Instance, p: ParametrosPSO, prazo: float | None, iteracao: int
 ) -> None:
     """PSO híbrido: busca local na solução do gbest, se a variante usar e ela for viável."""
-    if p.busca_local and enxame.gbest_apt[0] == 0:
-        sol = busca_local(enxame.gbest_sol, inst, p.passadas_busca_local, prazo, p.fechamento_na_busca_local)
+    if p.busca_local is not None and enxame.gbest_apt[0] == 0:
+        sol = busca_local(enxame.gbest_sol, inst, p.busca_local.passadas, prazo, p.busca_local.fechamento)
         melhor.registrar((0, avaliacao(sol, inst)), sol, "busca local", iteracao)
 
 
@@ -81,7 +81,7 @@ def _sortear_particulas(
     """
     x = rng.uniform(-4, 4, (n, D))
     v = rng.uniform(-1, 1, (n, D))
-    if p.abertura_por_velocidade:
+    if p.codificacao.abertura_por_velocidade:
         x[:, :J] = (rng.random((n, J)) < 0.5).astype(float)
     return x, v
 
@@ -90,7 +90,7 @@ def _decodificar(
     decodificador: Decodificador, x: np.ndarray, J: int, p: ParametrosPSO, rng: np.random.Generator
 ) -> tuple:
     """Decodifica uma posição: abertura sorteada por ``sig(x)`` ou, no PSO binário, o bit já guardado em ``x``."""
-    if p.abertura_por_velocidade:
+    if p.codificacao.abertura_por_velocidade:
         return decodificador.decodificar_abertura(x[:J] > 0.5, x)
     return decodificador.decodificar(x, rng)
 
@@ -98,12 +98,13 @@ def _decodificar(
 def _reiniciar_piores(
     enxame: Enxame, decodificador: Decodificador, J: int, p: ParametrosPSO, rng: np.random.Generator
 ) -> int:
-    """Reinicialização por estagnação: sorteia de novo a fração ``reinicio_fracao`` das piores partículas.
+    """Reinicialização por estagnação: sorteia de novo a fração ``reinicio.fracao`` das piores partículas.
 
     A partícula com o melhor pbest é preservada. Devolve quantas foram reinicializadas.
     """
     N, D = enxame.x.shape
-    n = int(p.reinicio_fracao * N)
+    assert p.reinicio is not None
+    n = int(p.reinicio.fracao * N)
     melhor_pbest = min(range(N), key=lambda k: enxame.pbest_apt[k])
     piores = sorted((k for k in range(N) if k != melhor_pbest), key=lambda k: enxame.aptidoes[k], reverse=True)[:n]
     if not piores:
@@ -119,7 +120,7 @@ def _relink(
     enxame: Enxame,
     decodificador: Decodificador,
     melhor: MelhorDaRodada,
-    p: ParametrosPSO,
+    pontos: int,
     rng: np.random.Generator,
     iteracao: int,
 ) -> bool:
@@ -128,7 +129,7 @@ def _relink(
     Todo ponto do caminho que melhora a melhor solução da rodada é registrado. Devolve ``True`` se algum melhorou.
     """
     melhorou = False
-    for sol, apt in caminho_decodificado(elite, decodificador, enxame.gbest_x, rng, p.relink_pontos):
+    for sol, apt in caminho_decodificado(elite, decodificador, enxame.gbest_x, rng, pontos):
         if apt < melhor.aptidao:
             melhor.registrar(apt, sol, "relink", iteracao)
             melhorou = True
@@ -145,7 +146,7 @@ def _pr_periodico(
     rng_guia: np.random.Generator | None,
     iteracao: int,
 ) -> int:
-    """Path relinking no meio da busca (``pr_periodico``): se melhora o gbest, a solução entra no enxame.
+    """Path relinking no meio da busca (``path_relinking.periodicos``): se melhora o gbest, a solução entra no enxame.
 
     A solução nova substitui a pior partícula (com velocidade zero) e vira o gbest; também entra na elite. Devolve 1
     se melhorou e 0 se não.
@@ -212,7 +213,7 @@ def pso(
     inicio = time.perf_counter()
     prazo = inicio + tempo_limite if tempo_limite is not None else None
     rng = np.random.default_rng(semente)
-    representacao = Representacao(inst, p.usar_prioridade, p.ordem_fixa)
+    representacao = Representacao(inst, p.codificacao.usar_prioridade, p.codificacao.ordem_fixa)
     decodificador = Decodificador(inst, representacao)
     D, N, J = representacao.dimensao, p.n_particulas, inst.J
 
@@ -221,7 +222,7 @@ def pso(
     custo_inicial = avaliacao(semente_solucao, inst)
     x, v = _sortear_particulas(N, D, J, p, rng)
     x[0] = representacao.posicao_da_solucao(semente_solucao)
-    if p.abertura_por_velocidade:
+    if p.codificacao.abertura_por_velocidade:
         x[0, :J] = (x[0, :J] > 0).astype(float)  # a semente guarda o bit (0 ou 1), não a posição contínua
     decodificadas = []
     for k in range(N):
@@ -238,13 +239,15 @@ def pso(
     sem_melhoria = 0
     taxa_sucesso = 0.0
     reinicios = 0
-    arquivo = EliteDeAberturas(p.relink_elites)
+    arquivo = EliteDeAberturas(p.relink.elites if p.relink is not None else 0)
     relinks_melhores = 0
-    elite_pr = elite_compartilhada if elite_compartilhada is not None else ListaElite(p.pr_elite)
-    rng_guia = np.random.default_rng(semente + 1) if p.pr_guia == "aleatoria" else None
-    n_periodicos = p.pr_periodico if tempo_limite is not None and elite_compartilhada is None else 0
+    pr = p.path_relinking
+    elite_pr = elite_compartilhada if elite_compartilhada is not None else ListaElite(pr.elite if pr else 20)
+    rng_guia = np.random.default_rng(semente + 1) if pr is not None and pr.guia == "aleatoria" else None
+    n_periodicos = pr.periodicos if pr is not None and tempo_limite is not None and elite_compartilhada is None else 0
+    duracao = tempo_limite if tempo_limite is not None else 0.0  # só lido quando há PR periódico
     proximo_periodico, periodicos_melhoraram = 1, 0
-    if p.path_relinking:
+    if pr is not None:
         elite_pr.oferecer(semente_solucao, custo_inicial)  # a elite começa só com a solução da construtiva (gulosa)
     while True:
         decorrido = time.perf_counter() - inicio
@@ -253,24 +256,24 @@ def pso(
             break
         iteracao += 1
         fracao = parada.fracao_decorrida(iteracao, decorrido)
-        w = inercia(p, fracao, taxa_sucesso)
-        c1, c2 = coeficientes(p, fracao)
+        w = inercia(p.dinamica, fracao, taxa_sucesso)
+        c1, c2 = coeficientes(p.dinamica, fracao)
         gbest_melhorou = False
         enxame.melhoras_pbest = 0
         for k in range(N):
             x_novo, v_novo = mover_particula(
-                enxame.x[k], enxame.v[k], enxame.pbest_x[k], enxame.gbest_x, w, c1, c2, p, rng
+                enxame.x[k], enxame.v[k], enxame.pbest_x[k], enxame.gbest_x, w, c1, c2, p.dinamica, rng
             )
-            if p.abertura_por_velocidade:  # PSO binário: o bit é sorteado com probabilidade sig(v)
+            if p.codificacao.abertura_por_velocidade:  # PSO binário: o bit é sorteado com probabilidade sig(v)
                 x_novo[:J] = (sigmoide(v_novo[:J]) > rng.random(J)).astype(float)
             enxame.x[k], enxame.v[k] = x_novo, v_novo
             sol, apt = _decodificar(decodificador, enxame.x[k], J, p, rng)
-            if p.relink_periodo is not None:
+            if p.relink is not None:
                 arquivo.oferecer(apt, sol.y)
             if enxame.atualizar(k, sol, apt):
                 gbest_melhorou = True
                 melhor.registrar(apt, sol, "PSO", iteracao)
-                if p.path_relinking and apt[0] == 0:
+                if pr is not None and apt[0] == 0:
                     elite_pr.oferecer(sol, apt[1])
         taxa_sucesso = enxame.melhoras_pbest / N
         if gbest_melhorou:
@@ -278,20 +281,20 @@ def pso(
             sem_melhoria = 0
         else:
             sem_melhoria += 1
-        if p.reinicio_limite is not None and sem_melhoria >= p.reinicio_limite:
+        if p.reinicio is not None and sem_melhoria >= p.reinicio.limite:
             if _reiniciar_piores(enxame, decodificador, J, p, rng):
                 reinicios += 1
             sem_melhoria = 0
         if proximo_periodico <= n_periodicos and time.perf_counter() - inicio >= (
-            proximo_periodico * tempo_limite / (n_periodicos + 1)
+            proximo_periodico * duracao / (n_periodicos + 1)
         ):
             proximo_periodico += 1
             if enxame.gbest_apt[0] == 0:
                 periodicos_melhoraram += _pr_periodico(
-                    inst, elite_pr, enxame, melhor, representacao, tempo_limite / 10 / (n_periodicos + 1), rng_guia, iteracao
+                    inst, elite_pr, enxame, melhor, representacao, duracao / 10 / (n_periodicos + 1), rng_guia, iteracao
                 )
-        if p.relink_periodo is not None and iteracao % p.relink_periodo == 0:
-            if _relink(arquivo, enxame, decodificador, melhor, p, rng, iteracao):
+        if p.relink is not None and iteracao % p.relink.periodo == 0:
+            if _relink(arquivo, enxame, decodificador, melhor, p.relink.pontos, rng, iteracao):
                 relinks_melhores += 1
         if guardar_historico:
             historico.append(_linha_historico(iteracao, inicio, enxame, melhor))
@@ -299,7 +302,7 @@ def pso(
     extras_pr: dict[str, Any] = {}
     custo_final = melhor.aptidao[1]
     solucao_final = melhor.solucao
-    if p.path_relinking and melhor.aptidao[0] == 0 and elite_compartilhada is None:
+    if pr is not None and melhor.aptidao[0] == 0 and elite_compartilhada is None:
         tempo_mh = time.perf_counter() - inicio
         solucao_final, custo_final, info = relinking_final(
             inst, elite_pr, melhor.solucao, custo_final, tempo_limite, rng_guia

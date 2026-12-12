@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pandas as pd
@@ -14,11 +15,11 @@ from src.reporting.summary_table import tabela_markdown, tabela_resumo
 
 
 def test_rodadas_gravadas_e_tabela(tmp_path: Path) -> None:
-    for mh in METAHEURISTICAS:
+    for variante in METAHEURISTICAS:
         for semente in range(2):
-            registro = executar_rodada("I_50", mh, semente, fator_tempo=0.01, diretorio=tmp_path)
+            registro = executar_rodada("I_50", variante, semente, fator_tempo=0.01, diretorio=tmp_path)
             assert registro.viavel, registro.violacoes
-            assert registro.mh == mh and registro.parametros == parametros_do_experimento(mh)
+            assert registro.variante == variante and registro.parametros == parametros_do_experimento(variante)
     assert rodadas_pendentes(["I_50"], list(METAHEURISTICAS), range(2), tmp_path) == []
 
     tabela = tabela_resumo(carregar_rodadas(tmp_path))
@@ -32,7 +33,7 @@ def test_tabela_calcula_metricas_do_enunciado() -> None:
     rodadas = pd.DataFrame(
         {
             "instancia": ["I_50"] * 3,
-            "mh": ["G-TS"] * 3,
+            "variante": ["G-TS"] * 3,
             "viavel": [True] * 3,
             "custo_inicial": [1600, 1524, 1700],
             "custo": [1466, 1500, 1530],
@@ -103,3 +104,34 @@ def test_distribuir_vagas_mantem_quem_continua_e_libera_quem_terminou() -> None:
     assert a not in vagas and vagas[b] == vaga_de_b and vagas[c] != vaga_de_b
     distribuir_vagas(vagas, [b, c, d], 2)  # sem vaga livre, d espera
     assert d not in vagas and len(vagas) == 2
+
+
+def test_registros_gravados_estao_no_formato_atual() -> None:
+    """Os JSONs da campanha (migrados por ``tools/migrate_run_records.py``) batem com os parâmetros das variantes."""
+    from src.experiments.run_records import VERSAO_REGISTRO
+    from src.utils.paths import DIR_RODADAS
+
+    arquivos = sorted(DIR_RODADAS.glob("[!_]*/*/seed_*.json"))
+    if not arquivos:
+        pytest.skip("sem rodadas gravadas")
+    for arquivo in arquivos:
+        dados = json.loads(arquivo.read_text(encoding="utf-8"))
+        assert dados["versao_registro"] == VERSAO_REGISTRO, arquivo
+        assert dados["parametros"] == parametros_do_experimento(dados["variante"]), arquivo
+
+
+def test_migracao_e_idempotente() -> None:
+    from tools.migrate_run_records import migrar_registro
+
+    plano = {
+        "mh": "G-TS", "instancia": "I_50", "semente": 0,
+        "parametros": {
+            "tamanho_lista_tabu": None, "divisor_lista_tabu": 8, "max_iter": None, "max_iter_sem_melhoria": None,
+            "vizinhanca_n22": False, "troca_flexivel": False, "relink_periodo": None, "relink_elites": 5,
+            "relink_pontos": 10,
+        },
+    }
+    migrado = migrar_registro(plano)
+    assert migrado["variante"] == "G-TS" and "mh" not in migrado and migrado["versao_registro"] == 2
+    assert migrado["parametros"]["relink"] is None and migrado["parametros"]["path_relinking"] is None
+    assert migrar_registro(migrado) == migrado

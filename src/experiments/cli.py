@@ -128,13 +128,13 @@ def _parser_tabela(parser: argparse.ArgumentParser) -> argparse.ArgumentParser:
 
 def _relatar(feitas: int, total: int, inicio: float, rodada: tuple[str, str, int], registro: RegistroRodada) -> None:
     """Escreve uma linha depois de cada rodada, sem quebrar a barra de progresso."""
-    inst, mh, semente = rodada
+    inst, variante, semente = rodada
     status = "ok" if registro.viavel else "INVIÁVEL"
     ponto = ""
     if registro.tempo_limite:
         ponto = f", melhor aos {100 * registro.tempo_ate_melhor / registro.tempo_limite:.0f}% do tempo"
     tqdm.write(
-        f"[{feitas}/{total}] {inst} {mh} semente {semente}: {registro.custo} ({status}), "
+        f"[{feitas}/{total}] {inst} {variante} semente {semente}: {registro.custo} ({status}), "
         f"{registro.iteracoes} iterações{ponto} - {time.perf_counter() - inicio:.0f} s decorridos"
     )
 
@@ -197,9 +197,9 @@ def executar_rodar(args: argparse.Namespace) -> None:
 
     with barra:
         if args.processes <= 1:
-            for feitas, (inst, mh, s) in enumerate(pendentes, 1):
-                registro = executar_rodada(inst, mh, s, args.time_factor, args.output)
-                concluir(feitas, (inst, mh, s), registro, paralelo=False)
+            for feitas, (inst, variante, s) in enumerate(pendentes, 1):
+                registro = executar_rodada(inst, variante, s, args.time_factor, args.output)
+                concluir(feitas, (inst, variante, s), registro, paralelo=False)
             return
 
         # em paralelo: cada rodada vira uma tarefa; os resultados chegam na ordem em que terminam
@@ -214,9 +214,9 @@ def executar_rodar(args: argparse.Namespace) -> None:
             ]
             vagas: dict[tuple[str, str, int], int] = {}
             rodada_da_tarefa = {}
-            for inst, mh, s in pendentes:
-                tarefa = executor.submit(executar_rodada_avisando, ativas, inst, mh, s, args.time_factor, args.output)
-                rodada_da_tarefa[tarefa] = (inst, mh, s)
+            for inst, variante, s in pendentes:
+                tarefa = executor.submit(executar_rodada_avisando, ativas, inst, variante, s, args.time_factor, args.output)
+                rodada_da_tarefa[tarefa] = (inst, variante, s)
             abertas = set(rodada_da_tarefa)
             feitas = 0
             while abertas:
@@ -248,8 +248,8 @@ def _atualizar_barras(
             b.set_description_str(f"processo {v + 1}: livre")
             b.reset(total=1)
         else:
-            inst, mh, semente = chave
-            b.set_description_str(f"processo {v + 1}: {inst} {mh} s{semente}")
+            inst, variante, semente = chave
+            b.set_description_str(f"processo {v + 1}: {inst} {variante} s{semente}")
             b.total = orcamento[inst]
             b.n = min(agora - ativas[chave], orcamento[inst])
         b.refresh()

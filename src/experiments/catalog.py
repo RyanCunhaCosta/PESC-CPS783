@@ -26,6 +26,9 @@ from typing import Any
 
 from src.domain.instance import Instance
 from src.domain.result import ResultadoBusca
+from src.metaheuristics.pso.algorithm import pso
+from src.metaheuristics.pso.parameters import ParametrosPSO
+from src.metaheuristics.tabu_search.algorithm import busca_tabu
 
 
 def carregar_experimentos() -> dict[str, ModuleType]:
@@ -91,4 +94,19 @@ def executar_metaheuristica(nome: str, inst: Instance, semente: int, tempo_limit
         )
     if nome not in EXPERIMENTOS:
         raise KeyError(f"Variante desconhecida: {nome}. Opções: {', '.join(METAHEURISTICAS)}")
-    return EXPERIMENTOS[nome].executar(inst, semente, tempo_limite)
+    return executar_modulo(EXPERIMENTOS[nome], inst, semente, tempo_limite)
+
+
+def executar_modulo(modulo: ModuleType, inst: Instance, semente: int, tempo_limite: float) -> ResultadoBusca:
+    """Executa o arquivo de uma variante.
+
+    Se o arquivo declara ``executar(inst, semente, tempo_limite)``, é ele que roda (variantes com protocolo próprio,
+    como as de etapas e as de prazo estendido). Senão, roda a metaheurística dos ``PARAMETROS`` (``ParametrosPSO`` →
+    ``pso``; ``ParametrosTS`` → ``busca_tabu``) com a ``CONSTRUTIVA`` do arquivo.
+    """
+    if hasattr(modulo, "executar"):
+        resultado: ResultadoBusca = modulo.executar(inst, semente, tempo_limite)
+        return resultado
+    if isinstance(modulo.PARAMETROS, ParametrosPSO):
+        return pso(inst, modulo.PARAMETROS, modulo.CONSTRUTIVA, semente, tempo_limite)
+    return busca_tabu(inst, modulo.PARAMETROS, modulo.CONSTRUTIVA, semente, tempo_limite)

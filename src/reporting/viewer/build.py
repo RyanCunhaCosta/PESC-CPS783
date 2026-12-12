@@ -46,7 +46,7 @@ def coletar(diretorio: Path = DIR_RODADAS) -> dict[str, Any]:
         r = json.loads(arquivo.read_text(encoding="utf-8"))
         if not r["viavel"] or not r["tempo_limite"] or not r["melhorias"]:
             continue
-        rodadas = dados.setdefault(r["mh"], {}).setdefault(r["instancia"], [])
+        rodadas = dados.setdefault(r["variante"], {}).setdefault(r["instancia"], [])
         rodadas.append(cortar(r["melhorias"], r["tempo_limite"]))
     return dados
 

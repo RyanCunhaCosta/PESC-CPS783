@@ -19,26 +19,15 @@ Referências
 
 from src.domain.instance import Instance
 from src.domain.result import ResultadoBusca
+from src.experiments.variants import g_ts_n2flex as baseline
 from src.heuristics.constructive import gulosa
 from src.metaheuristics.tabu_search.algorithm import busca_tabu
-from src.metaheuristics.tabu_search.parameters import ParametrosTS
 
 NOME = "G-TS-n2flex-t110"
 
 CONSTRUTIVA = gulosa
 
-PARAMETROS = ParametrosTS(
-    tamanho_lista_tabu=8,
-    divisor_lista_tabu=None,
-    max_iter=None,
-    max_iter_sem_melhoria=None,
-    vizinhanca_n22=False,
-    troca_flexivel=True,
-    relink_periodo=None,
-    relink_elites=5,
-    relink_pontos=10,
-    path_relinking=False,
-)
+PARAMETROS = baseline.PARAMETROS
 
 FATOR_DO_PRAZO = 1.1
 

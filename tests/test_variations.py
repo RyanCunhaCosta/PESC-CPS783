@@ -6,6 +6,7 @@ from dataclasses import replace
 
 import numpy as np
 import pytest
+from parametros_teste import DINAMICA
 
 from src.domain.feasibility import eh_viavel
 from src.domain.instance import Instance
@@ -17,20 +18,13 @@ from src.heuristics.neighborhoods.neighborhood import aplicar_movimento, avaliar
 from src.heuristics.neighborhoods.state import EstadoBusca
 from src.heuristics.relinking.opening_space import EliteDeAberturas, pontos_do_caminho
 from src.metaheuristics.pso.dynamics import coeficientes, inercia
-from src.metaheuristics.pso.parameters import ParametrosPSO
+from src.metaheuristics.pso.parameters import Dinamica
 from src.metaheuristics.tabu_search.parameters import ParametrosTS
 from src.utils.instance_reader import carregar_instancia
 
 
-def _p(**mudancas) -> ParametrosPSO:
-    base = dict(
-        n_particulas=30, max_iter=None, max_sem_melhoria=None, w_inicial=0.9, w_final=0.4, forma_inercia="lin",
-        c1=2.0, c1_final=2.0, c2=2.0, c2_final=2.0, vmax=4.0, xlim=10.0, usar_prioridade=True, ordem_fixa="demanda",
-        abertura_por_velocidade=False, busca_local=True, fechamento_na_busca_local=False, passadas_busca_local=5,
-        reinicio_limite=None, reinicio_fracao=0.4, relink_periodo=None, relink_elites=5, relink_pontos=10,
-    )
-    base.update(mudancas)
-    return ParametrosPSO(**base)
+def _p(**mudancas) -> Dinamica:
+    return replace(DINAMICA, **mudancas)
 
 
 # --- inércia e coeficientes -------------------------------------------------------------------------------------
@@ -55,8 +49,8 @@ def test_inercia_adaptativa_vai_de_wmin_a_wmax_com_a_taxa_de_sucesso() -> None:
 
 
 def test_forma_de_inercia_desconhecida() -> None:
-    with pytest.raises(ValueError, match="desconhecida"):
-        inercia(_p(forma_inercia="xyz"), 0.5)
+    with pytest.raises(ValueError, match="forma_inercia"):
+        _p(forma_inercia="xyz")
 
 
 def test_coeficientes_variam_linearmente() -> None:
@@ -229,13 +223,12 @@ def test_troca_flexivel_nao_pode_ser_usada_com_n22(toy: Instance) -> None:
     from src.metaheuristics.tabu_search.algorithm import busca_tabu
 
     p = ParametrosTS(
-        tamanho_lista_tabu=8, divisor_lista_tabu=None, max_iter=10, max_iter_sem_melhoria=5, vizinhanca_n22=True,
+        tamanho_lista_tabu=8, divisor_lista_tabu=None, max_iter=10, max_iter_sem_melhoria=5, vizinhanca_n22=False,
         troca_flexivel=True,
-        relink_periodo=None, relink_elites=5, relink_pontos=10,
     )
     with pytest.raises(ValueError, match="juntas"):
-        busca_tabu(toy, p, gulosa, 0)
-    assert replace(p, vizinhanca_n22=False).troca_flexivel
+        replace(p, vizinhanca_n22=True)
+    assert busca_tabu(toy, p, gulosa, 0).viavel
 
 
 # --- gulosa com desempate aleatório (T) -----------------------------------------------------------------------------
@@ -262,8 +255,8 @@ def test_gulosa_desempate_sem_empates_relevantes_igual_a_gulosa(toy: Instance) -
 def test_tamanho_da_lista_tabu_proporcional_a_instancia() -> None:
     base = ParametrosTS(
         tamanho_lista_tabu=None, divisor_lista_tabu=20, max_iter=1, max_iter_sem_melhoria=None, vizinhanca_n22=False,
-        troca_flexivel=False, relink_periodo=None, relink_elites=5, relink_pontos=10,
+        troca_flexivel=False,
     )
     assert [base.tamanho_para(j, c) for j, c in [(50, 115), (100, 253), (300, 705), (1000, 2305)]] == [8, 18, 50, 165]
     with pytest.raises(ValueError, match="exatamente um"):
-        replace(base, tamanho_lista_tabu=8).tamanho_para(50, 115)
+        replace(base, tamanho_lista_tabu=8)

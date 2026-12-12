@@ -24,13 +24,13 @@ $r_1, r_2 \sim U(0, 1)^D$ são sorteados por componente a cada atualização.
 import numpy as np
 from numpy.typing import NDArray
 
-from src.metaheuristics.pso.parameters import ParametrosPSO
+from src.metaheuristics.pso.parameters import Dinamica
 
 TAXA_EXPONENCIAL = 3.0
 """Taxa da inércia exponencial: com ``3``, a inércia percorre 95% da queda na primeira metade do orçamento."""
 
 
-def inercia(p: ParametrosPSO, fracao_decorrida: float, taxa_sucesso: float = 0.0) -> float:
+def inercia(p: Dinamica, fracao_decorrida: float, taxa_sucesso: float = 0.0) -> float:
     r"""Inércia no instante dado, conforme ``p.forma_inercia``.
 
     Com $f$ a fração do orçamento já usada ($0 \le f \le 1$):
@@ -43,7 +43,7 @@ def inercia(p: ParametrosPSO, fracao_decorrida: float, taxa_sucesso: float = 0.0
       maior e o menor entre ``w_inicial`` e ``w_final``.
 
     Args:
-        p: parâmetros.
+        p: dinâmica.
         fracao_decorrida: fração do orçamento já usada, entre 0 e 1.
         taxa_sucesso: fração de partículas que melhoraram o pbest na última iteração (só a forma ``adapt`` usa).
 
@@ -65,7 +65,7 @@ def inercia(p: ParametrosPSO, fracao_decorrida: float, taxa_sucesso: float = 0.0
     raise ValueError(f"Forma de inércia desconhecida: {p.forma_inercia}")
 
 
-def coeficientes(p: ParametrosPSO, fracao_decorrida: float) -> tuple[float, float]:
+def coeficientes(p: Dinamica, fracao_decorrida: float) -> tuple[float, float]:
     """``(c1, c2)`` no instante dado: variam linearmente de ``c1`` a ``c1_final`` e de ``c2`` a ``c2_final``."""
     c1 = p.c1 + (p.c1_final - p.c1) * fracao_decorrida
     c2 = p.c2 + (p.c2_final - p.c2) * fracao_decorrida
@@ -80,7 +80,7 @@ def mover_particula(
     w: float,
     c1: float,
     c2: float,
-    p: ParametrosPSO,
+    p: Dinamica,
     rng: np.random.Generator,
 ) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
     """Aplica as equações de velocidade e posição a uma partícula.
@@ -93,7 +93,7 @@ def mover_particula(
         w: inércia.
         c1: peso cognitivo.
         c2: peso social.
-        p: parâmetros (``vmax``, ``xlim``).
+        p: dinâmica (``vmax``, ``xlim``).
         rng: gerador de $r_1$ e $r_2$.
 
     Returns:
