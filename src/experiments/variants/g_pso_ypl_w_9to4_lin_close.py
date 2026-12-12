@@ -14,7 +14,7 @@ Objetivo
     Verificar se o fechamento reduz o número de facilidades abertas e melhora o Avg do PSO-YPL (H9).
 
 Implementação
-    `fechamento_na_busca_local=True`: a busca local tenta, no fim de cada passada, fechar cada facilidade aberta
+    `busca_local.fechamento=True`: a busca local tenta, no fim de cada passada, fechar cada facilidade aberta
     (`fechar_facilidade`, first_improvement_kernel.py). A demanda de cada cliente vai, em partes se preciso, para
     as facilidades abertas de menor custo de transporte com capacidade livre e sem conflito; o fechamento só vale
     se toda a demanda coube e o custo total diminuiu, senão é desfeito.

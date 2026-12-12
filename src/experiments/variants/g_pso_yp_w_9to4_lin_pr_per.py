@@ -2,14 +2,17 @@
 
 Hipótese: H22 (experiments/hypotheses.md)
 Baseline: G-PSO-YP-w_9to4_lin-pr
-Diferença: três path relinkings dentro do prazo J (a 25%, 50% e 75%, até J/40 cada) além do final; a solução melhor entra no enxame (pr_periodico = 3).
+Diferença: três path relinkings dentro do prazo J (a 25%, 50% e 75%, até J/40 cada) além do final; a solução melhor
+    entra no enxame (path_relinking.periodicos = 3).
 Autor: Ryan Costa, 2026-12-11
 
 Nocional
-    O path relinking só no fim não influencia o enxame. Dentro da busca, uma solução melhor vira o gbest e guia as partículas.
+    O path relinking só no fim não influencia o enxame. Dentro da busca, uma solução melhor vira o gbest e guia as
+    partículas.
 
 Objetivo
-    Verificar se usar o path relinking ao longo da busca rende mais que usá-lo só no fim, com o mesmo tempo total de 1,1 J.
+    Verificar se usar o path relinking ao longo da busca rende mais que usá-lo só no fim, com o mesmo tempo total de 1,1
+    J.
 
 Referências
     - Glover, F.; Laguna, M.; Martí, R. (2000). Fundamentals of scatter search and path relinking. Control and

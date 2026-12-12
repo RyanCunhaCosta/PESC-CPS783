@@ -176,7 +176,9 @@ def test_inicial_e_o_menor_custo_e_guia_a_mais_distante(
     assert k_guia is not None and k_guia != k_inicial
 
 
-def test_path_relinking_devolve_solucao_viavel_sem_piorar(i50: Instance, duas_solucoes: tuple[Solucao, Solucao]) -> None:
+def test_path_relinking_devolve_solucao_viavel_sem_piorar(
+    i50: Instance, duas_solucoes: tuple[Solucao, Solucao]
+) -> None:
     inicial, final = duas_solucoes
     elite = ListaElite()
     for sol in (inicial, final):

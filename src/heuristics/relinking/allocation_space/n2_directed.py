@@ -40,7 +40,9 @@ def melhor_n2(estado: EstadoBusca, pares: ParesDirecionais, prazo: float | None)
         h = espelho[g]
         a = ordem[inicios[g] : inicios[g] + contagens[g]]
         b = ordem[inicios[h] : inicios[h] + contagens[h]]
-        achado = _melhor_do_grupo(estado, int(f1s[g]), int(f2s[g]), pares.c[a], pares.excesso[a], pares.c[b], pares.excesso[b])
+        achado = _melhor_do_grupo(
+            estado, int(f1s[g]), int(f2s[g]), pares.c[a], pares.excesso[a], pares.c[b], pares.excesso[b]
+        )
         if achado is not None and (melhor is None or achado[0] < melhor[0]):
             melhor = achado
     return (melhor[1] if melhor is not None else None), False

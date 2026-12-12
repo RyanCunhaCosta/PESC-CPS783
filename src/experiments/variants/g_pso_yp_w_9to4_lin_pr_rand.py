@@ -2,7 +2,8 @@
 
 Hipótese: H21 (experiments/hypotheses.md)
 Baseline: G-PSO-YP-w_9to4_lin-pr
-Diferença: a guia é sorteada entre as outras soluções da elite, em vez de ser a mais distante da inicial (pr_guia).
+Diferença: a guia é sorteada entre as outras soluções da elite, em vez de ser a mais distante da inicial
+    (path_relinking.guia).
 Autor: Ryan Costa, 2026-12-11
 
 Nocional

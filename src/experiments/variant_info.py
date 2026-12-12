@@ -69,10 +69,16 @@ class Ficha:
 
 
 def _valor(doc: str, prefixo: str) -> str:
-    """Valor de uma linha ``Chave: valor`` do docstring."""
-    for linha in doc.splitlines():
+    """Valor de uma linha ``Chave: valor`` do docstring (as linhas seguintes com recuo continuam o valor)."""
+    linhas = doc.splitlines()
+    for i, linha in enumerate(linhas):
         if linha.startswith(prefixo):
-            return linha.split(":", 1)[1].strip()
+            partes = [linha.split(":", 1)[1].strip()]
+            for seguinte in linhas[i + 1 :]:
+                if not seguinte.startswith(" ") or not seguinte.strip():
+                    break
+                partes.append(seguinte.strip())
+            return " ".join(partes)
     raise ValueError(f"linha '{prefixo}' não encontrada no docstring")
 
 

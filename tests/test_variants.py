@@ -26,7 +26,10 @@ ESTRUTURAS_PSO = {"Y": (False, False), "YP": (True, False), "YPL": (True, True)}
 INERCIAS = {"w_9to4_lin", "w_9to4_exp", "w_9to4_quad", "w_7_const", "w_adapt"}
 
 
-EXTRAS = {"bin_vel", "coef_lin", "close", "n22", "n2flex", "p50", "p100", "pr", "pr_e5", "pr_e50", "pr_mix", "pr_per", "pr_pso", "pr_rand", "t110", "ord_cost", "restart", "relink", "tabu_jc20"}
+EXTRAS = {
+    "bin_vel", "coef_lin", "close", "n22", "n2flex", "p50", "p100", "pr", "pr_e5", "pr_e50", "pr_mix", "pr_per",
+    "pr_pso", "pr_rand", "t110", "ord_cost", "restart", "relink", "tabu_jc20",
+}
 
 
 LINHAS_OBRIGATORIAS = ("Hipótese:", "Baseline:", "Diferença:", "Autor:")

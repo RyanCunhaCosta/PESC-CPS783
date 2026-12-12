@@ -137,9 +137,9 @@ def _configurar_rodar(parser: argparse.ArgumentParser) -> None:
         metavar="H#",
         help="roda as variantes dessas hipóteses e os baselines delas (ignora --variants)",
     )
-    parser.add_argument("--list", action="store_true", help="lista as variantes e sai (o mesmo que cflp-variants --list)")
+    parser.add_argument("--list", action="store_true", help="lista as variantes e sai (= cflp-variants --list)")
     parser.add_argument("--seeds", type=int, default=10, help="rodadas por variante, com sementes 0..n-1 (padrão: 10)")
-    parser.add_argument("--time-factor", type=float, default=1.0, help="multiplica o limite de J segundos (padrão: 1.0)")
+    parser.add_argument("--time-factor", type=float, default=1.0, help="multiplica o limite de J s (padrão: 1.0)")
     parser.add_argument("--processes", type=int, default=1, help="rodadas em paralelo (padrão: 1)")
     parser.add_argument("--output", type=Path, default=DIR_RODADAS, help="pasta das rodadas")
     parser.set_defaults(func=rodar)
@@ -163,7 +163,7 @@ def _configurar_diferenca(parser: argparse.ArgumentParser) -> None:
 
 def _configurar_visualizador(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--runs", type=Path, default=DIR_RODADAS, help="pasta das rodadas")
-    parser.add_argument("--output", type=Path, default=None, help="arquivo da página (padrão: data/outputs/viewer.html)")
+    parser.add_argument("--output", type=Path, default=None, help="página (padrão: data/outputs/viewer.html)")
     parser.add_argument(
         "--variants", nargs="+", default=list(SELECAO_INICIAL), help="variantes marcadas ao abrir a página"
     )

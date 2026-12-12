@@ -15,7 +15,7 @@ Pseudocódigo::
 A parada fica em ``src/metaheuristics/stopping.py``.
 
 Em relação ao notebook ``tabu_search_renan_v2.ipynb``, a sequência de soluções
-visitadas é idêntica (``tests/test_metaheuristics.py`` compara iteração a
+visitadas é idêntica (``tests/test_tabu_search.py`` compara iteração a
 iteração). O que muda é a velocidade: a avaliação da vizinhança é vetorizada e
 as estruturas auxiliares são atualizadas incrementalmente, o que leva a
 iteração na I_1000 para cerca de 0,4 s.

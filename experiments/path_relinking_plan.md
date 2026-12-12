@@ -22,7 +22,7 @@ distorcer o tempo (ver seção 4).
 
 1. **Módulo novo `src/heuristics/relinking/`**, um arquivo por responsabilidade (padrão do repositório, ~150
    linhas): `elite.py` (lista elite, capacidade 20, sem clones), `selection.py` (inicial e guia), `moves.py` (N1_R e
-   N2_R), `relinking.py` (laço com o relógio de J/10). O `src/heuristics/relinking/opening_space.py` atual trabalha só no vetor `y`
+   N2_R), `relinking.py` (laço com o relógio de J/10; na v1.1, `allocation_space/` e `after_search.py`). O `src/heuristics/relinking/opening_space.py` atual trabalha só no vetor `y`
    e é a outra técnica (H12); **não reaproveitar**, para não misturar as duas.
 2. **Gancho no TS e no PSO:** chamar `atualizar_elite` quando o melhor custo conhecido melhora (a elite começa só com a
    gulosa). Ao fim do prazo J, chamar o PR. Parâmetro novo opcional (`path_relinking: bool`, padrão `False`), para as

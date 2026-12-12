@@ -1,10 +1,11 @@
 # Fichas de experimentos
 
 Cada experimento aponta para uma hipótese de `experiments/hypotheses.md` (coluna **Hipótese**, que é a chave).
-Todos estão com status **planejado**, exceto o E3.2, que já tem dados.
+Todos já foram rodados; a coluna **Status** resume o resultado. Os de path relinking (E18 a E22) estão detalhados
+em `experiments/path_relinking_results.md`.
 
-Cada variante planejada tem um arquivo-esqueleto em `src/experiments/variants/` (`IMPLEMENTADO = False`), com o nocional, a
-configuração prevista e o que falta implementar; ver `experiments/plan.md`.
+Cada variante tem um arquivo em `src/experiments/variants/` (molde em `_modelo.py`); a lista gerada está em
+`experiments/index.md`.
 
 ## Protocolo comum
 
@@ -20,9 +21,9 @@ configuração prevista e o que falta implementar; ver `experiments/plan.md`.
 
 | Exp | Hipótese | Variante testada | Baseline | O que muda no código (arquivos) | Instâncias | Sementes | CPU estimada | Métricas | Pré-requisito | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
-| E1.1 | H1 | `D-TS` | `G-TS` | nova gulosa por demanda em `constructive/greedy.py`; registrar em `catalog.py` | I_50, I_300, I_1000 | 1 | 22 min | Best, BIni | gulosa `D` implementada | rodado no piloto: **refutada** (`D-TS` muito pior nas instâncias grandes) |
+| E1.1 | H1 | `D-TS` | `G-TS` | nova gulosa por demanda em `constructive/greedy.py` | I_50, I_300, I_1000 | 1 | 22 min | Best, BIni | gulosa `D` implementada | rodado no piloto: **refutada** (`D-TS` muito pior nas instâncias grandes) |
 | E1.2 | H1 | `D-PSO-YPL-w_9to4_lin` | `G-PSO-YPL-w_9to4_lin` | mesma gulosa `D` como semente em `pso/algorithm.py` | I_50, I_300, I_1000 | 5 | 1 h 53 | Avg, Best, BIni | E1.1 (gulosa `D`) | rodado no piloto: **rejeitada** |
-| E2.1 | H2 | `G-PSO-Y-w_9to4_lin-ord_cost` | `G-PSO-Y-w_9to4_lin` | ordem fixa por custo em `pso/representation.py` e `pso/decoder.py`; nova entrada em `variants.py` | I_50, I_300, I_1000 | 5 | 1 h 53 | Avg, Best | definir a ordem por facilidade | piloto aceito; **validado** nas 13 instâncias × 10 sementes (−1,05%, 12/13, p = 0,0002) |
+| E2.1 | H2 | `G-PSO-Y-w_9to4_lin-ord_cost` | `G-PSO-Y-w_9to4_lin` | ordem fixa por custo em `heuristics/decoder/representation.py` e `decoder.py`; arquivo novo em `src/experiments/variants/` | I_50, I_300, I_1000 | 5 | 1 h 53 | Avg, Best | definir a ordem por facilidade | piloto aceito; **validado** nas 13 instâncias × 10 sementes (−1,05%, 12/13, p = 0,0002) |
 | E3.1 | H3 | `R-PSO-YPL-w_9to4_lin` | `G-PSO-YPL-w_9to4_lin` | opção de início aleatório em `pso/algorithm.py` (sem partícula gulosa); regra de BIni | I_50, I_300, I_1000 | 5 | 1 h 53 | Avg, Std, Best, BIni | regra do BIni em `R` | rodado no piloto: **confirmada** (partida aleatória é pior) |
 | E3.2 | H3 | `R-TS` | `G-TS` | nenhuma | 13 instâncias | 10 | já rodado | Avg, Std | nenhum | **já rodado** |
 | E4.1 | H4 | `G-PSO-YPL-w_adapt` | `G-PSO-YPL-w_9to4_lin` | inércia adaptativa em `pso/dynamics.py` e `parameters.py` | I_50, I_300, I_1000 | 5 | 1 h 53 | Avg, Best | fórmula do artigo | rodado no piloto: **rejeitada** |
@@ -30,22 +31,34 @@ configuração prevista e o que falta implementar; ver `experiments/plan.md`.
 | E5.2 | H5 | `G-PSO-YPL-w_9to4_quad` | `G-PSO-YPL-w_9to4_lin` | forma `quad` em `dynamics.py` | I_50, I_300, I_1000 | 5 | 1 h 53 | Avg, Best | nenhum | rodado no piloto: **rejeitada** |
 | E6.1 | H6 | `G-PSO-YPL-w_7_const` | `G-PSO-YPL-w_9to4_lin` | forma `cte` em `dynamics.py` | I_50, I_300, I_1000 | 5 | 1 h 53 | Avg | nenhum | rodado no piloto: **rejeitada** |
 | E7.1 | H7 | `G-PSO-YPL-w_9to4_lin-coef_lin` | `G-PSO-YPL-w_9to4_lin` | cronograma de c1 e c2 em `dynamics.py` e `parameters.py` | I_50, I_300, I_1000 | 5 | 1 h 53 | Avg | nenhum | **rejeitada** na validação (13 instâncias × 10 sementes: Avg +0,42%, melhor em 4 de 13, p = 0,09) |
-| E8.1 | H8 | `G-PSO-YPL-w_9to4_lin-restart` | `G-PSO-YPL-w_9to4_lin` | contador de estagnação e reinício dos 40% piores em `pso/algorithm.py` e `swarm.py` | I_50, I_300, I_1000 | 5 | 1 h 53 | Avg, Std, nº de reinícios | piloto para medir a estagnação | rodado no piloto: **rejeitada** (o limite de 100 dispara ~310× por rodada na I_50) |
+| E8.1 | H8 | `G-PSO-YPL-w_9to4_lin-restart` | `G-PSO-YPL-w_9to4_lin` | contador de estagnação e reinício dos 40% piores em `pso/extensions.py` e `swarm.py` | I_50, I_300, I_1000 | 5 | 1 h 53 | Avg, Std, nº de reinícios | piloto para medir a estagnação | rodado no piloto: **rejeitada** (o limite de 100 dispara ~310× por rodada na I_50) |
 | E9.1 | H9 | `G-PSO-YPL-w_9to4_lin-close` | `G-PSO-YPL-w_9to4_lin` | novo movimento de fechamento em `neighborhoods/` e uso em `local_search/first_improvement.py` | I_50, I_300, I_1000 | 5 | 1 h 53 | Avg, Best, nº de facilidades abertas | definir o movimento | piloto aceito; **validado** nas 13 instâncias × 10 sementes (−1,01%, 12/13, p = 0,0006) |
-| E10.1 | H10 | `G-PSO-YPL-w_9to4_lin-bin_vel` | `G-PSO-YPL-w_9to4_lin` | sorteio da abertura por `sig(v)` em `pso/representation.py` e `dynamics.py` | I_50, I_300, I_1000 | 5 | 1 h 53 | Avg | possível recalibrar `vmax` e `xlim` | rodado no piloto: **rejeitada** |
-| E11.1 | H11 | `G-TS-n22` | `G-TS` | incluir a vizinhança N2_2 em `tabu_search/algorithm.py` | I_50, I_300, I_1000 | 1 | 22 min | Best | confirmar o que é o N2_2 | piloto parcial; **aceita** na validação em 13 instâncias × 1 semente (−2,29%, 11/13, p = 0,003); perde na I_900 e na I_1000 |
-| E12.1 | H12 | `G-PSO-YPL-w_9to4_lin-relink` | `G-PSO-YPL-w_9to4_lin` | novo módulo de path relinking, aplicado ao gbest | I_50, I_300, I_1000 | 5 | 1 h 53 | Avg, Best | resto do plano fechado | rodado no piloto: **rejeitada** (o relink quase nunca melhora) |
+| E10.1 | H10 | `G-PSO-YPL-w_9to4_lin-bin_vel` | `G-PSO-YPL-w_9to4_lin` | sorteio da abertura por `sig(v)` em `pso/encoding.py` e `dynamics.py` | I_50, I_300, I_1000 | 5 | 1 h 53 | Avg | possível recalibrar `vmax` e `xlim` | rodado no piloto: **rejeitada** |
+| E11.1 | H11 | `G-TS-n22` | `G-TS` | vizinhança N2_2 em `neighborhoods/partial_swap.py`, ligada em `neighborhood.py` | I_50, I_300, I_1000 | 1 | 22 min | Best | confirmar o que é o N2_2 | piloto parcial; **aceita** na validação em 13 instâncias × 1 semente (−2,29%, 11/13, p = 0,003); perde na I_900 e na I_1000 |
+| E12.1 | H12 | `G-PSO-YPL-w_9to4_lin-relink` | `G-PSO-YPL-w_9to4_lin` | relink no vetor de abertura (`heuristics/relinking/opening_space.py`), aplicado ao gbest | I_50, I_300, I_1000 | 5 | 1 h 53 | Avg, Best | resto do plano fechado | rodado no piloto: **rejeitada** (o relink quase nunca melhora) |
 | E12.2 | H12 | `G-TS-relink` | `G-TS` | path relinking entre soluções elite do TS | I_50, I_300, I_1000 | 1 | 22 min | Best | E12.1 | rodado no piloto: **rejeitada** (sem efeito) |
-| E13.1 | H13 | `G-PSO-YPL-w_adapt-close-restart` (a definir) | cada ganho isolado | combinação das variantes aprovadas | I_50, I_300, I_1000 | 5 | 1 h 53 | Avg, Best | resultados de E4 a E10 | rodado no piloto: **rejeitada** (não supera o `close` sozinho) |
+| E13.1 | H13 | `G-PSO-YPL-w_adapt-close-restart` | cada ganho isolado | combinação das variantes aprovadas | I_50, I_300, I_1000 | 5 | 1 h 53 | Avg, Best | resultados de E4 a E10 | rodado no piloto: **rejeitada** (não supera o `close` sozinho) |
 | E14.1 | H14 | `G-TS-n2flex` | `G-TS-n22` (e `G-TS`) | troca única em `neighborhoods/flexible_swap.py` e `neighborhood.py`; campo `troca_flexivel` em `tabu_search/parameters.py` | I_50, I_300, I_1000 | 1 | 22 min | Best | H11 (n22) já rodada | piloto parcial; **aceita** na validação em 13 instâncias × 1 semente (vs `n22`: melhor em 7, igual em 6, pior em 0, −0,25%, p = 0,016; vs `G-TS`: −2,54%, 12/13) |
 | E15.1 | H15 | `T-TS` | `G-TS` | construtiva `gulosa_desempate` em `constructive/greedy.py` | I_50, I_300, I_1000 | 5 | 1 h 53 | Best, Avg | nenhum | validação em 13 instâncias × 10 sementes: **Avg sem efeito** (−0,05%); Best melhor em 11/13 (−1,45%), favorecido por ser o mínimo de 10 rodadas contra uma só do `G-TS` |
-| E15.2 | H15 | `T-TS-n2flex` | `G-TS-n2flex` | combina `gulosa_desempate` com `troca_flexivel` | as 13 | 10 | 16 h 30 | Avg, Best | nenhum | **implementado** (rodada pendente) |
+| E15.2 | H15 | `T-TS-n2flex` | `G-TS-n2flex` | combina `gulosa_desempate` com `troca_flexivel` | as 13 | 10 | 16 h 30 | Avg, Best | nenhum | rodado nas 13 instâncias × 10 sementes (resultado em `data/outputs/tables/summary.md`) |
 | E16.1 | H16 | `G-TS-tabu_jc20` | `G-TS` | campo `divisor_lista_tabu` em `tabu_search/parameters.py` | as 13 | 1 | 1 h 40 | Avg, Best | nenhum | **sem efeito prático** (13 instâncias × 1 semente: −0,05%; melhor em 6, igual em 6, pior em 1) |
 | E16.2 | H16 | `T-TS-tabu_jc20` | `T-TS` | campo `divisor_lista_tabu` em `tabu_search/parameters.py` | as 13 | 10 | 16 h 30 | Avg, Best | nenhum | **sem efeito prático** (13 instâncias × 10 sementes: −0,03%; melhor em 11, igual em 1, pior em 1, p = 0,016) |
 | E16.3 | H16 | `G-TS-n2flex-tabu_jc20` | `G-TS-n2flex` | campo `divisor_lista_tabu` em `tabu_search/parameters.py` | as 13 | 1 | 1 h 40 | Avg, Best | nenhum | **rejeitada** (13 instâncias × 1 semente: +0,18%; piora na I_900 +0,9% e na I_1000 +1,7%) |
-| E16.4 | H16 | `T-TS-n2flex-tabu_jc20` | `T-TS-n2flex` | combina as três mudanças | as 13 | 10 | 16 h 30 | Avg, Best | E15.2 | **implementado** (rodada pendente) |
+| E16.4 | H16 | `T-TS-n2flex-tabu_jc20` | `T-TS-n2flex` | combina as três mudanças | as 13 | 10 | 16 h 30 | Avg, Best | E15.2 | rodado nas 13 instâncias × 10 sementes (resultado em `data/outputs/tables/summary.md`) |
+| E17.1 | H17 | `G-PSO-YP-w_9to4_lin-p50` | `G-PSO-YP-w_9to4_lin` | `n_particulas = 50` | as 13 | 10 | 16 h 30 | Avg, Best | nenhum | rodado nas 13 instâncias × 10 sementes (resultado em `data/outputs/tables/summary.md`) |
+| E17.2 | H17 | `G-PSO-YP-w_9to4_lin-p100` | `G-PSO-YP-w_9to4_lin` | `n_particulas = 100` | as 13 | 10 | 16 h 30 | Avg, Best | nenhum | rodado nas 13 instâncias × 10 sementes (resultado em `data/outputs/tables/summary.md`) |
+| E18.1 | H18 | `G-PSO-YP-w_9to4_lin-pr` | `G-PSO-YP-w_9to4_lin` | elite e PR final em `heuristics/relinking/` (`after_search.py`, `allocation_space/`); grupo `path_relinking` | as 13 | 10 | 18 h 10 | custo em J e depois do PR | nenhum | rodado: o PR final melhora o custo em J em todas as instâncias (0,03% a 0,16%), mas não vence o controle `t110` de forma consistente |
+| E18.2 | H18 | `G-TS-n2flex-pr` | `G-TS-n2flex` | o mesmo PR final na Busca Tabu | as 13 | 1 | 1 h 50 | custo em J e depois do PR | nenhum | rodado: quase sem efeito (muda só a I_800 e a I_900) |
+| E19.1 | H19 | `G-PSO-YP-w_9to4_lin-t110` | `G-PSO-YP-w_9to4_lin` (comparado com `-pr`) | prazo de 1,1 J sem PR (`PROTOCOLO`) | as 13 | 10 | 18 h 10 | Avg | nenhum | rodado: `pr` vence em 7 instâncias e perde em 5 |
+| E19.2 | H19 | `G-TS-n2flex-t110` | `G-TS-n2flex` (comparado com `-pr`) | prazo de 1,1 J sem PR (`PROTOCOLO`) | as 13 | 1 | 1 h 50 | custo | nenhum | rodado: `t110` é melhor que `pr` em quase todas as instâncias grandes |
+| E20.1 | H20 | `G-TS-n2flex-pr_mix` | `G-TS-n2flex-pr` | três etapas da Busca Tabu com elite compartilhada (`metaheuristics/stages.py`) | I_500, I_700, I_1000 | 1 | 40 min | custo | E18.2 | rodado: pior que a Busca Tabu base nas três instâncias |
+| E20.2 | H20 | `G-TS-n2flex-pr_pso` | `G-TS-n2flex-pr` | Busca Tabu e PSO-YP (J/2 cada) com elite compartilhada | I_500, I_700, I_1000 | 10 | 6 h 40 | custo | E18.1, E18.2 | rodado: fica entre a Busca Tabu e o PSO, pior que a Busca Tabu base |
+| E21.1 | H21 | `G-PSO-YP-w_9to4_lin-pr_e5` | `G-PSO-YP-w_9to4_lin-pr` | `path_relinking.elite = 5` | I_500, I_700, I_1000 | 5 | 3 h 20 | Avg | E18.1 | rodado: muda pouco o custo |
+| E21.2 | H21 | `G-PSO-YP-w_9to4_lin-pr_e50` | `G-PSO-YP-w_9to4_lin-pr` | `path_relinking.elite = 50` | I_500, I_700, I_1000 | 5 | 3 h 20 | Avg | E18.1 | rodado: muda pouco o custo |
+| E21.3 | H21 | `G-PSO-YP-w_9to4_lin-pr_rand` | `G-PSO-YP-w_9to4_lin-pr` | `path_relinking.guia = "aleatoria"` | I_500, I_700, I_1000 | 5 | 3 h 20 | Avg | E18.1 | rodado: muda pouco o custo; a guia mais distante não se mostra necessária |
+| E22.1 | H22 | `G-PSO-YP-w_9to4_lin-pr_per` | `G-PSO-YP-w_9to4_lin-pr` | `path_relinking.periodicos = 3` (PR dentro do prazo; a solução entra no enxame) | I_500, I_700, I_1000 | 10 | 6 h 40 | Avg | E18.1 | rodado: o melhor PSO, cerca de 1,5% abaixo de `pr` nas três instâncias |
 
-## Custo total
+## Custo total do piloto (E1 a E13)
 
 - Variantes de PSO (13 experimentos): cerca de 24,4 h de CPU.
 - Variantes de TS (3 experimentos): cerca de 1,1 h de CPU.

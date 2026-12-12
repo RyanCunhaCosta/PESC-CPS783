@@ -44,24 +44,12 @@ NOME = "G-PSO-YPL-w_9to4_lin-close"
 
 CONSTRUTIVA = gulosa
 
-PARAMETROS = ParametrosPSO(
-    n_particulas=30,
-    max_iter=None,
-    max_sem_melhoria=None,
-    inercia=inercia_linear(inicial=0.9, final=0.4),
-    c1=2.0,
-    c2=2.0,
-    vmax=4.0,
-    xlim=10.0,
-    usar_prioridade=True,
-    busca_local=busca_local_com_closemento,
-    passadas_busca_local=5,
-)
-
-
-def executar(inst, semente, tempo_limite):
-    return pso(inst, PARAMETROS, CONSTRUTIVA, semente, tempo_limite)
+PARAMETROS = replace(baseline.PARAMETROS, busca_local=BuscaLocalGbest(passadas=5, fechamento=True))
 ```
+
+Na v1.1 os parâmetros ficaram agrupados (`dinamica`, `codificacao` e os recursos opcionais `busca_local`,
+`reinicio`, `relink`, `path_relinking`), cada variante deriva do baseline com `dataclasses.replace` e
+`executar` só é declarado quando a variante tem protocolo próprio; ver `CONTRIBUTING.md`.
 
 ## Fases
 
@@ -75,14 +63,14 @@ def executar(inst, semente, tempo_limite):
 | 5 | Gerar a tabela de nomes e a de experimentos a partir dos arquivos; `cflp-run --list` e `--hypothesis`; `cflp-diff A B`. | **feita** (`experiments/index.md` gerado; sem commit) |
 | 6 | Implementar as variantes, uma a uma. | **feita** (as 16 implementadas em 2026-12-04; rodadas do piloto das 14 últimas em andamento; sem commit) |
 
-## Esqueletos (Fase 4)
+## Esqueletos (Fase 4, removidos na v1.1)
 
 Cada variante planejada tem um arquivo em `src/experiments/variants/` com `IMPLEMENTADO = False`. O arquivo tem o docstring
 completo (hipótese, baseline, diferença, nocional, objetivo, referências), a seção `Configuração prevista` (o que
 a variante vai declarar) e a seção `Pendente` (o que falta no código), mas não tem `CONSTRUTIVA`, `PARAMETROS`
 nem `executar`, porque dependem de código que ainda não existe. O catálogo os lista em `PLANEJADOS` e não os
-roda; `cflp-run --variants <planejada>` dá erro. Para implementar, declare o molde completo e apague
-`IMPLEMENTADO = False`.
+roda; `cflp-run --variants <planejada>` dá erro. Como todas as variantes foram implementadas, a v1.1 removeu
+`IMPLEMENTADO`, `PLANEJADOS` e os testes de esqueleto.
 
 Duas variantes não precisavam de código novo e já foram implementadas (2026-12-04): `G-PSO-YPL-w_7_const` (`w_inicial =
 w_final = 0,7`) e `R-PSO-YPL-w_9to4_lin` (construtiva `aleatoria`). Os arquivos delas têm o molde completo e não têm

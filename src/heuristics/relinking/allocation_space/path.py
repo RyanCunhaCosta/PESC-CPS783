@@ -84,7 +84,8 @@ def path_relinking(
     melhor, melhor_custo = estado.solucao.copia(), estado.custo
     custo_inicial = melhor_custo
     if k_guia is None:
-        return ResultadoPR(melhor, melhor_custo, custo_inicial, 0, time.perf_counter() - inicio, "sem guia", len(elite), 0)
+        duracao = time.perf_counter() - inicio
+        return ResultadoPR(melhor, melhor_custo, custo_inicial, 0, duracao, "sem guia", len(elite), 0)
     guia = elite.solucao(k_guia).X
     dif_inicial = elite.dif_absoluta(k_inicial, k_guia)
 

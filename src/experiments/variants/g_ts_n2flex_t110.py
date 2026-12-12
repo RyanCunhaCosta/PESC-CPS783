@@ -6,10 +6,12 @@ Diferença: o prazo passa de J para 1,1 J (o mesmo tempo total das variantes com
 Autor: Ryan Costa, 2026-12-11
 
 Nocional
-    O path relinking usa até J/10 segundos a mais. Se a Busca Tabu simples, com o mesmo tempo total, chegar ao mesmo custo, o ganho atribuído ao path relinking era só tempo extra.
+    O path relinking usa até J/10 segundos a mais. Se a Busca Tabu simples, com o mesmo tempo total, chegar ao mesmo
+    custo, o ganho atribuído ao path relinking era só tempo extra.
 
 Objetivo
-    Servir de controle de tempo para `G-TS-n2flex-pr`: comparar o custo em 1,1 J sem path relinking com o custo depois do path relinking.
+    Servir de controle de tempo para `G-TS-n2flex-pr`: comparar o custo em 1,1 J sem path relinking com o custo depois
+    do path relinking.
 
 Referências
     - Glover, F.; Laguna, M.; Martí, R. (2000). Fundamentals of scatter search and path relinking. Control and

@@ -27,7 +27,7 @@ Tudo o que está em `src/experiments/variants/` passa a funcionar em `cflp-run -
 Comandos úteis para trabalhar com as variantes:
 
 ```powershell
-uv run cflp-run --list                  # nome, status, hipótese e baseline de cada variante
+uv run cflp-variants --list             # nome, hipótese e baseline de cada variante
 uv run cflp-run --hypothesis H9 --instances I_50 --seeds 2 --time-factor 0.1   # variantes da hipótese e baselines
 uv run cflp-diff G-PSO-YP-w_9to4_lin G-PSO-YPL-w_9to4_lin                 # o que muda entre duas configurações
 uv run cflp-variants                       # regenera experiments/index.md (rode depois de criar ou editar uma variante)
@@ -39,12 +39,30 @@ Cada variante é **um arquivo em `src/experiments/variants/`**. O nome do arquiv
 (`experiments/taxonomy.md`) em minúsculas, com `-` trocado por `_` (por exemplo,
 `src/experiments/variants/g_pso_ypl_w_9to4_lin.py`). O arquivo segue sempre o mesmo molde:
 
-1. docstring com `Hipótese`, `Baseline`, `Diferença`, `Autor` e as seções `Nocional`, `Objetivo` e `Referências`;
+1. docstring com `Hipótese`, `Baseline`, `Diferença`, `Autor` e as seções `Nocional`, `Objetivo` e `Referências`
+   (uma linha `Chave: valor` longa continua nas linhas seguintes, com recuo);
 2. `NOME`: o nome canônico;
-3. `CONSTRUTIVA`: `gulosa` ou `aleatoria` (`src/heuristics/constructive`), ambas com a assinatura `(inst, semente)`;
-4. `PARAMETROS`: `ParametrosPSO(...)` com **todos** os campos (não há valores padrão;
-   `src/metaheuristics/pso/parameters.py` documenta cada um);
-5. `executar(inst, semente, tempo_limite)`, que só junta as peças.
+3. `CONSTRUTIVA`: `gulosa`, `gulosa_desempate`, `demanda` ou `aleatoria` (`src/heuristics/constructive`), todas com
+   a assinatura `(inst, semente)`;
+4. `PARAMETROS`: derivado do baseline com `dataclasses.replace`, importando o módulo do baseline como `baseline`.
+   Por exemplo, a variante com busca local no gbest é
+
+   ```python
+   from src.experiments.variants import g_pso_yp_w_9to4_lin as baseline
+   from src.metaheuristics.pso.parameters import BuscaLocalGbest
+
+   PARAMETROS = replace(baseline.PARAMETROS, busca_local=BuscaLocalGbest(passadas=5, fechamento=False))
+   ```
+
+   `ParametrosPSO` tem os campos sempre presentes (`n_particulas`, `max_iter`, `max_sem_melhoria`) e os grupos
+   `dinamica` (inércia, coeficientes, `vmax`, `xlim`) e `codificacao` (prioridade, ordem fixa, PSO binário). Os
+   recursos opcionais são grupos que valem `None` quando desligados: `busca_local`, `reinicio`, `relink` (no
+   vetor de abertura) e `path_relinking` (nas alocações). `src/metaheuristics/pso/parameters.py` documenta cada
+   campo e recusa combinações sem sentido ao construir. Só as raízes (`g_pso_y_w_9to4_lin.py` e `g_ts.py`)
+   declaram a configuração inteira;
+5. `executar(inst, semente, tempo_limite)` e `PROTOCOLO` só quando a variante tem protocolo próprio (prazo
+   diferente, como `*_t110`, ou etapas combinadas, como `pr_mix` e `pr_pso`). Sem eles, o catálogo roda a
+   metaheurística do tipo de `PARAMETROS` com a `CONSTRUTIVA`.
 
 Passos: copie `src/experiments/variants/_modelo.py` para o novo nome, preencha o docstring e os parâmetros, e rode
 
@@ -52,24 +70,24 @@ Passos: copie `src/experiments/variants/_modelo.py` para o novo nome, preencha o
 uv run cflp-run --variants <NOME> --instances I_50 --seeds 2 --time-factor 0.1
 ```
 
-O catálogo (`src/experiments/catalog.py`) descobre o arquivo sozinho. Os testes de
-`tests/test_experiments.py` conferem o molde: o arquivo bate com o nome, o nome segue a taxonomia, os parâmetros
-são do tipo certo e coerentes com o nome, a parada é só por tempo e o docstring está completo.
-
-**Variante só planejada.** Crie o arquivo com o docstring (mais `Status`, `Configuração prevista` e `Pendente`),
-`NOME` e `IMPLEMENTADO = False`, sem `CONSTRUTIVA`, `PARAMETROS` nem `executar`. Ela aparece em `PLANEJADOS` no
-catálogo e não roda. Para implementá-la, declare o molde completo e apague `IMPLEMENTADO = False`.
+O catálogo (`src/experiments/catalog.py`) descobre o arquivo sozinho. Os testes de `tests/test_variants.py`
+conferem o molde: o arquivo bate com o nome, o nome segue a taxonomia, o baseline importado é o do docstring, os
+parâmetros são do tipo certo e coerentes com o nome, a parada é só por tempo e o docstring está completo. Depois,
+rode `uv run cflp-variants` para regenerar `experiments/index.md` (um teste confere que ele está atualizado).
 
 Os exemplos prontos são `src/experiments/variants/g_pso_y_w_9to4_lin.py`, `g_pso_yp_w_9to4_lin.py` e
 `g_pso_ypl_w_9to4_lin.py` (a ablação Y, YP, YPL). Se a variação for um parâmetro ou componente novo (um perfil de
-inércia, um extra como `close`), defina antes o token na taxonomia e acrescente o campo em `ParametrosPSO`.
+inércia, um extra como `close`), defina antes o token na taxonomia e acrescente o campo no grupo certo de
+`ParametrosPSO` (um recurso novo vira um grupo opcional e uma extensão em `src/metaheuristics/pso/extensions.py`).
 
 ## 2. Nova configuração da Busca Tabu
 
-Mesmo molde, com `ParametrosTS(tamanho_lista_tabu, max_iter, max_iter_sem_melhoria)` em `PARAMETROS` e
-`busca_tabu(inst, PARAMETROS, CONSTRUTIVA, semente, tempo_limite)` em `executar`. Os exemplos são
-`src/experiments/variants/g_ts.py` (início guloso) e `src/experiments/variants/r_ts.py` (início aleatório). A parada dos experimentos é só por
-tempo: deixe `max_iter` e `max_iter_sem_melhoria` em `None`.
+Mesmo molde, com `ParametrosTS` em `PARAMETROS`: o tamanho da lista tabu (`tamanho_lista_tabu` fixo ou
+`divisor_lista_tabu`, que dá `(J + C) / divisor`; exatamente um dos dois), os limites `max_iter` e
+`max_iter_sem_melhoria`, as vizinhanças extras `vizinhanca_n22` e `troca_flexivel` (não as duas juntas) e os
+grupos opcionais `relink` e `path_relinking`. O catálogo roda `busca_tabu(inst, PARAMETROS, CONSTRUTIVA,
+semente, tempo_limite)`. Os exemplos são `src/experiments/variants/g_ts.py` (início guloso) e `r_ts.py` (início
+aleatório). A parada dos experimentos é só por tempo: deixe `max_iter` e `max_iter_sem_melhoria` em `None`.
 
 Para testes e comparações com o notebook, `busca_tabu_de_solucao(inst, solucao_inicial, parametros)` parte de uma
 solução já pronta e aceita limites de iterações.
@@ -115,8 +133,10 @@ Regras:
 - se for aleatória, receba `rng: np.random.Generator` e use só ele (veja `randomized.py`);
 - garanta que toda a demanda é atendida, ou trate o caso em que não é (sortear de novo, avisar, abortar).
 
-Para usá-la nos experimentos, ofereça também a forma `(inst, semente) -> Solucao` (como `gulosa` e `aleatoria`),
-exporte em `src/heuristics/constructive/__init__.py` e use no `CONSTRUTIVA` de um arquivo de `src/experiments/variants/`.
+Para usá-la nos experimentos, ofereça também a forma `(inst, semente) -> Solucao` (como `gulosa`,
+`gulosa_desempate`, `demanda` e `aleatoria`; as três primeiras ficam em `greedy.py`, sobre o mesmo
+`_construir_gulosa`), exporte em `src/heuristics/constructive/__init__.py`, defina a letra da construtiva na
+taxonomia e use no `CONSTRUTIVA` de um arquivo de `src/experiments/variants/`.
 Lembre que isso muda o BIni da tabela.
 Acrescente um teste em `tests/test_constructive.py` que confira que a solução é viável (`eh_viavel`).
 
@@ -135,7 +155,8 @@ Cada movimento é um arquivo em `src/heuristics/neighborhoods/` com três partes
    movimento mudar quais facilidades atendem alguém. O custo **não** é alterado aqui: quem aplica soma o delta.
 
 Só gere movimentos que mantêm a solução viável (capacidade e conflitos); assim a busca nunca precisa de
-penalidade.
+penalidade. Movimentos entre pares de entradas `(cliente, facilidade)`, como as trocas, reaproveitam `_blocks.py`:
+o laço por blocos, as regras de conflito da troca total e da parcial e a ordenação final dos movimentos.
 
 Para a **Busca Tabu** usar o movimento, inclua-o em `avaliar_vizinhanca` e `aplicar_movimento`
 (`neighborhood.py`) e defina o movimento inverso em `moves.py` (é ele que entra na lista tabu). Isso muda os
@@ -200,17 +221,22 @@ def minha_mh(inst: Instance, semente: int = 0, tempo_limite: float | None = None
     )
 ```
 
-Depois crie um arquivo em `src/experiments/variants/` (a partir de `_modelo.py`) cujo `executar(inst, semente, tempo_limite)`
-chame `minha_mh(inst, semente, tempo_limite)`, com os limites de iterações desligados. Acrescente testes em
-`tests/test_metaheuristics.py` (por exemplo: na toy, a solução é viável e o custo é ≤ BIni).
+Depois crie um arquivo em `src/experiments/variants/` (a partir de `_modelo.py`) cujo `executar(inst, semente,
+tempo_limite)` chame `minha_mh(inst, semente, tempo_limite)`, com os limites de iterações desligados (ou ensine
+`executar_modulo`, em `catalog.py`, a reconhecer os parâmetros dela). Acrescente testes em
+`tests/test_<nome>.py` (por exemplo: na toy, a solução é viável e o custo é ≤ BIni). O pacote novo fica na
+camada `metaheuristics` e só importa `domain`, `utils` e `heuristics` (`tests/test_layers.py` confere).
 
 ## Antes de terminar
 
-- [ ] `uv run pytest` passa;
-- [ ] `uv run ruff check src tests experiments` e `uv run mypy` sem erros;
+- [ ] `uv run pytest` e `uv run pytest -m slow` passam (o segundo inclui a referência das 40 variantes em
+      `tests/golden/`; se a mudança altera resultados de propósito, regenere-a com
+      `uv run python tests/golden/gerar.py` e explique no commit);
+- [ ] `uv run ruff check src tests tools` e `uv run mypy` sem erros;
 - [ ] o arquivo novo abre com uma docstring que explica o método;
 - [ ] um teste rápido roda: `uv run cflp-run --variants <NOME> --instances I_50 --seeds 2 --time-factor 0.1`;
-- [ ] se mudou uma MH que já tem rodadas gravadas, use um nome novo (outro arquivo em `src/experiments/variants/`, ou apague as rodadas antigas dele em
-      `data/outputs/runs/<NOME>/`), para a tabela não misturar versões;
-- [ ] nas comparações, rode todas as MHs com o mesmo `--processes`;
+- [ ] se mudou uma variante que já tem rodadas gravadas, use um nome novo (outro arquivo em
+      `src/experiments/variants/`) ou apague as rodadas antigas dela em `data/outputs/runs/<NOME>/`, para a tabela
+      não misturar versões (um teste lento confere que os parâmetros gravados batem com os das variantes);
+- [ ] nas comparações, rode todas as variantes com o mesmo `--processes`;
 - [ ] se a mudança afeta o que o notebook mostra, reexecute `notebooks/assignment.ipynb`.

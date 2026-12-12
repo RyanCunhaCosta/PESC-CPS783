@@ -147,10 +147,10 @@ O alias é o nome curto para gráficos: o algoritmo e, entre parênteses, só o 
 
 ### H21
 
-- `G-PSO-YP-w_9to4_lin-pr_e5`: a capacidade da elite passa de 20 para 5 (pr_elite).
-- `G-PSO-YP-w_9to4_lin-pr_e50`: a capacidade da elite passa de 20 para 50 (pr_elite).
-- `G-PSO-YP-w_9to4_lin-pr_rand`: a guia é sorteada entre as outras soluções da elite, em vez de ser a mais distante da inicial (pr_guia).
+- `G-PSO-YP-w_9to4_lin-pr_e5`: a capacidade da elite passa de 20 para 5 (path_relinking.elite).
+- `G-PSO-YP-w_9to4_lin-pr_e50`: a capacidade da elite passa de 20 para 50 (path_relinking.elite).
+- `G-PSO-YP-w_9to4_lin-pr_rand`: a guia é sorteada entre as outras soluções da elite, em vez de ser a mais distante da inicial (path_relinking.guia).
 
 ### H22
 
-- `G-PSO-YP-w_9to4_lin-pr_per`: três path relinkings dentro do prazo J (a 25%, 50% e 75%, até J/40 cada) além do final; a solução melhor entra no enxame (pr_periodico = 3).
+- `G-PSO-YP-w_9to4_lin-pr_per`: três path relinkings dentro do prazo J (a 25%, 50% e 75%, até J/40 cada) além do final; a solução melhor entra no enxame (path_relinking.periodicos = 3).

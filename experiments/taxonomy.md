@@ -103,12 +103,12 @@ Pastas e arquivos:
 
 | Antes | Agora |
 |---|---|
-| `src/evaluation/campanha/` | `src/experiments/` (e `variantes.py` virou `variants.py`) |
+| `src/evaluation/campanha/` | `src/experiments/` (e `variantes.py` virou `variants.py`, hoje `variant_info.py`) |
 | `experiments/variantes/` | `src/experiments/variants/` |
 | `hipoteses.md`, `experimentos.md`, `taxonomia.md` | `hypotheses.md`, `experiments.md`, `taxonomy.md` |
 | `plano_experiments.md`, `diagrama_variacoes.md`, `indice.md` | `plan.md`, `variations_diagram.md`, `index.md` |
-| `tests/test_campanha.py`, `test_experimentos.py`, `test_variantes.py` | `test_campaign.py`, `test_experiments.py`, `test_variants.py` |
-| `tests/referencia_decodificador.py`, `referencia_renan.py` | `reference_decoder.py`, `reference_renan.py` |
+| `tests/test_campanha.py`, `test_experimentos.py`, `test_variantes.py` | `test_campaign.py`, `test_variants.py`, `test_variant_info_cli.py` (na v1.1 os testes passaram a espelhar `src/`) |
+| `tests/referencia_decodificador.py`, `referencia_renan.py` | `tests/references/decoder.py`, `renan.py` |
 | `notebooks/trabalho.ipynb`, `notebooks/historico/` | `notebooks/assignment.ipynb`, `notebooks/history/` (e `busca_tabu_renan*.ipynb` virou `tabu_search_renan*.ipynb`) |
 | `docs/moodle/aulas`, `material`, `trabalho` | `docs/moodle/lectures`, `readings`, `assignment` (`enunciado.md` virou `statement.md` e `criterios_avaliacao.md` virou `grading_criteria.md`) |
 | `data/outputs/tables/resumo.csv` e `resumo.md` | `summary.csv` e `summary.md` |

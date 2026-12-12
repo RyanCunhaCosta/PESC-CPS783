@@ -14,7 +14,7 @@ Objetivo
     Verificar se o reinício melhora o Avg e reduz o Std (H8), principalmente nas instâncias pequenas.
 
 Implementação
-    `reinicio_limite=100` e `reinicio_fracao=0,4`: quando o gbest passa 100 iterações sem melhorar, 40% das piores
+    `reinicio.limite=100` e `reinicio.fracao=0,4`: quando o gbest passa 100 iterações sem melhorar, 40% das piores
     partículas (a de melhor pbest é preservada) são sorteadas de novo, com a distribuição inicial. O limite de 100
     vem de um piloto: com parada por tempo o gbest passa mais de 99% das iterações em sequências sem melhoria de
     10 ou mais (I_50 e I_300), então o limite de 10 do artigo reiniciaria quase sempre. O número de reinícios
