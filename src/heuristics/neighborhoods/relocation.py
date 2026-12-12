@@ -105,6 +105,8 @@ def avaliar_realocacoes(estado: EstadoBusca) -> tuple[NDArray[np.int64], NDArray
         F[None, :],
         F[origens][:, None],
         (y == 0)[None, :].astype(np.int64),
+        # fecha f1 se ela fica sem carga; o teste de y[f1] é redundante numa solução coerente (aberta = com carga),
+        # por isso o núcleo da busca local (first_improvement_kernel.realocar_cliente) não o faz e dá o mesmo delta
         ((estado.carga[origens][:, None] - transferencia == 0) & (y[origens] == 1)[:, None]).astype(np.int64),
     )
     s, destinos = np.nonzero(valido)

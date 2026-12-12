@@ -18,3 +18,9 @@ def toy() -> Instance:
 def i50() -> Instance:
     """Menor instância do trabalho (50 facilidades, 115 clientes)."""
     return carregar_instancia("I_50")
+
+
+@pytest.fixture(scope="session", params=["toy", "I_50"])
+def instancia(request: pytest.FixtureRequest) -> Instance:
+    """A toy e a I_50: um teste que pede esta fixture roda nas duas."""
+    return carregar_instancia(request.param)

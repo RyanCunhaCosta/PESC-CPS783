@@ -1,4 +1,4 @@
-"""Rodadas, registro em disco e tabela-resumo."""
+"""Rodadas, registro em disco, migração, tabela-resumo e visualizador."""
 
 from __future__ import annotations
 
@@ -9,11 +9,26 @@ import pandas as pd
 import pytest
 
 from src.experiments.catalog import VARIANTES, parametros_da_variante
-from src.experiments.run_records import carregar_rodadas
+from src.experiments.cli import main
+from src.experiments.progress import distribuir_vagas
+from src.experiments.run_records import VERSAO_REGISTRO, carregar_rodadas
 from src.experiments.runner import executar_rodada, rodadas_pendentes
 from src.reporting.summary_table import tabela_markdown, tabela_resumo
+from src.reporting.viewer.build import cortar
+from src.utils.paths import DIR_RODADAS
+from tools.migrate_run_records import migrar_registro
 
 
+def test_cortar_usa_a_ultima_melhoria_ate_o_instante() -> None:
+    melhorias = [[0, 0.0, 100], [5, 2.0, 90], [9, 5.5, 80], [20, 10.2, 70]]
+    assert cortar(melhorias, 10.0) == [100, 90, 90, 90, 90, 80, 80, 80, 80, 70]
+
+
+def test_cortar_antes_da_primeira_melhoria() -> None:
+    assert cortar([[0, 3.0, 50]], 10.0) == [50] * 10
+
+
+@pytest.mark.slow
 def test_rodadas_gravadas_e_tabela(tmp_path: Path) -> None:
     for variante in VARIANTES:
         for semente in range(2):
@@ -48,8 +63,6 @@ def test_tabela_calcula_metricas_do_enunciado() -> None:
 
 
 def test_linha_de_comando(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    from src.experiments.cli import main
-
     runs, tabelas = tmp_path / "runs", tmp_path / "tabelas"
     main(
         [
@@ -83,8 +96,6 @@ def test_pastas_com_underscore_nao_entram_na_tabela(tmp_path: Path) -> None:
 
 
 def test_rodar_em_paralelo_mostra_todas_as_rodadas(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    from src.experiments.cli import main
-
     main(["run", "--instances", "I_50", "--variants", "G-TS", "R-TS", "--seeds", "1", "--time-factor", "0.01",
           "--processes", "2", "--output", str(tmp_path)])
     saida = capsys.readouterr().out
@@ -93,8 +104,6 @@ def test_rodar_em_paralelo_mostra_todas_as_rodadas(tmp_path: Path, capsys: pytes
 
 
 def test_distribuir_vagas_mantem_quem_continua_e_libera_quem_terminou() -> None:
-    from src.experiments.progress import distribuir_vagas
-
     a, b, c, d = ("I_50", "G-TS", 0), ("I_50", "G-TS", 1), ("I_50", "G-TS", 2), ("I_50", "G-TS", 3)
     vagas: dict[tuple[str, str, int], int] = {}
     distribuir_vagas(vagas, [a, b], 2)
@@ -106,11 +115,9 @@ def test_distribuir_vagas_mantem_quem_continua_e_libera_quem_terminou() -> None:
     assert d not in vagas and len(vagas) == 2
 
 
+@pytest.mark.slow
 def test_registros_gravados_estao_no_formato_atual() -> None:
     """Os JSONs da campanha (migrados por ``tools/migrate_run_records.py``) batem com os parâmetros das variantes."""
-    from src.experiments.run_records import VERSAO_REGISTRO
-    from src.utils.paths import DIR_RODADAS
-
     arquivos = sorted(DIR_RODADAS.glob("[!_]*/*/seed_*.json"))
     if not arquivos:
         pytest.skip("sem rodadas gravadas")
@@ -121,8 +128,6 @@ def test_registros_gravados_estao_no_formato_atual() -> None:
 
 
 def test_migracao_e_idempotente() -> None:
-    from tools.migrate_run_records import migrar_registro
-
     plano = {
         "mh": "G-TS", "instancia": "I_50", "semente": 0,
         "parametros": {

@@ -1,8 +1,6 @@
-"""Testes do path relinking (``src/heuristics/relinking``), com a I_50.
+"""Path relinking: nas alocações (elite, caminho, PR final) e no vetor de abertura."""
 
-Os movimentos N1_R e N2_R são conferidos contra uma enumeração ingênua, escrita como no pseudocódigo do documento
-(todas as combinações, vizinho copiado e avaliado por inteiro).
-"""
+from __future__ import annotations
 
 import time
 
@@ -21,8 +19,34 @@ from src.heuristics.relinking.allocation_space.n1_directed import melhor_n1, par
 from src.heuristics.relinking.allocation_space.n2_directed import melhor_n2
 from src.heuristics.relinking.allocation_space.path import _aplicar, path_relinking
 from src.heuristics.relinking.elite import ListaElite
+from src.heuristics.relinking.opening_space import EliteDeAberturas, pontos_do_caminho
 from src.metaheuristics.tabu_search.algorithm import busca_tabu_de_solucao
 from src.metaheuristics.tabu_search.parameters import ParametrosTS
+
+
+def test_arquivo_elite_guarda_as_melhores_distintas_e_viaveis() -> None:
+    arq = EliteDeAberturas(2)
+    a, b, c = np.array([1, 0, 1]), np.array([1, 1, 0]), np.array([0, 1, 1])
+    assert arq.oferecer((0, 50), a) and arq.oferecer((0, 40), b)
+    assert not arq.oferecer((0, 40), b)          # repetida
+    assert not arq.oferecer((1, 10), c)          # inviável
+    assert not arq.oferecer((0, 60), c)          # pior que a pior guardada (cheio)
+    assert arq.oferecer((0, 30), c)              # entra e expulsa a pior
+    assert [apt for apt, _ in arq.itens] == [(0, 30), (0, 40)]
+    assert arq.melhor() is not None and arq.melhor()[0] == (0, 30)
+    assert arq.sortear_origem(np.random.default_rng(0)) is not None
+    assert EliteDeAberturas(3).sortear_origem(np.random.default_rng(0)) is None
+
+
+def test_pontos_do_caminho_ficam_entre_origem_e_guia() -> None:
+    origem = np.zeros(10, dtype=bool)
+    guia = np.ones(10, dtype=bool)
+    pontos = pontos_do_caminho(origem, guia, np.random.default_rng(0), 4)
+    assert 1 <= len(pontos) <= 4
+    quantidades = [int(p.sum()) for p in pontos]
+    assert quantidades == sorted(set(quantidades)) and 0 < quantidades[0] and quantidades[-1] < 10
+    assert pontos_do_caminho(origem, origem, np.random.default_rng(0), 4) == []
+
 
 TS_CURTA = ParametrosTS(
     tamanho_lista_tabu=8,
@@ -197,6 +221,7 @@ def test_guia_sorteada_nao_e_a_inicial(i50: Instance, duas_solucoes: tuple[Soluc
     assert guia is not None and guia != inicial
 
 
+@pytest.mark.slow
 def test_variantes_novas_rodam_e_devolvem_solucao_viavel(i50: Instance) -> None:
     """Rodada curta (tempo fixo) de cada variante nova: viável, custo coerente e extras de path relinking."""
     from src.experiments.variants import (
