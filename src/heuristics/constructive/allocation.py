@@ -51,9 +51,7 @@ def construir_por_ordem(
     capacidade_residual: list[int] = inst.capacidades.tolist()
     falta_total = sum(demanda_residual)
     # atendidos[j]: clientes que a facilidade j já atende (para checar conflitos)
-    atendidos: list[set[int]] = []
-    for _ in range(inst.J):
-        atendidos.append(set())
+    atendidos: list[set[int]] = [set() for _ in range(inst.J)]
 
     for j in ordem_facilidades:
         solucao.y[j] = 1

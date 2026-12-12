@@ -1,10 +1,10 @@
 """Execução de rodadas individuais e planejamento do que falta rodar.
 
 Protocolo experimental do trabalho (``docs/moodle/assignment/grading_criteria.md``):
-cada metaheurística roda 10 vezes em cada uma das 13 instâncias, com sementes
+cada variante roda 10 vezes em cada uma das 13 instâncias, com sementes
 distintas (0 a 9) e parada em ``J`` segundos. A semente controla toda a
 aleatoriedade da rodada (construtiva e metaheurística), então qualquer rodada
-pode ser reproduzida a partir de ``(instância, MH, semente)``, a menos do número
+pode ser reproduzida a partir de ``(instância, variante, semente)``, a menos do número
 de iterações, que depende da velocidade da máquina.
 """
 
@@ -85,11 +85,12 @@ def rodadas_pendentes(
     sementes: Iterable[int],
     diretorio: Path = DIR_RODADAS,
 ) -> list[tuple[str, str, int]]:
-    """Combinações ``(instância, MH, semente)`` que ainda não têm registro gravado."""
-    pendentes = []
-    for inst in instancias:
-        for variante in variantes:
-            for s in sementes:
-                if not caminho_rodada(inst, variante, s, diretorio).exists():
-                    pendentes.append((inst, variante, s))
-    return pendentes
+    """Combinações ``(instância, variante, semente)`` que ainda não têm registro gravado."""
+    variantes, sementes = list(variantes), list(sementes)
+    return [
+        (inst, variante, s)
+        for inst in instancias
+        for variante in variantes
+        for s in sementes
+        if not caminho_rodada(inst, variante, s, diretorio).exists()
+    ]

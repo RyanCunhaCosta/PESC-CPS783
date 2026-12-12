@@ -36,7 +36,7 @@ class Ficha:
         hipotese: código da hipótese (``"H9"``) ou ``None`` se for uma base.
         baseline: nome do baseline ou ``None``.
         diferenca: frase do docstring dizendo o que muda em relação ao baseline.
-        construtiva: ``G``, ``D`` ou ``R``.
+        construtiva: ``G``, ``T``, ``D`` ou ``R``.
         algoritmo: ``TS`` ou ``PSO``.
         estrutura: ``Y``, ``YP`` ou ``YPL`` (só PSO).
         inercia: perfil de inércia (só PSO).
@@ -139,19 +139,17 @@ def _codigo_numerico(hipotese: str) -> int:
 
 
 def _linha_tabela(f: Ficha) -> list[str]:
-    extras = ", ".join(f.extras) if f.extras else "n/a"
-    celulas = [
+    return [
         f"`{f.nome}`",
         f"`{f.alias}`",
         f.construtiva,
         f.algoritmo,
         f.estrutura or "n/a",
         f.inercia or "n/a",
-        extras,
+        ", ".join(f.extras) if f.extras else "n/a",
         f.hipotese or "base",
         f"`{f.baseline}`" if f.baseline else "n/a",
     ]
-    return celulas
 
 
 def tabela_de_nomes() -> str:
@@ -168,9 +166,7 @@ def por_hipotese_markdown() -> str:
             grupos.setdefault(f.hipotese, []).append(f)
     blocos = []
     for codigo in sorted(grupos, key=_codigo_numerico):
-        linhas = [f"### {codigo}", ""]
-        for f in grupos[codigo]:
-            linhas.append(f"- `{f.nome}`: {f.diferenca}")
+        linhas = [f"### {codigo}", "", *(f"- `{f.nome}`: {f.diferenca}" for f in grupos[codigo])]
         blocos.append("\n".join(linhas))
     return "\n\n".join(blocos)
 

@@ -29,7 +29,7 @@ from src.domain.objective import avaliacao
 from src.domain.solution import Solucao
 from src.heuristics.decoder.decoder import Aptidao
 from src.heuristics.local_search.first_improvement import busca_local
-from src.heuristics.relinking.after_search import relinking_final
+from src.heuristics.relinking.after_search import FRACAO_DO_PRAZO, relinking_final
 from src.heuristics.relinking.allocation_space.path import path_relinking
 from src.heuristics.relinking.elite import ListaElite
 from src.heuristics.relinking.opening_space import EliteDeAberturas, caminho_decodificado
@@ -233,7 +233,8 @@ class PathRelinkingNasAlocacoes(Extensao):
         self.proximo_periodico += 1
         if r.enxame.gbest_apt[0] != 0:
             return
-        resultado = path_relinking(r.inst, self.elite, self.tempo_limite / 10 / (n + 1), self.rng_guia)
+        duracao = self.tempo_limite * FRACAO_DO_PRAZO / (n + 1)
+        resultado = path_relinking(r.inst, self.elite, duracao, self.rng_guia)
         if resultado is None or resultado.custo >= r.enxame.gbest_apt[1]:
             return
         apt = (0, resultado.custo)

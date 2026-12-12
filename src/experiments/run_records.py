@@ -1,6 +1,6 @@
 """Registro em disco de cada rodada (um arquivo JSON por rodada).
 
-Cada rodada fica em ``data/outputs/runs/<MH>/<instância>/seed_<s>.json``. Guardar
+Cada rodada fica em ``data/outputs/runs/<variante>/<instância>/seed_<s>.json``. Guardar
 uma rodada por arquivo permite interromper e retomar os experimentos (que somam
 dezenas de horas), dividi-los entre computadores e refazer as tabelas a
 qualquer momento sem rodar nada de novo.
@@ -90,13 +90,8 @@ class RegistroRodada:
         violacoes = verificar_viabilidade(resultado.solucao, inst)
         X = resultado.solucao.X
         # alocações: só as entradas não nulas de X, como [cliente, facilidade, quantidade]
-        alocacoes: list[list[int]] = []
-        linhas, colunas = X.nonzero()
-        for i, j in zip(linhas, colunas, strict=True):
-            alocacoes.append([int(i), int(j), int(X[i, j])])
-        melhorias: list[list[float]] = []
-        for m in resultado.melhorias:
-            melhorias.append([m.iteracao, round(m.tempo, 4), m.custo])
+        alocacoes = [[int(i), int(j), int(X[i, j])] for i, j in zip(*X.nonzero(), strict=True)]
+        melhorias = [[m.iteracao, round(m.tempo, 4), m.custo] for m in resultado.melhorias]
         return cls(
             instancia=inst.nome,
             variante=variante,

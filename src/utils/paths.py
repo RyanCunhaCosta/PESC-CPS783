@@ -15,7 +15,7 @@ DIR_INSTANCIAS = RAIZ / "data" / "inputs"
 """Arquivos de instância (``I_50.txt`` a ``I_1000.txt`` e ``toy.txt``)."""
 
 DIR_RODADAS = RAIZ / "data" / "outputs" / "runs"
-"""Um arquivo JSON por rodada: ``<MH>/<instância>/seed_XX.json``.
+"""Um arquivo JSON por rodada: ``<variante>/<instância>/seed_XX.json``.
 
 Pastas que começam por ``_`` (como ``_replaced/``, com rodadas substituídas guardadas só como registro) não são
 lidas pela tabela-resumo."""

@@ -32,7 +32,7 @@ COLUNAS_NUMERICAS = ["BIni", "Best", "Max", "Avg", "Std", "AvgT"]
 
 
 def _linha_resumo(inst: str, variante: str, grupo: pd.DataFrame) -> dict[str, Any]:
-    """Calcula as métricas de uma (instância, MH) a partir das suas rodadas."""
+    """Calcula as métricas de uma (instância, variante) a partir das suas rodadas; a coluna se chama ``MH``."""
     viaveis = grupo[grupo["viavel"]]
     custos = viaveis["custo"]
     tem_viavel = len(custos) > 0
@@ -72,7 +72,7 @@ def tabela_resumo(rodadas: pd.DataFrame) -> pd.DataFrame:
             (``src/experiments/run_records.py``).
 
     Returns:
-        Uma linha por (instância, MH), com as colunas de ``COLUNAS``.
+        Uma linha por (instância, variante), com as colunas de ``COLUNAS``.
 
     """
     if rodadas.empty:
