@@ -2,11 +2,12 @@
 
 Hipótese: H21 (experiments/hypotheses.md)
 Baseline: G-PSO-YP-w_9to4_lin-pr
-Diferença: a capacidade da elite passa de 20 para 5 (pr_elite).
+Diferença: a capacidade da elite passa de 20 para 5 (path_relinking.elite).
 Autor: Ryan Costa, 2026-12-11
 
 Nocional
-    Uma elite menor guarda só as soluções mais recentes e melhores, que tendem a ser parecidas; o caminho fica mais curto.
+    Uma elite menor guarda só as soluções mais recentes e melhores, que tendem a ser parecidas; o caminho fica mais
+    curto.
 
 Objetivo
     Medir a sensibilidade do path relinking ao tamanho da elite.

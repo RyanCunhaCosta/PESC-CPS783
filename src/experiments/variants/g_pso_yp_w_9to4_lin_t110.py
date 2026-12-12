@@ -6,7 +6,8 @@ Diferença: o prazo passa de J para 1,1 J (o mesmo tempo total de `-pr`).
 Autor: Ryan Costa, 2026-12-11
 
 Nocional
-    O path relinking usa até J/10 segundos a mais. Se o PSO simples, com o mesmo tempo total, chegar ao mesmo custo, o ganho do path relinking era só tempo extra.
+    O path relinking usa até J/10 segundos a mais. Se o PSO simples, com o mesmo tempo total, chegar ao mesmo custo, o
+    ganho do path relinking era só tempo extra.
 
 Objetivo
     Servir de controle de tempo para `G-PSO-YP-w_9to4_lin-pr`.

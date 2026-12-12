@@ -26,19 +26,21 @@ restrição de conflito é não linear como escrita acima; o modelo exato em
 
 Organização
 -----------
-Só esta pasta tem ``__init__.py``. As subpastas são importadas como "namespace
-packages" (PEP 420), e cada arquivo abre com uma docstring que explica a parte do
-método que ele implementa.
+As subpastas são, na maioria, "namespace packages" (PEP 420), e cada arquivo abre com
+uma docstring que explica a parte do método que ele implementa. Cada camada só importa
+as de cima desta tabela (``tests/test_layers.py`` confere); a exceção é a linha de
+comando, ``src/experiments/cli.py``.
 
 ==================================  ==========================================================
 Pasta                               Conteúdo
 ==================================  ==========================================================
-``src/domain``                      o que o problema é: instância, solução, resultado de uma rodada
-``src/evaluation/solution``         avaliar uma solução: função objetivo, viabilidade, ótimo exato (MILP)
-``src/heuristics``                  construtivas, vizinhanças e busca local
+``src/domain``                      o problema: instância, solução, resultado, função objetivo, viabilidade
+``src/utils``                       caminhos, leitura das instâncias, prazo e tabelas Markdown
+``src/heuristics``                  construtivas, decodificador, vizinhanças, busca local e path relinking
+``src/exact``                       modelo exato (MILP), para conferir o ótimo da toy
 ``src/metaheuristics``              critério de parada, Busca Tabu (ponto a ponto) e PSO (populacional)
-``src/evaluation/campaign``         protocolo do trabalho: catálogo, rodadas, registros JSON, tabela, comandos
-``src/utils``                       caminhos, leitura das instâncias e conferência de prazo
+``src/experiments``                 variantes, catálogo, rodadas, registros JSON e linha de comando
+``src/reporting``                   tabela-resumo e visualizador com corte do tempo
 ==================================  ==========================================================
 
 Fluxo de uma rodada

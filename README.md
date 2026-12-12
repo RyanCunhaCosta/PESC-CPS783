@@ -10,11 +10,11 @@ custo fixo mais custo de transporte. O enunciado completo está em
 [`docs/moodle/assignment/statement.md`](docs/moodle/assignment/statement.md) e os critérios de avaliação em
 [`docs/moodle/assignment/grading_criteria.md`](docs/moodle/assignment/grading_criteria.md).
 
-Metaheurísticas implementadas:
-
-Cada variante é um arquivo em [`src/experiments/variants/`](src/experiments/variants/), nomeado pela taxonomia em
-[`experiments/taxonomy.md`](experiments/taxonomy.md) (`<construtiva>-<algoritmo>[-<estrutura>-<inércia>][-extras]`, em que a
-construtiva é `G` gulosa ou `R` aleatória).
+Metaheurísticas implementadas: Busca Tabu (ponto a ponto) e PSO com decodificador guloso (populacional), em 40
+variantes. Cada variante é um arquivo em [`src/experiments/variants/`](src/experiments/variants/), nomeado pela
+taxonomia em [`experiments/taxonomy.md`](experiments/taxonomy.md)
+(`<construtiva>-<algoritmo>[-<estrutura>-<inércia>][-extras]`). A construtiva é `G` gulosa, `T` gulosa com
+desempate sorteado, `D` por demanda ou `R` aleatória. As bases são:
 
 | Nome | Tipo | Descrição |
 |---|---|---|
@@ -26,7 +26,9 @@ construtiva é `G` gulosa ou `R` aleatória).
 
 Nos textos e no notebook, as três variantes do PSO aparecem também como PSO-Y, PSO-P e PSO-H.
 
-A lista completa, com as variantes planejadas, hipóteses e baselines, está em [`experiments/index.md`](experiments/index.md) (gerada por `uv run cflp-variants`).
+As outras variantes ligam um recurso por vez sobre uma base (outra inércia, troca flexível, reinício, path
+relinking etc.). A lista completa, com hipóteses e baselines, está em [`experiments/index.md`](experiments/index.md)
+(gerada por `uv run cflp-variants`).
 
 Para entender o código, comece pelo notebook [`notebooks/assignment.ipynb`](notebooks/assignment.ipynb), que
 explica cada parte e roda tudo na instância de exemplo.
@@ -34,29 +36,33 @@ explica cada parte e roda tudo na instância de exemplo.
 ## Estrutura
 
 ```
-├── src/                                código (pacote Python `src`), uma pasta por papel
-│   ├── domain/                         o que o problema é: instance (classe da professora), solution (y, X),
-│   │                                   result (resultado de uma rodada)
+├── src/                                código (pacote Python `src`), uma pasta por camada
+│   ├── domain/                         o problema: instance (classe da professora), solution (y, X), result,
+│   │                                   objective (função objetivo), feasibility (verificador independente)
+│   ├── utils/                          paths (pastas e instâncias), instance_reader, timing (prazo), markdown
 │   ├── heuristics/
-│   │   ├── constructive/               allocation (esquema comum), greedy (gulosa), randomized (aleatória)
-│   │   ├── neighborhoods/              moves, state e um arquivo por movimento: relocation (N1),
-│   │   │                               swap (N2), partial_swap; neighborhood junta N1 e N2
-│   │   └── local_search/               busca local de primeira melhora (PSO-H) e seu núcleo numba
+│   │   ├── constructive/               allocation (esquema comum), greedy (gulosa, desempate, demanda), randomized
+│   │   ├── decoder/                    representation (posição da partícula), decoder (+ núcleo numba)
+│   │   ├── neighborhoods/              moves, state, um arquivo por movimento (relocation N1, swap N2, partial_swap,
+│   │   │                               flexible_swap) e neighborhood, que junta os movimentos
+│   │   ├── local_search/               busca local de primeira melhora e seu núcleo numba
+│   │   └── relinking/                  elite, opening_space (relink no vetor y), allocation_space (path relinking
+│   │                                   nas alocações), after_search (PR depois do prazo), parameters
+│   ├── exact/                          milp (ótimo da toy)
 │   ├── metaheuristics/
 │   │   ├── stopping.py                 critério de parada
-│   │   ├── tabu_search/                tabu_list, selection (aspiração), algorithm (laço)
-│   │   └── pso/                        parameters, representation, decoder (+ núcleo numba),
-│   │                                   dynamics, swarm, incumbent (melhor da rodada),
-│   │                                   algorithm (laço e hibridização)
-│   ├── evaluation/
-│   │   ├── solution/                   avaliar uma solução: objective, feasibility, milp (ótimo da toy)
-│   │   └── campaign/                   protocolo do trabalho: catalog (carrega experiments/), runner (uma rodada),
-│   │                                   run_records (JSON), summary_table (BIni/Best/Gap...), variants, cli
-│   └── utils/                          paths (pastas de dados e instâncias), instance_reader, timing (prazo)
-├── experiments/                        documentação e variantes testadas
-│   ├── variantes/                      um arquivo .py por variante (construtiva, parâmetros, executar) e _modelo.py
-│   └── *.md                            taxonomia, hipóteses, experimentos, plano, diagrama e índice gerado
-├── tests/                              testes automatizados (pytest)
+│   │   ├── stages.py                   variantes em etapas (TS + TS, TS + PSO) com elite compartilhada
+│   │   ├── tabu_search/                parameters, tabu_list, selection (aspiração), algorithm (laço)
+│   │   └── pso/                        parameters, encoding (chaves aleatórias ou binário), dynamics, swarm,
+│   │                                   incumbent (melhor da rodada), extensions (recursos opcionais), algorithm
+│   ├── experiments/                    catalog, runner (uma rodada), run_records (JSON), variant_info (fichas e
+│   │   │                               diferenças), progress (barras), cli (comandos)
+│   │   └── variants/                   um .py por variante (NOME, CONSTRUTIVA, PARAMETROS) e _modelo.py
+│   └── reporting/                      summary_table (BIni/Best/Gap...) e viewer (página com corte do tempo)
+├── experiments/                        documentação dos experimentos: taxonomia, hipóteses, plano, diagrama e o
+│                                       índice gerado das variantes
+├── tools/                              migrate_run_records.py (conversão única dos JSONs para o formato 2)
+├── tests/                              testes (pytest), um arquivo por pasta de src/; golden/ e references/
 ├── notebooks/
 │   ├── assignment.ipynb                  apresentação do trabalho na toy
 │   └── history/                      notebooks originais (Busca Tabu v1 e v2, PSO), só como registro
@@ -64,7 +70,8 @@ explica cada parte e roda tudo na instância de exemplo.
 │   ├── inputs/                         instâncias: I_50 a I_1000 (Moodle) e toy.txt (enunciado)
 │   └── outputs/                        gerado pelos comandos, não editar à mão
 │       ├── runs/                       um JSON por rodada (cflp-run)
-│       └── tables/                     tabelas-resumo (cflp-table)
+│       ├── tables/                     tabelas-resumo (cflp-table)
+│       └── viewer.html                 página com corte do tempo (cflp-viewer, fora do git)
 └── docs/
     ├── moodle/                         enunciado e critérios (assignment/), slides (lectures/), leituras (readings/)
     ├── report/                         relatório final
@@ -73,9 +80,11 @@ explica cada parte e roda tudo na instância de exemplo.
 
 Cada arquivo de `src/` tem uma única responsabilidade e abre com uma docstring que explica a parte do método que
 ele implementa: formulação, decisões de projeto e de onde vêm (aula, literatura ou testes feitos durante o
-desenvolvimento), custo computacional e referências. Só `src/` tem `__init__.py`; as subpastas são importadas
-como *namespace packages* (PEP 420), sempre pelo caminho completo do módulo, por exemplo
-`from src.metaheuristics.pso.algorithm import pso`.
+desenvolvimento), custo computacional e referências. As subpastas são, na maioria, *namespace packages*
+(PEP 420), importadas sempre pelo caminho completo do módulo, por exemplo
+`from src.metaheuristics.pso.algorithm import pso`. Cada camada só importa as de cima na árvore acima
+(`domain` ← `utils` ← `heuristics`/`exact` ← `metaheuristics` ← `experiments` ← `reporting`), o que
+`tests/test_layers.py` confere; a exceção é a linha de comando.
 
 Os caminhos das pastas de dados e a lista das 13 instâncias ficam em `src/utils/paths.py`.
 
@@ -99,7 +108,7 @@ cd PESC-CPS783
 ```
 
 **3. Crie o ambiente.** O `uv sync` cria a pasta `.venv`, instala numpy, numba, pandas etc. e o próprio projeto,
-e registra os comandos `cflp-run` e `cflp-table`:
+e registra os comandos `cflp-run`, `cflp-table`, `cflp-variants`, `cflp-diff` e `cflp-viewer`:
 
 ```powershell
 uv sync
@@ -115,10 +124,16 @@ pip install -e . pytest jupyter
 
 Com o pip, os comandos dos próximos passos ficam sem o `uv run` na frente.
 
-**4. Confira se está tudo funcionando** rodando os testes (leva menos de um minuto):
+**4. Confira se está tudo funcionando** rodando os testes (cerca de um minuto). Os testes marcados como lentos
+(a referência das 40 variantes, a campanha curta e os registros gravados) ficam de fora; `-m slow` roda só eles
+(cerca de dois minutos):
 
 ```powershell
 uv run pytest
+```
+
+```powershell
+uv run pytest -m slow
 ```
 
 **5. Abra o notebook** `notebooks/assignment.ipynb`. Ele explica cada parte do método e roda tudo na instância
@@ -135,9 +150,9 @@ uv run --with jupyterlab jupyter lab notebooks/assignment.ipynb
 uv run cflp-run --instances I_50 --seeds 2 --time-factor 0.1
 ```
 
-**7. Rode os experimentos completos** (13 instâncias × 4 MHs × 10 sementes, `J` segundos por rodada, cerca de
-66 h em sequência). `--processes` roda várias rodadas ao mesmo tempo; use um número menor que o de núcleos do
-computador e o mesmo para todas as MHs. Dá para interromper (Ctrl+C) e rodar de novo depois: as rodadas já
+**7. Rode os experimentos completos** (13 instâncias × 40 variantes × 10 sementes, `J` segundos por rodada, cerca
+de 680 h em sequência). `--processes` roda várias rodadas ao mesmo tempo; use um número menor que o de núcleos do
+computador e o mesmo para todas as variantes. Dá para interromper (Ctrl+C) e rodar de novo depois: as rodadas já
 gravadas são puladas.
 
 ```powershell
@@ -145,7 +160,8 @@ uv run cflp-run --processes 6
 ```
 
 Para rodar só uma parte, por exemplo para dividir entre computadores: `--instances I_50 I_100`,
-`--variants G-TS G-PSO-YPL-w_9to4_lin`, `--seeds 5`.
+`--variants G-TS G-PSO-YPL-w_9to4_lin`, `--hypothesis H9` (as variantes da hipótese e os baselines delas),
+`--seeds 5`.
 
 **8. Gere a tabela-resumo** (BIni, Best, Gap, Max, Avg, Std, AvgT) em `data/outputs/tables/summary.md` e `.csv`:
 
@@ -153,8 +169,15 @@ Para rodar só uma parte, por exemplo para dividir entre computadores: `--instan
 uv run cflp-table
 ```
 
-Sem instalar o pacote, os passos 6 a 8 também funcionam com `python -m src.experiments run ...` e
-`python -m src.experiments table`, a partir da raiz do repositório. No Google Colab, envie a pasta do
+**9. Abra o visualizador**, uma página com o custo de cada variante em 10%, 20%, ..., 100% do tempo (gravada em
+`data/outputs/viewer.html` e aberta no navegador):
+
+```powershell
+uv run cflp-viewer
+```
+
+Sem instalar o pacote, os passos 6 a 9 também funcionam com `python -m src.experiments run ...`,
+`python -m src.experiments table` e assim por diante, a partir da raiz do repositório. No Google Colab, envie a pasta do
 projeto e abra `notebooks/assignment.ipynb`.
 
 Outros comandos úteis:
@@ -162,16 +185,20 @@ Outros comandos úteis:
 | O quê | Comando (a partir da raiz) |
 |---|---|
 | Reexecutar o notebook e salvar as saídas | `uv run jupyter nbconvert --to notebook --execute --inplace notebooks/assignment.ipynb` |
-| Verificação de estilo e tipos | `uv run ruff check src tests` e `uv run mypy` |
+| Verificação de estilo e tipos | `uv run ruff check src tests tools` e `uv run mypy` |
+| Listar as variantes (nome, hipótese, baseline) | `uv run cflp-variants --list` |
+| Regenerar `experiments/index.md` | `uv run cflp-variants` |
+| O que muda entre duas variantes | `uv run cflp-diff G-PSO-YP-w_9to4_lin G-PSO-YPL-w_9to4_lin` |
 | Ajuda dos comandos | `uv run cflp-run --help` |
 
 ### Sobre os experimentos
 
-- O critério de parada é o do trabalho: `J` segundos por rodada (I_50 → 50 s, I_1000 → 1000 s). Uma rodada
-  completa das 13 instâncias leva 5.950 s por MH e semente, ou seja, cerca de 66 h para tudo em sequência.
-  `--processes` executa rodadas em paralelo; use o mesmo número em todas as MHs para a comparação ser justa.
-- Cada rodada grava `data/outputs/runs/<MH>/<instância>/seed_XX.json` com o custo inicial, o melhor custo, os
-  tempos, a curva de convergência e a solução. Rodadas já gravadas são puladas, então dá para interromper,
+- O critério de parada é o do trabalho: `J` segundos por rodada (I_50 → 50 s, I_1000 → 1000 s). As 13 instâncias
+  somam 5.950 s por variante e semente; as 10 variantes com path relinking ou o controle de tempo `t110` usam até
+  1,1 J. Ao todo, cerca de 680 h em sequência. `--processes` executa rodadas em paralelo; use o mesmo número em
+  todas as variantes para a comparação ser justa.
+- Cada rodada grava `data/outputs/runs/<variante>/<instância>/seed_XX.json` com o custo inicial, o melhor custo,
+  os tempos, a curva de convergência, a solução e os parâmetros (formato 2, `versao_registro`). Rodadas já gravadas são puladas, então dá para interromper,
   retomar e dividir o trabalho entre computadores.
 - A melhor solução de cada rodada é conferida por um verificador independente
   (`verificar_viabilidade`, em `src/domain/feasibility.py`) antes de ser gravada.
@@ -179,8 +206,9 @@ Outros comandos úteis:
   processo compila as funções (alguns segundos) e grava um cache em `__pycache__/`; as rodadas seguintes
   já começam compiladas. Como a parada é por tempo, a compilação não muda a duração da rodada, só quantas
   iterações cabem nela.
-- BIni: na TS, cada rodada parte de uma solução aleatória viável sorteada com a sua semente; nos PSOs, a
-  construtiva é a gulosa, colocada como uma das partículas do enxame inicial.
+- BIni é o custo da construtiva da variante (a letra inicial do nome). A Busca Tabu parte dela; o PSO a coloca
+  como uma das partículas do enxame inicial. A gulosa e a por demanda são determinísticas; a gulosa com
+  desempate e a aleatória usam a semente da rodada.
 
 ## Como criar novas variações
 

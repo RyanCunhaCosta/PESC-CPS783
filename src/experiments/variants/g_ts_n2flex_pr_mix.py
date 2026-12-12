@@ -2,17 +2,21 @@
 
 Hipótese: H20 (experiments/hypotheses.md)
 Baseline: G-TS-n2flex-pr
-Diferença: o prazo J é dividido em três etapas (n2flex, n2flex com lista tabu (J+C)/20 e n22) que alimentam a mesma elite; o path relinking final usa até J/10 a mais.
+Diferença: o prazo J é dividido em três etapas (n2flex, n2flex com lista tabu (J+C)/20 e n22) que alimentam a mesma
+    elite; o path relinking final usa até J/10 a mais.
 Autor: Ryan Costa, 2026-12-11
 
 Nocional
-    Uma Busca Tabu determinística entrega uma elite quase uniforme (diferença de ~180 na I_500), e o path relinking não tem por onde andar. Configurações diferentes caem em regiões diferentes.
+    Uma Busca Tabu determinística entrega uma elite quase uniforme (diferença de ~180 na I_500), e o path relinking não
+    tem por onde andar. Configurações diferentes caem em regiões diferentes.
 
 Objetivo
     Verificar se a diversidade da elite faz o path relinking melhorar a Busca Tabu, apesar de cada etapa ter só J/3.
 
 Implementação
-    Cada etapa roda a Busca Tabu a partir da gulosa por J/3 segundos e oferece as melhorias à elite compartilhada (`elite_compartilhada`). O resultado é o da melhor etapa, melhorado pelo path relinking. `extras["etapas"]` guarda o custo de cada etapa e `extras["path_relinking"]` o custo antes e depois do path relinking.
+    Cada etapa roda a Busca Tabu a partir da gulosa por J/3 segundos e oferece as melhorias à elite compartilhada
+    (`elite_compartilhada`). O resultado é o da melhor etapa, melhorado pelo path relinking. `extras["etapas"]` guarda o
+    custo de cada etapa e `extras["path_relinking"]` o custo antes e depois do path relinking.
 
 Referências
     - Glover, F.; Laguna, M.; Martí, R. (2000). Fundamentals of scatter search and path relinking. Control and
