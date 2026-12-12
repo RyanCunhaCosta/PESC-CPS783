@@ -19,6 +19,9 @@ from src.domain.instance import Instance
 from src.domain.result import ResultadoBusca
 from src.utils.paths import DIR_RODADAS
 
+VERSAO_REGISTRO = 2
+"""Formato atual dos arquivos de rodada."""
+
 
 def _agora() -> str:
     """Data e hora atuais, para registrar quando a rodada terminou."""
@@ -31,7 +34,7 @@ class RegistroRodada:
 
     Attributes:
         instancia: nome da instância.
-        mh: nome canônico da variante (o ``NOME`` do arquivo em ``src/experiments/variants/``).
+        variante: nome canônico da variante (o ``NOME`` do arquivo em ``src/experiments/variants/``).
         semente: semente da rodada.
         tempo_limite: limite de tempo usado (segundos).
         custo_inicial: custo da construtiva da rodada (base do BIni).
@@ -45,14 +48,16 @@ class RegistroRodada:
         y: facilidades abertas na melhor solução.
         alocacoes: entradas não nulas de ``X`` como ``[cliente, facilidade, quantidade]``.
         extras: informações específicas da metaheurística.
-        parametros: o ``PARAMETROS`` do experimento usado na rodada, como dicionário (vazio em
-            registros antigos que não o gravavam).
+        parametros: o ``PARAMETROS`` da variante usado na rodada, como dicionário (aninhado como os parâmetros:
+            ``dinamica``, ``codificacao`` e os recursos opcionais, ``None`` quando desligados).
         data_hora: quando a rodada terminou.
+        versao_registro: formato do arquivo (2 desde a v1.1; o 1 tinha ``mh`` e ``parametros`` plano, e é
+            convertido por ``tools/migrate_run_records.py``).
 
     """
 
     instancia: str
-    mh: str
+    variante: str
     semente: int
     tempo_limite: float | None
     custo_inicial: int
@@ -68,12 +73,13 @@ class RegistroRodada:
     extras: dict[str, Any] = field(default_factory=dict)
     parametros: dict[str, Any] = field(default_factory=dict)
     data_hora: str = field(default_factory=_agora)
+    versao_registro: int = VERSAO_REGISTRO
 
     @classmethod
     def de_resultado(
         cls,
         inst: Instance,
-        mh: str,
+        variante: str,
         semente: int,
         tempo_limite: float | None,
         resultado: ResultadoBusca,
@@ -92,7 +98,7 @@ class RegistroRodada:
             melhorias.append([m.iteracao, round(m.tempo, 4), m.custo])
         return cls(
             instancia=inst.nome,
-            mh=mh,
+            variante=variante,
             semente=semente,
             tempo_limite=tempo_limite,
             custo_inicial=resultado.custo_inicial,
@@ -111,15 +117,15 @@ class RegistroRodada:
 
     def salvar(self, diretorio: Path = DIR_RODADAS) -> Path:
         """Grava o registro em JSON e devolve o caminho do arquivo."""
-        caminho = caminho_rodada(self.instancia, self.mh, self.semente, diretorio)
+        caminho = caminho_rodada(self.instancia, self.variante, self.semente, diretorio)
         caminho.parent.mkdir(parents=True, exist_ok=True)
         caminho.write_text(json.dumps(asdict(self), ensure_ascii=False), encoding="utf-8")
         return caminho
 
 
-def caminho_rodada(instancia: str, mh: str, semente: int, diretorio: Path = DIR_RODADAS) -> Path:
+def caminho_rodada(instancia: str, variante: str, semente: int, diretorio: Path = DIR_RODADAS) -> Path:
     """Caminho do arquivo de uma rodada."""
-    return diretorio / mh / instancia / f"seed_{semente:02d}.json"
+    return diretorio / variante / instancia / f"seed_{semente:02d}.json"
 
 
 def carregar_rodadas(diretorio: Path = DIR_RODADAS) -> pd.DataFrame:

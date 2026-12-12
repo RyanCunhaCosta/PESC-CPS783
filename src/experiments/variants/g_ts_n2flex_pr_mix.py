@@ -24,28 +24,17 @@ from dataclasses import replace
 
 from src.domain.instance import Instance
 from src.domain.result import ResultadoBusca
+from src.experiments.variants import g_ts_n2flex_pr as baseline
 from src.heuristics.constructive import gulosa
 from src.heuristics.relinking.elite import ListaElite
 from src.metaheuristics.stages import relinking_das_etapas
 from src.metaheuristics.tabu_search.algorithm import busca_tabu
-from src.metaheuristics.tabu_search.parameters import ParametrosTS
 
 NOME = "G-TS-n2flex-pr_mix"
 
 CONSTRUTIVA = gulosa
 
-PARAMETROS = ParametrosTS(
-    tamanho_lista_tabu=8,
-    divisor_lista_tabu=None,
-    max_iter=None,
-    max_iter_sem_melhoria=None,
-    vizinhanca_n22=False,
-    troca_flexivel=True,
-    relink_periodo=None,
-    relink_elites=5,
-    relink_pontos=10,
-    path_relinking=True,
-)
+PARAMETROS = baseline.PARAMETROS
 
 ETAPAS = (
     PARAMETROS,
@@ -57,7 +46,8 @@ PROTOCOLO = {"etapas": "TS n2flex; TS n2flex com tabu_jc20; TS n22 (J/3 cada)"}
 
 
 def executar(inst: Instance, semente: int, tempo_limite: float) -> ResultadoBusca:
-    elite = ListaElite(PARAMETROS.pr_elite)
+    assert PARAMETROS.path_relinking is not None
+    elite = ListaElite(PARAMETROS.path_relinking.elite)
     etapas = [
         busca_tabu(inst, p, CONSTRUTIVA, semente, tempo_limite / len(ETAPAS), elite_compartilhada=elite) for p in ETAPAS
     ]

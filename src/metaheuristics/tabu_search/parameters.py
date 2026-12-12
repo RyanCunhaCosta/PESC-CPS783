@@ -1,7 +1,9 @@
 """Parâmetros da Busca Tabu.
 
-Sem valores padrão: cada experimento (``src/experiments/variants/``) declara todos os campos, para que a
-configuração completa fique visível no próprio arquivo.
+``ParametrosTS`` tem os campos que toda Busca Tabu usa (lista tabu, parada e vizinhança) e os dois path relinkings
+opcionais (``None`` desliga): ``relink`` e ``path_relinking`` (``src/heuristics/relinking/parameters.py``). Uma
+variante (``src/experiments/variants/``) declara a configuração completa ou deriva a do seu baseline com
+``dataclasses.replace``.
 
 Referência dos valores usados nos testes: a v2 do notebook do Renan usa lista tabu de tamanho 8,
 300 iterações e 50 sem melhora. Nos experimentos, a parada é só por tempo (``max_iter`` e
@@ -9,6 +11,8 @@ Referência dos valores usados nos testes: a v2 do notebook do Renan usa lista t
 """
 
 from dataclasses import dataclass
+
+from src.heuristics.relinking.parameters import PathRelinking, RelinkAberturas
 
 
 @dataclass(frozen=True)
@@ -27,14 +31,9 @@ class ParametrosTS:
             como movimentos separados.
         troca_flexivel: se ``True``, a troca é única, total ou parcial: para cada par de clientes e facilidades vale só
             a melhor entre a troca total (N2) e a parcial (N2_2). Não pode ser usado junto com ``vizinhanca_n22``.
-        relink_periodo: a cada tantas iterações, faz path relinking entre soluções elite (``None`` = desligado).
-        relink_elites: tamanho do conjunto de soluções elite.
-        relink_pontos: máximo de soluções intermediárias avaliadas em cada caminho.
-        path_relinking: se ``True``, depois do prazo ``J`` da metaheurística roda o path relinking sobre a lista
-            elite (até ``J/10`` segundos a mais; ver ``src/heuristics/relinking``).
-        pr_elite: capacidade da lista elite do path relinking (padrão 20, o valor do documento do grupo).
-        pr_guia: guia do path relinking: ``"distante"`` (a mais distante da inicial, como no documento) ou
-            ``"aleatoria"`` (sorteada entre as outras da elite; controle da escolha da guia).
+        relink: path relinking periódico no vetor de abertura (``None`` = desligado).
+        path_relinking: path relinking nas alocações depois do prazo ``J`` (até ``J/10`` segundos a mais; ``None`` =
+            desligado). Os path relinkings periódicos (``periodicos``) são só do PSO.
 
     """
 
@@ -44,12 +43,23 @@ class ParametrosTS:
     max_iter_sem_melhoria: int | None
     vizinhanca_n22: bool
     troca_flexivel: bool
-    relink_periodo: int | None
-    relink_elites: int
-    relink_pontos: int
-    path_relinking: bool = False
-    pr_elite: int = 20
-    pr_guia: str = "distante"
+    relink: RelinkAberturas | None = None
+    path_relinking: PathRelinking | None = None
+
+    def __post_init__(self) -> None:
+        """Recusa combinações inválidas.
+
+        Raises:
+            ValueError: se não for informado exatamente um entre ``tamanho_lista_tabu`` e ``divisor_lista_tabu``, se
+                ``vizinhanca_n22`` e ``troca_flexivel`` forem usadas juntas ou se houver path relinking periódico.
+
+        """
+        if (self.tamanho_lista_tabu is None) == (self.divisor_lista_tabu is None):
+            raise ValueError("informe exatamente um entre tamanho_lista_tabu e divisor_lista_tabu")
+        if self.vizinhanca_n22 and self.troca_flexivel:
+            raise ValueError("vizinhanca_n22 e troca_flexivel não podem ser usadas juntas")
+        if self.path_relinking is not None and self.path_relinking.periodicos:
+            raise ValueError("a Busca Tabu não tem path relinking periódico (periodicos deve ser 0)")
 
     def tamanho_para(self, n_facilidades: int, n_clientes: int) -> int:
         """Tamanho da lista tabu numa instância.
@@ -61,13 +71,8 @@ class ParametrosTS:
         Returns:
             O tamanho fixo, ou ``(J + C) / divisor`` arredondado para o inteiro mais próximo (no mínimo 1).
 
-        Raises:
-            ValueError: se não for informado exatamente um entre ``tamanho_lista_tabu`` e ``divisor_lista_tabu``.
-
         """
-        if (self.tamanho_lista_tabu is None) == (self.divisor_lista_tabu is None):
-            raise ValueError("informe exatamente um entre tamanho_lista_tabu e divisor_lista_tabu")
         if self.tamanho_lista_tabu is not None:
             return self.tamanho_lista_tabu
-        assert self.divisor_lista_tabu is not None
+        assert self.divisor_lista_tabu is not None  # garantido por __post_init__
         return max(1, int((n_facilidades + n_clientes) / self.divisor_lista_tabu + 0.5))

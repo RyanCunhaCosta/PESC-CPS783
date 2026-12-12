@@ -27,29 +27,14 @@ Referências
     - Documento do grupo: Pseudocodigo_Path_Relinking.docx (Renan, 2026-12-09).
 """
 
-from src.domain.instance import Instance
-from src.domain.result import ResultadoBusca
+from dataclasses import replace
+
+from src.experiments.variants import g_ts_n2flex as baseline
 from src.heuristics.constructive import gulosa
-from src.metaheuristics.tabu_search.algorithm import busca_tabu
-from src.metaheuristics.tabu_search.parameters import ParametrosTS
+from src.heuristics.relinking.parameters import PathRelinking
 
 NOME = "G-TS-n2flex-pr"
 
 CONSTRUTIVA = gulosa
 
-PARAMETROS = ParametrosTS(
-    tamanho_lista_tabu=8,
-    divisor_lista_tabu=None,
-    max_iter=None,
-    max_iter_sem_melhoria=None,
-    vizinhanca_n22=False,
-    troca_flexivel=True,
-    relink_periodo=None,
-    relink_elites=5,
-    relink_pontos=10,
-    path_relinking=True,
-)
-
-
-def executar(inst: Instance, semente: int, tempo_limite: float) -> ResultadoBusca:
-    return busca_tabu(inst, PARAMETROS, CONSTRUTIVA, semente, tempo_limite)
+PARAMETROS = replace(baseline.PARAMETROS, path_relinking=PathRelinking())

@@ -34,11 +34,11 @@ ITERACOES = {"pso": 40, "ts": 150}
 TEMPO_FALSO = 3.0
 PASSO_DO_RELOGIO = 0.01
 
-AJUSTES: dict[str, dict[str, Any]] = {
-    "G-PSO-YPL-w_9to4_lin-restart": {"reinicio_limite": 3},
-    "G-PSO-YPL-w_adapt-close-restart": {"reinicio_limite": 3},
+AJUSTES: dict[str, Any] = {
+    "G-PSO-YPL-w_9to4_lin-restart": lambda p: replace(p, reinicio=replace(p.reinicio, limite=3)),
+    "G-PSO-YPL-w_adapt-close-restart": lambda p: replace(p, reinicio=replace(p.reinicio, limite=3)),
 }
-"""Variantes cujo recurso não dispara em poucas iterações: no modo ``ajustado`` rodam com estes campos trocados."""
+"""Variantes cujo recurso não dispara em poucas iterações: no modo ``ajustado`` rodam com os parâmetros assim."""
 
 _CHAVES_DE_TEMPO = {"tempo", "tempo_mh", "tempo_total", "tempo_ate_melhor"}
 
@@ -113,14 +113,16 @@ def rodar_ajustado(modulo: ModuleType, inst: Any, semente: int) -> Any:
     """Como ``rodar_iteracoes``, com os campos de ``AJUSTES`` trocados para o recurso disparar."""
     ajustado = ModuleType(modulo.__name__)
     ajustado.__dict__.update(modulo.__dict__)
-    ajustado.PARAMETROS = replace(modulo.PARAMETROS, **AJUSTES[modulo.NOME])
+    ajustado.PARAMETROS = AJUSTES[modulo.NOME](modulo.PARAMETROS)
     return rodar_iteracoes(ajustado, inst, semente)
 
 
 def rodar_relogio(modulo: ModuleType, inst: Any, semente: int) -> Any:
     """Roda o ``executar`` da variante com o relógio falso."""
+    from src.experiments.catalog import executar_modulo
+
     with relogio_falso():
-        return modulo.executar(inst, semente, TEMPO_FALSO)
+        return executar_modulo(modulo, inst, semente, TEMPO_FALSO)
 
 
 def casos() -> Iterator[tuple[str, str, str, int]]:

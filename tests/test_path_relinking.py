@@ -13,6 +13,7 @@ from src.domain.feasibility import eh_viavel
 from src.domain.instance import Instance
 from src.domain.objective import avaliacao
 from src.domain.solution import Solucao
+from src.experiments.catalog import executar_modulo
 from src.heuristics.constructive import gulosa
 from src.heuristics.neighborhoods.state import EstadoBusca
 from src.heuristics.relinking.after_search import relinking_final
@@ -30,9 +31,6 @@ TS_CURTA = ParametrosTS(
     max_iter_sem_melhoria=None,
     vizinhanca_n22=False,
     troca_flexivel=True,
-    relink_periodo=None,
-    relink_elites=5,
-    relink_pontos=10,
 )
 
 
@@ -215,7 +213,7 @@ def test_variantes_novas_rodam_e_devolvem_solucao_viavel(i50: Instance) -> None:
     )
 
     for modulo in (per, rand, mix, hibrida):
-        resultado = modulo.executar(i50, 0, 3.0)
+        resultado = executar_modulo(modulo, i50, 0, 3.0)
         assert eh_viavel(resultado.solucao, i50), modulo.NOME
         assert resultado.custo == avaliacao(resultado.solucao, i50), modulo.NOME
         info = resultado.extras["path_relinking"]

@@ -31,7 +31,7 @@ def orcamento_de_tempo(instancia: str, fator_tempo: float = 1.0) -> float:
 
 def executar_rodada(
     instancia: str,
-    mh: str,
+    variante: str,
     semente: int,
     fator_tempo: float = 1.0,
     diretorio: Path = DIR_RODADAS,
@@ -40,7 +40,7 @@ def executar_rodada(
 
     Args:
         instancia: nome da instância (por exemplo, ``"I_50"``).
-        mh: sigla da metaheurística (ver ``METAHEURISTICAS`` em ``catalog.py``).
+        variante: nome canônico da variante (ver ``catalog.py``).
         semente: semente da rodada.
         fator_tempo: multiplica o tempo limite (``1.0`` = J segundos, como no
             trabalho; valores menores servem para testes rápidos).
@@ -52,8 +52,8 @@ def executar_rodada(
     """
     inst = carregar_instancia(instancia)
     tempo = tempo_limite_padrao(inst) * fator_tempo
-    resultado = executar_metaheuristica(mh, inst, semente, tempo)
-    registro = RegistroRodada.de_resultado(inst, mh, semente, tempo, resultado, parametros_do_experimento(mh))
+    resultado = executar_metaheuristica(variante, inst, semente, tempo)
+    registro = RegistroRodada.de_resultado(inst, variante, semente, tempo, resultado, parametros_do_experimento(variante))
     registro.salvar(diretorio)
     return registro
 
@@ -61,7 +61,7 @@ def executar_rodada(
 def executar_rodada_avisando(
     ativas: MutableMapping[tuple[str, str, int], float],
     instancia: str,
-    mh: str,
+    variante: str,
     semente: int,
     fator_tempo: float = 1.0,
     diretorio: Path = DIR_RODADAS,
@@ -71,25 +71,25 @@ def executar_rodada_avisando(
     ``ativas`` é um dicionário compartilhado entre processos (``multiprocessing.Manager().dict()``); a barra de
     progresso o lê para mostrar o que cada processo está fazendo.
     """
-    chave = (instancia, mh, semente)
+    chave = (instancia, variante, semente)
     ativas[chave] = time.time()
     try:
-        return executar_rodada(instancia, mh, semente, fator_tempo, diretorio)
+        return executar_rodada(instancia, variante, semente, fator_tempo, diretorio)
     finally:
         ativas.pop(chave, None)
 
 
 def rodadas_pendentes(
     instancias: Iterable[str],
-    mhs: Iterable[str],
+    variantes: Iterable[str],
     sementes: Iterable[int],
     diretorio: Path = DIR_RODADAS,
 ) -> list[tuple[str, str, int]]:
     """Combinações ``(instância, MH, semente)`` que ainda não têm registro gravado."""
     pendentes = []
     for inst in instancias:
-        for mh in mhs:
+        for variante in variantes:
             for s in sementes:
-                if not caminho_rodada(inst, mh, s, diretorio).exists():
-                    pendentes.append((inst, mh, s))
+                if not caminho_rodada(inst, variante, s, diretorio).exists():
+                    pendentes.append((inst, variante, s))
     return pendentes

@@ -103,7 +103,10 @@ def test_hipotese_inexistente() -> None:
 
 
 def test_diferenca_entre_implementadas() -> None:
-    assert diferenca("G-PSO-YP-w_9to4_lin", "G-PSO-YPL-w_9to4_lin") == [("busca_local", False, True)]
+    assert diferenca("G-PSO-YP-w_9to4_lin", "G-PSO-YPL-w_9to4_lin") == [
+        ("busca_local.passadas", None, 5),
+        ("busca_local.fechamento", None, False),
+    ]
     assert diferenca("G-TS", "R-TS") == [("construtiva", "gulosa", "aleatoria")]
 
 

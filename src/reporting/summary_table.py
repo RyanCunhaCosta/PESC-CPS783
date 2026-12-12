@@ -31,7 +31,7 @@ COLUNAS_NUMERICAS = ["BIni", "Best", "Max", "Avg", "Std", "AvgT"]
 """Colunas mostradas com duas casas decimais no Markdown."""
 
 
-def _linha_resumo(inst: str, mh: str, grupo: pd.DataFrame) -> dict[str, Any]:
+def _linha_resumo(inst: str, variante: str, grupo: pd.DataFrame) -> dict[str, Any]:
     """Calcula as métricas de uma (instância, MH) a partir das suas rodadas."""
     viaveis = grupo[grupo["viavel"]]
     custos = viaveis["custo"]
@@ -40,7 +40,7 @@ def _linha_resumo(inst: str, mh: str, grupo: pd.DataFrame) -> dict[str, Any]:
     best = int(custos.min()) if tem_viavel else None
     return {
         "Inst": inst,
-        "MH": mh,
+        "MH": variante,
         "Rodadas": len(grupo),
         "Viáveis": len(viaveis),
         "BIni": bini,
@@ -84,8 +84,8 @@ def tabela_resumo(rodadas: pd.DataFrame) -> pd.DataFrame:
     if rodadas.empty:
         return pd.DataFrame(columns=COLUNAS)
     linhas = []
-    for (inst, mh), grupo in rodadas.groupby(["instancia", "mh"], sort=False):
-        linhas.append(_linha_resumo(str(inst), str(mh), grupo))
+    for (inst, variante), grupo in rodadas.groupby(["instancia", "variante"], sort=False):
+        linhas.append(_linha_resumo(str(inst), str(variante), grupo))
     linhas.sort(key=_posicao_na_tabela)  # sort é estável: empates mantêm a ordem de leitura
     return pd.DataFrame(linhas, columns=COLUNAS)
 

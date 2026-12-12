@@ -256,7 +256,21 @@ def configuracao(nome: str) -> dict[str, Any]:
     modulo = TODOS[nome]
     if not esta_implementado(modulo):
         raise ValueError(f"{nome} é só planejada: não há configuração declarada")
-    return {"construtiva": modulo.CONSTRUTIVA.__name__, **asdict(modulo.PARAMETROS), **getattr(modulo, "PROTOCOLO", {})}
+    return {"construtiva": modulo.CONSTRUTIVA.__name__, **achatar(asdict(modulo.PARAMETROS)), **getattr(modulo, "PROTOCOLO", {})}
+
+
+def achatar(parametros: dict[str, Any], prefixo: str = "") -> dict[str, Any]:
+    """Parâmetros aninhados em um nível só, com os nomes compostos: ``{"dinamica": {"c1": 2}}`` → ``{"dinamica.c1": 2}``.
+
+    Um recurso desligado (``None``) fica como uma entrada só (``"reinicio": None``).
+    """
+    plano: dict[str, Any] = {}
+    for chave, valor in parametros.items():
+        if isinstance(valor, dict):
+            plano |= achatar(valor, f"{prefixo}{chave}.")
+        else:
+            plano[f"{prefixo}{chave}"] = valor
+    return plano
 
 
 def diferenca(a: str, b: str) -> list[tuple[str, Any, Any]]:

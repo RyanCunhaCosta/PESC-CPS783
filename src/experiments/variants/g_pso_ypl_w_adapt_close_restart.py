@@ -28,42 +28,19 @@ Referências
       Comparison of Selected Modifications of the Particle Swarm.pdf
 """
 
-from src.domain.instance import Instance
-from src.domain.result import ResultadoBusca
+from dataclasses import replace
+
+from src.experiments.variants import g_pso_ypl_w_9to4_lin as baseline
 from src.heuristics.constructive import gulosa
-from src.metaheuristics.pso.algorithm import pso
-from src.metaheuristics.pso.parameters import ParametrosPSO
+from src.metaheuristics.pso.parameters import BuscaLocalGbest, Reinicio
 
 NOME = "G-PSO-YPL-w_adapt-close-restart"
 
 CONSTRUTIVA = gulosa
 
-PARAMETROS = ParametrosPSO(
-    n_particulas=30,
-    max_iter=None,
-    max_sem_melhoria=None,
-    w_inicial=1.0,
-    w_final=0.0,
-    forma_inercia='adapt',
-    c1=2.0,
-    c1_final=2.0,
-    c2=2.0,
-    c2_final=2.0,
-    vmax=4.0,
-    xlim=10.0,
-    usar_prioridade=True,
-    ordem_fixa='demanda',
-    abertura_por_velocidade=False,
-    busca_local=True,
-    fechamento_na_busca_local=True,
-    passadas_busca_local=5,
-    reinicio_limite=100,
-    reinicio_fracao=0.4,
-    relink_periodo=None,
-    relink_elites=5,
-    relink_pontos=10,
+PARAMETROS = replace(
+    baseline.PARAMETROS,
+    dinamica=replace(baseline.PARAMETROS.dinamica, w_inicial=1.0, w_final=0.0, forma_inercia="adapt"),
+    busca_local=BuscaLocalGbest(passadas=5, fechamento=True),
+    reinicio=Reinicio(limite=100, fracao=0.4),
 )
-
-
-def executar(inst: Instance, semente: int, tempo_limite: float) -> ResultadoBusca:
-    return pso(inst, PARAMETROS, CONSTRUTIVA, semente, tempo_limite)
