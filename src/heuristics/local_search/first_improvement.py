@@ -46,11 +46,33 @@ em ordem crescente de índice.
 """
 
 import numpy as np
+from numpy.typing import NDArray
 
 from src.domain.instance import Instance
 from src.domain.solution import Solucao
 from src.heuristics.local_search.first_improvement_kernel import fechar_facilidade, realocar_cliente, trocar_a_partir_de
 from src.utils.timing import passou_do_prazo
+
+Estruturas = tuple[NDArray[np.int64], NDArray[np.int64], NDArray[np.int64], NDArray[np.int64], NDArray[np.int64]]
+
+
+def _estruturas_auxiliares(X: NDArray[np.int64], conflito: NDArray[np.bool_], J: int, I: int) -> Estruturas:
+    """Carga, bloqueio e listas de membros de cada facilidade, no formato do núcleo compilado.
+
+    ``membros[j, :n_membros[j]]`` são os clientes que ``j`` atende, e ``posicao[i, j]`` é o lugar de ``i`` nessa
+    lista (``-1`` se ``j`` não atende ``i``); ver ``first_improvement_kernel.py``.
+    """
+    atende = X > 0
+    carga = X.sum(axis=0)
+    bloqueio = conflito.astype(np.int64) @ atende.astype(np.int64)
+    n_membros = atende.sum(axis=0).astype(np.int64)
+    membros = np.zeros((J, I), dtype=np.int64)
+    posicao = np.full((I, J), -1, dtype=np.int64)
+    for j in range(J):
+        clientes = np.flatnonzero(atende[:, j])
+        membros[j, : clientes.size] = clientes
+        posicao[clientes, j] = np.arange(clientes.size)
+    return carga, bloqueio, membros, n_membros, posicao
 
 
 def busca_local(
@@ -83,18 +105,7 @@ def busca_local(
     cap = np.ascontiguousarray(inst.capacidades, dtype=np.int64)
     conflito = np.ascontiguousarray(inst.matriz_conflitos)
     vizinhos, n_vizinhos = inst.vizinhos_conflito, inst.n_vizinhos_conflito
-
-    # estruturas auxiliares (ver first_improvement_kernel.py)
-    atende = X > 0
-    carga = X.sum(axis=0)
-    bloqueio = conflito.astype(np.int64) @ atende.astype(np.int64)
-    n_membros = atende.sum(axis=0).astype(np.int64)
-    membros = np.zeros((inst.J, inst.I), dtype=np.int64)
-    posicao = np.full((inst.I, inst.J), -1, dtype=np.int64)
-    for j in range(inst.J):
-        clientes = np.flatnonzero(atende[:, j])
-        membros[j, : clientes.size] = clientes
-        posicao[clientes, j] = np.arange(clientes.size)
+    carga, bloqueio, membros, n_membros, posicao = _estruturas_auxiliares(X, conflito, inst.J, inst.I)
 
     for _ in range(max_passadas):
         melhorou = False
