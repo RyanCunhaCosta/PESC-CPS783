@@ -172,10 +172,5 @@ class Instance:
         """Soma das demandas de todos os clientes."""
         return int(self.demandas.sum())
 
-    @property
-    def capacidade_total(self) -> int:
-        """Soma das capacidades de todas as facilidades."""
-        return int(self.capacidades.sum())
-
     def __repr__(self) -> str:
         return f"Instance({self.nome}: J={self.J} facilidades, I={self.I} clientes, {self.n_conflitos} conflitos)"

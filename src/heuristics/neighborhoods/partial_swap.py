@@ -40,13 +40,9 @@ então só a ausência de conflito precisa ser conferida. O inverso é ``(c1, c2
 import numpy as np
 from numpy.typing import NDArray
 
+from src.heuristics.neighborhoods._blocks import blocos, entradas, ordenar, troca_parcial_valida
 from src.heuristics.neighborhoods.state import EstadoBusca
-from src.heuristics.neighborhoods.swap import TAMANHO_BLOCO, delta_troca
-
-
-def quantidade_troca_parcial(carga_c1_f1: int, carga_c2_f2: int) -> int:
-    """Quantidade trocada na troca parcial: o menor dos dois envios."""
-    return min(carga_c1_f1, carga_c2_f2)
+from src.heuristics.neighborhoods.swap import delta_troca
 
 
 def avaliar_trocas_parciais(estado: EstadoBusca) -> tuple[NDArray[np.int64], NDArray[np.int64]]:
@@ -60,44 +56,19 @@ def avaliar_trocas_parciais(estado: EstadoBusca) -> tuple[NDArray[np.int64], NDA
         deltas.
 
     """
-    inst, X = estado.inst, estado.solucao.X
-    C, bloqueio = inst.custos_transporte, estado.bloqueio
-    conflito = inst.matriz_conflitos
-    cli, fac = np.nonzero(X)
-    qtd = X[cli, fac]
-
+    C = estado.inst.custos_transporte
+    cli, fac, qtd = entradas(estado)
     partes_mov: list[NDArray[np.int64]] = []
     partes_delta: list[NDArray[np.int64]] = []
-    for inicio in range(0, len(cli), TAMANHO_BLOCO):
-        fim = inicio + TAMANHO_BLOCO
-        c1, f1, q1 = cli[inicio:fim, None], fac[inicio:fim, None], qtd[inicio:fim, None]
-        c2, f2, q2 = cli[None, :], fac[None, :], qtd[None, :]
-        q = np.minimum(q1, q2)
-
-        valido = (c1 < c2) & (f1 != f2) & (q1 != q2)
-        # c2 só deixa de contar em f2 se sair por inteiro (q2 == q), e o mesmo para c1 em f1
-        sai_c2 = (q2 == q) * conflito[c1, c2]
-        sai_c1 = (q1 == q) * conflito[c1, c2]
-        valido &= bloqueio[c1, f2] - sai_c2 == 0
-        valido &= bloqueio[c2, f1] - sai_c1 == 0
-
-        linhas, colunas = np.nonzero(valido)
-        k1 = inicio + linhas
-        k2 = colunas
-        cliente1, cliente2 = cli[k1], cli[k2]
-        fac1, fac2 = fac[k1], fac[k2]
-        quantidade = np.minimum(qtd[k1], qtd[k2])
-        partes_mov.append(np.column_stack((cliente1, cliente2, fac1, fac2, quantidade)))
-        c1_f1, c1_f2 = C[cliente1, fac1], C[cliente1, fac2]
-        c2_f1, c2_f2 = C[cliente2, fac1], C[cliente2, fac2]
-        partes_delta.append(delta_troca(quantidade, quantidade, c1_f1, c1_f2, c2_f1, c2_f2))
-
-    if not partes_mov:
-        return np.empty((0, 5), dtype=np.int64), np.empty(0, dtype=np.int64)
-    movimentos = np.concatenate(partes_mov).astype(np.int64)
-    delta = np.concatenate(partes_delta).astype(np.int64)
-    ordem = np.lexsort((movimentos[:, 3], movimentos[:, 2], movimentos[:, 1], movimentos[:, 0]))
-    return movimentos[ordem], delta[ordem]
+    for b in blocos(cli, fac, qtd):
+        linhas, colunas = np.nonzero(troca_parcial_valida(estado, b))
+        k1, k2 = b.inicio + linhas, colunas
+        cliente1, cliente2, fac1, fac2 = cli[k1], cli[k2], fac[k1], fac[k2]
+        q = np.minimum(qtd[k1], qtd[k2])
+        partes_mov.append(np.column_stack((cliente1, cliente2, fac1, fac2, q)))
+        partes_delta.append(delta_troca(q, q, C[cliente1, fac1], C[cliente1, fac2],
+                                        C[cliente2, fac1], C[cliente2, fac2]))
+    return ordenar(partes_mov, partes_delta, 5)
 
 
 def aplicar_troca_parcial(estado: EstadoBusca, cliente1: int, cliente2: int, fac1: int, fac2: int, q: int) -> None:

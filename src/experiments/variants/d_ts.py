@@ -14,7 +14,7 @@ Objetivo
     Medir se a gulosa por demanda dá soluções finais melhores que a gulosa por custo na Busca Tabu (H1).
 
 Implementação
-    Construtiva `demanda` (src/heuristics/constructive/demand.py): abre as facilidades por custo fixo por
+    Construtiva `demanda` (src/heuristics/constructive/greedy.py): abre as facilidades por custo fixo por
     capacidade e atende os clientes por demanda decrescente. Mesmos parâmetros do G-TS.
 
 Referências

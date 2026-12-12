@@ -14,7 +14,7 @@ Objetivo
     Medir se a partícula semente e o BIni vindos da gulosa por demanda melhoram o PSO-YPL (H1).
 
 Implementação
-    Construtiva `demanda` (src/heuristics/constructive/demand.py), que é a partícula semente e o BIni. Mesmos
+    Construtiva `demanda` (src/heuristics/constructive/greedy.py), que é a partícula semente e o BIni. Mesmos
     parâmetros do baseline.
 
 Referências

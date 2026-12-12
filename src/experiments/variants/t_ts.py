@@ -17,7 +17,7 @@ Objetivo
     gulosa única (H15), e se o Avg acompanha o G-TS.
 
 Implementação
-    `CONSTRUTIVA = gulosa_desempate` (src/heuristics/constructive/greedy_tiebreak.py): as facilidades são abertas por
+    `CONSTRUTIVA = gulosa_desempate` (src/heuristics/constructive/greedy.py): as facilidades são abertas por
     custo fixo/capacidade e os clientes de cada facilidade são atendidos por custo de transporte, ambos com os empates
     desfeitos por um sorteio feito com a semente da rodada. Parâmetros iguais aos do G-TS.
 

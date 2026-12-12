@@ -16,6 +16,7 @@ from dataclasses import dataclass
 import numpy as np
 from numpy.typing import NDArray
 
+from src.heuristics.neighborhoods.relocation import delta_realocacao
 from src.heuristics.neighborhoods.state import EstadoBusca
 
 SEM_VIZINHO = np.iinfo(np.int64).max // 4
@@ -67,11 +68,7 @@ def melhor_n1(estado: EstadoBusca, pares: ParesDirecionais) -> Passo | None:
     valido = (q > 0) & ((X[c, f2] > 0) | (estado.bloqueio[c, f2] == 0))
     if not valido.any():
         return None
-    ct = inst.custos_transporte
-    delta = (
-        q * (ct[c, f2] - ct[c, f1])
-        + inst.custos_fixos[f2] * (y[f2] == 0)
-        - inst.custos_fixos[f1] * (estado.carga[f1] - q == 0)
-    )
+    ct, fixo = inst.custos_transporte, inst.custos_fixos
+    delta = delta_realocacao(q, ct[c, f2], ct[c, f1], fixo[f2], fixo[f1], y[f2] == 0, estado.carga[f1] - q == 0)
     k = int(np.argmin(np.where(valido, delta, SEM_VIZINHO)))
     return Passo(int(delta[k]), [(int(c[k]), int(f1[k]), int(f2[k]), int(q[k]))])

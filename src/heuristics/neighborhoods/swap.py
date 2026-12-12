@@ -37,17 +37,15 @@ precisar de capacidade livre.
 Avaliação vetorizada
 --------------------
 Os candidatos são os pares de entradas com carga, $O(|S|^2)$. Eles são
-avaliados em blocos de ``TAMANHO_BLOCO`` entradas contra todas as outras,
+avaliados em blocos de entradas contra todas as outras (``_blocks.py``),
 para limitar a memória a $O(\text{bloco} \cdot |S|)$.
 """
 
 import numpy as np
 from numpy.typing import NDArray
 
+from src.heuristics.neighborhoods._blocks import blocos, entradas, ordenar, troca_total_valida
 from src.heuristics.neighborhoods.state import EstadoBusca
-
-TAMANHO_BLOCO = 256
-"""Número de entradas ``(c1, f1)`` processadas por vez."""
 
 
 def delta_troca(
@@ -86,45 +84,18 @@ def avaliar_trocas(estado: EstadoBusca) -> tuple[NDArray[np.int64], NDArray[np.i
         lexicográfica (a ordem do notebook original) e vetor ``(n,)`` com os deltas.
 
     """
-    inst, X = estado.inst, estado.solucao.X
-    C, cap, carga, bloqueio = inst.custos_transporte, inst.capacidades, estado.carga, estado.bloqueio
-    conflito = inst.matriz_conflitos
-    # entradas com carga: o cliente cli[k] recebe qtd[k] unidades da facilidade fac[k]
-    cli, fac = np.nonzero(X)
-    qtd = X[cli, fac]
-
+    C = estado.inst.custos_transporte
+    cli, fac, qtd = entradas(estado)
     partes_mov: list[NDArray[np.int64]] = []
     partes_delta: list[NDArray[np.int64]] = []
-    for inicio in range(0, len(cli), TAMANHO_BLOCO):
-        fim = inicio + TAMANHO_BLOCO
-        # Matrizes (bloco x todas): a linha é a entrada (c1, f1) do bloco e a coluna é
-        # a entrada (c2, f2). O NumPy "estica" vetor-coluna contra vetor-linha
-        # (broadcasting), então cada condição abaixo é calculada para todos os pares.
-        c1, f1, q1 = cli[inicio:fim, None], fac[inicio:fim, None], qtd[inicio:fim, None]
-        c2, f2, q2 = cli[None, :], fac[None, :], qtd[None, :]
-
-        valido = (c1 < c2) & (f1 != f2)
-        valido &= bloqueio[c1, f2] - conflito[c1, c2] == 0      # c1 cabe em f2 sem conflito
-        valido &= bloqueio[c2, f1] - conflito[c2, c1] == 0      # c2 cabe em f1 sem conflito
-        valido &= carga[f1] - q1 + q2 <= cap[f1]
-        valido &= carga[f2] - q2 + q1 <= cap[f2]
-
-        linhas, colunas = np.nonzero(valido)
-        k1 = inicio + linhas          # índice da entrada (c1, f1)
-        k2 = colunas                  # índice da entrada (c2, f2)
-        cliente1, cliente2 = cli[k1], cli[k2]
-        fac1, fac2 = fac[k1], fac[k2]
+    for b in blocos(cli, fac, qtd):
+        linhas, colunas = np.nonzero(troca_total_valida(estado, b))
+        k1, k2 = b.inicio + linhas, colunas        # índices das entradas (c1, f1) e (c2, f2)
+        cliente1, cliente2, fac1, fac2 = cli[k1], cli[k2], fac[k1], fac[k2]
         partes_mov.append(np.column_stack((cliente1, cliente2, fac1, fac2)))
         partes_delta.append(delta_troca(qtd[k1], qtd[k2], C[cliente1, fac1], C[cliente1, fac2],
                                         C[cliente2, fac1], C[cliente2, fac2]))
-
-    if not partes_mov:
-        return np.empty((0, 4), dtype=np.int64), np.empty(0, dtype=np.int64)
-    movimentos = np.concatenate(partes_mov).astype(np.int64)
-    delta = np.concatenate(partes_delta).astype(np.int64)
-    # ordena por c1, depois c2, f1, f2 (np.lexsort usa a última chave como a principal)
-    ordem = np.lexsort((movimentos[:, 3], movimentos[:, 2], movimentos[:, 1], movimentos[:, 0]))
-    return movimentos[ordem], delta[ordem]
+    return ordenar(partes_mov, partes_delta, 4)
 
 
 def aplicar_troca(estado: EstadoBusca, cliente1: int, cliente2: int, fac1: int, fac2: int) -> None:

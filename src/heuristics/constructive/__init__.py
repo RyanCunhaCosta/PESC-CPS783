@@ -1,25 +1,21 @@
 """Heurísticas construtivas, todas com a assinatura ``(inst, semente) -> Solucao``.
 
-Os experimentos (``src/experiments/variants/``) escolhem a construtiva por estas funções:
+As variantes (``src/experiments/variants/``) escolhem a construtiva por estas funções, e a letra é o primeiro token
+do nome da variante:
 
-- ``gulosa`` (``G``): determinística, abre por custo fixo/capacidade e atende por custo de transporte
-  (``greedy.py``);
-- ``gulosa_desempate`` (``T``): a mesma gulosa, com os empates das ordenações sorteados com a semente
-  (``greedy_tiebreak.py``);
-- ``demanda`` (``D``): determinística, mesma ordem de abertura, mas atende por demanda decrescente
-  (``demand.py``);
+- ``gulosa`` (``G``): a do enunciado; abre por custo fixo/capacidade e atende por custo de transporte;
+- ``gulosa_desempate`` (``T``): a mesma, com os empates das ordenações sorteados com a semente;
+- ``demanda`` (``D``): mesma ordem de abertura, atendendo por demanda decrescente;
 - ``aleatoria`` (``R``): solução aleatória viável sorteada com a semente (``randomized.py``).
 
-``Construtiva`` é o tipo dessas funções, usado pelos algoritmos para receber a construtiva.
+As três primeiras estão em ``greedy.py``. ``Construtiva`` é o tipo dessas funções.
 """
 
 from collections.abc import Callable
 
 from src.domain.instance import Instance
 from src.domain.solution import Solucao
-from src.heuristics.constructive.demand import demanda
-from src.heuristics.constructive.greedy import gulosa
-from src.heuristics.constructive.greedy_tiebreak import gulosa_desempate
+from src.heuristics.constructive.greedy import demanda, gulosa, gulosa_desempate
 from src.heuristics.constructive.randomized import aleatoria
 
 Construtiva = Callable[[Instance, int], Solucao]

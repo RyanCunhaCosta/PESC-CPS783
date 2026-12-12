@@ -47,7 +47,7 @@ from src.heuristics.neighborhoods.neighborhood import aplicar_movimento, avaliar
 from src.heuristics.neighborhoods.state import EstadoBusca
 from src.heuristics.relinking.after_search import relinking_final
 from src.heuristics.relinking.elite import ListaElite
-from src.heuristics.relinking.opening_space import ArquivoElite, pontos_do_caminho
+from src.heuristics.relinking.opening_space import EliteDeAberturas, caminho_decodificado
 from src.metaheuristics.stopping import CriterioParada
 from src.metaheuristics.tabu_search.parameters import ParametrosTS
 from src.metaheuristics.tabu_search.selection import escolher_movimento
@@ -55,28 +55,23 @@ from src.metaheuristics.tabu_search.tabu_list import ListaTabu
 
 
 def _relink(
-    arquivo: ArquivoElite,
+    elite: EliteDeAberturas,
     decodificador: Decodificador,
     melhor_custo: int,
     parametros: ParametrosTS,
     inst: Instance,
     iteracao: int,
 ) -> tuple[Solucao, int] | None:
-    """Path relinking entre uma elite sorteada e a melhor elite; devolve o melhor ponto que bata ``melhor_custo``.
+    """Path relinking no vetor de abertura; devolve o melhor ponto viável que bata ``melhor_custo``.
 
-    Os pontos intermediários do caminho no vetor de abertura são decodificados com a ordem fixa por demanda. O
-    sorteio da elite de origem e da ordem das trocas usa uma semente derivada do custo da guia e da iteração, para a
-    busca continuar determinística.
+    Os pontos são decodificados com a ordem fixa por demanda. O sorteio da origem e da ordem das trocas usa uma
+    semente derivada do custo da guia e da iteração, para a busca continuar determinística.
     """
-    guia = arquivo.melhor()
+    guia = elite.melhor()
     rng = np.random.default_rng([int(guia[0][1]) if guia is not None else 0, iteracao])
-    origem = arquivo.sortear_origem(rng)
-    if guia is None or origem is None:
-        return None
     melhor: tuple[Solucao, int] | None = None
-    base = np.zeros(inst.J)
-    for y in pontos_do_caminho(origem, guia[1], rng, parametros.relink_pontos):
-        solucao, aptidao = decodificador.decodificar_abertura(y, base)
+    sem_prioridade = np.zeros(inst.J)
+    for solucao, aptidao in caminho_decodificado(elite, decodificador, sem_prioridade, rng, parametros.relink_pontos):
         if aptidao[0] == 0 and aptidao[1] < melhor_custo and (melhor is None or aptidao[1] < melhor[1]):
             melhor = (solucao, aptidao[1])
     return melhor
@@ -155,7 +150,7 @@ def busca_tabu_de_solucao(
     lista_tabu = ListaTabu(tamanho_lista_tabu)
     iteracao = 0
     sem_melhoria = 0
-    arquivo = ArquivoElite(parametros.relink_elites)
+    arquivo = EliteDeAberturas(parametros.relink_elites)
     relinks_melhores = 0
     elite_pr = elite_compartilhada if elite_compartilhada is not None else ListaElite(parametros.pr_elite)
     if parametros.path_relinking:
