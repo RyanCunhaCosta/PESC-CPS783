@@ -13,7 +13,7 @@ from collections.abc import Iterable, MutableMapping
 from pathlib import Path
 
 from src.domain.instance import Instance
-from src.experiments.catalog import executar_metaheuristica, parametros_do_experimento
+from src.experiments.catalog import executar_variante, parametros_da_variante
 from src.experiments.run_records import RegistroRodada, caminho_rodada
 from src.utils.instance_reader import carregar_instancia
 from src.utils.paths import DIR_RODADAS
@@ -52,8 +52,8 @@ def executar_rodada(
     """
     inst = carregar_instancia(instancia)
     tempo = tempo_limite_padrao(inst) * fator_tempo
-    resultado = executar_metaheuristica(variante, inst, semente, tempo)
-    registro = RegistroRodada.de_resultado(inst, variante, semente, tempo, resultado, parametros_do_experimento(variante))
+    resultado = executar_variante(variante, inst, semente, tempo)
+    registro = RegistroRodada.de_resultado(inst, variante, semente, tempo, resultado, parametros_da_variante(variante))
     registro.salvar(diretorio)
     return registro
 

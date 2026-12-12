@@ -7,14 +7,7 @@ from types import ModuleType
 
 import pytest
 
-from src.experiments.catalog import (
-    EXPERIMENTOS,
-    METAHEURISTICAS,
-    PLANEJADOS,
-    TODOS,
-    carregar_experimentos,
-    executar_metaheuristica,
-)
+from src.experiments.catalog import VARIANTES, carregar_variantes, executar_variante
 from src.heuristics.constructive import aleatoria, demanda, gulosa, gulosa_desempate
 from src.metaheuristics.pso.parameters import ParametrosPSO
 from src.metaheuristics.tabu_search.parameters import ParametrosTS
@@ -27,7 +20,6 @@ INERCIAS = {"w_9to4_lin", "w_9to4_exp", "w_9to4_quad", "w_7_const", "w_adapt"}
 EXTRAS = {"bin_vel", "coef_lin", "close", "n22", "n2flex", "p50", "p100", "pr", "pr_e5", "pr_e50", "pr_mix", "pr_per", "pr_pso", "pr_rand", "t110", "ord_cost", "restart", "relink", "tabu_jc20"}
 LINHAS_OBRIGATORIAS = ("Hipótese:", "Baseline:", "Diferença:", "Autor:")
 SECOES_OBRIGATORIAS = ("Nocional", "Objetivo", "Referências")
-SECOES_DO_ESQUELETO = ("Configuração prevista", "Pendente")
 
 
 def _campos(nome: str) -> dict[str, object]:
@@ -56,16 +48,16 @@ def _linha(modulo: ModuleType, prefixo: str) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Todos os arquivos (implementados e planejados)
+# Nome, docstring e catálogo
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("nome", list(TODOS))
+@pytest.mark.parametrize("nome", list(VARIANTES))
 def test_arquivo_bate_com_o_nome(nome: str) -> None:
-    assert _arquivo(TODOS[nome]) == nome.lower().replace("-", "_")
+    assert _arquivo(VARIANTES[nome]) == nome.lower().replace("-", "_")
 
 
-@pytest.mark.parametrize("nome", list(TODOS))
+@pytest.mark.parametrize("nome", list(VARIANTES))
 def test_nome_segue_a_taxonomia(nome: str) -> None:
     campos = _campos(nome)
     assert campos["construtiva"] in CONSTRUTIVAS_DA_TAXONOMIA
@@ -79,9 +71,9 @@ def test_nome_segue_a_taxonomia(nome: str) -> None:
         assert campos["inercia"] in INERCIAS
 
 
-@pytest.mark.parametrize("nome", list(TODOS))
+@pytest.mark.parametrize("nome", list(VARIANTES))
 def test_docstring_documenta_o_experimento(nome: str) -> None:
-    doc = TODOS[nome].__doc__ or ""
+    doc = VARIANTES[nome].__doc__ or ""
     linhas = [linha.strip() for linha in doc.splitlines()]
     for prefixo in LINHAS_OBRIGATORIAS:
         assert any(linha.startswith(prefixo) for linha in linhas), f"{nome}: falta a linha '{prefixo}'"
@@ -89,16 +81,16 @@ def test_docstring_documenta_o_experimento(nome: str) -> None:
         assert secao in linhas, f"{nome}: falta a seção '{secao}'"
 
 
-@pytest.mark.parametrize("nome", list(TODOS))
+@pytest.mark.parametrize("nome", list(VARIANTES))
 def test_baseline_existe(nome: str) -> None:
-    baseline = _linha(TODOS[nome], "Baseline:")
-    assert baseline == "n/a" or baseline in TODOS, f"{nome}: baseline '{baseline}' não é um experimento"
+    baseline = _linha(VARIANTES[nome], "Baseline:")
+    assert baseline == "n/a" or baseline in VARIANTES, f"{nome}: baseline '{baseline}' não é um experimento"
     assert baseline != nome
 
 
-@pytest.mark.parametrize("nome", list(TODOS))
+@pytest.mark.parametrize("nome", list(VARIANTES))
 def test_hipotese_existe_em_docs(nome: str) -> None:
-    hipotese = _linha(TODOS[nome], "Hipótese:")
+    hipotese = _linha(VARIANTES[nome], "Hipótese:")
     if hipotese.startswith("nenhuma"):
         return
     codigo = hipotese.split()[0]
@@ -108,50 +100,48 @@ def test_hipotese_existe_em_docs(nome: str) -> None:
 
 
 def test_nomes_unicos_e_ordenados() -> None:
-    assert len(set(TODOS)) == len(TODOS)
-    assert list(TODOS) == sorted(TODOS, key=str.lower)
-    assert list(carregar_experimentos()) == list(TODOS)
+    assert len(set(VARIANTES)) == len(VARIANTES)
+    assert list(VARIANTES) == sorted(VARIANTES, key=str.lower)
+    assert list(carregar_variantes()) == list(VARIANTES)
 
 
 def test_modelo_nao_e_carregado() -> None:
-    assert all(not _arquivo(modulo).startswith("_") for modulo in TODOS.values())
+    assert all(not _arquivo(modulo).startswith("_") for modulo in VARIANTES.values())
 
 
-def test_implementados_e_planejados_particionam_o_catalogo() -> None:
-    assert set(EXPERIMENTOS) | set(PLANEJADOS) == set(TODOS)
-    assert not set(EXPERIMENTOS) & set(PLANEJADOS)
-    assert METAHEURISTICAS == list(EXPERIMENTOS)
+def test_variante_desconhecida_e_recusada() -> None:
+    with pytest.raises(KeyError, match="desconhecida"):
+        executar_variante("G-XYZ", None, 0, 1.0)  # type: ignore[arg-type]
 
 
 # ---------------------------------------------------------------------------
-# Variantes implementadas
+# Molde e parâmetros
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("nome", METAHEURISTICAS)
+@pytest.mark.parametrize("nome", VARIANTES)
 def test_modulo_tem_o_molde(nome: str) -> None:
-    modulo = EXPERIMENTOS[nome]
+    modulo = VARIANTES[nome]
     for atributo in ("NOME", "CONSTRUTIVA", "PARAMETROS"):
         assert hasattr(modulo, atributo), f"{_arquivo(modulo)}.py não define {atributo}"
     assert callable(modulo.CONSTRUTIVA)
     # executar próprio só nas variantes com protocolo próprio (as demais usam o executar padrão do catálogo)
     assert hasattr(modulo, "executar") == hasattr(modulo, "PROTOCOLO"), _arquivo(modulo)
-    assert getattr(modulo, "IMPLEMENTADO", True) is True
 
 
-@pytest.mark.parametrize("nome", METAHEURISTICAS)
+@pytest.mark.parametrize("nome", VARIANTES)
 def test_parametros_derivam_do_baseline_declarado(nome: str) -> None:
-    modulo = EXPERIMENTOS[nome]
+    modulo = VARIANTES[nome]
     baseline = _linha(modulo, "Baseline:")
     if hasattr(modulo, "baseline"):
         assert modulo.baseline.NOME == baseline, f"{_arquivo(modulo)}.py importa o baseline errado"
     else:  # só as raízes da árvore (ou um baseline de outro algoritmo) declaram a configuração inteira
-        assert baseline == "n/a" or type(EXPERIMENTOS[baseline].PARAMETROS) is not type(modulo.PARAMETROS)
+        assert baseline == "n/a" or type(VARIANTES[baseline].PARAMETROS) is not type(modulo.PARAMETROS)
 
 
-@pytest.mark.parametrize("nome", METAHEURISTICAS)
+@pytest.mark.parametrize("nome", VARIANTES)
 def test_construtiva_e_parametros_batem_com_o_nome(nome: str) -> None:
-    modulo, campos = EXPERIMENTOS[nome], _campos(nome)
+    modulo, campos = VARIANTES[nome], _campos(nome)
     assert modulo.CONSTRUTIVA is CONSTRUTIVAS[str(campos["construtiva"])]
     extras = set(campos["extras"])
     tem_pr = any(e == "pr" or e.startswith("pr_") for e in extras)
@@ -192,29 +182,9 @@ def test_construtiva_e_parametros_batem_com_o_nome(nome: str) -> None:
     assert (p.relink is not None) == ("relink" in extras)
 
 
-@pytest.mark.parametrize("nome", METAHEURISTICAS)
+@pytest.mark.parametrize("nome", VARIANTES)
 def test_parada_so_por_tempo(nome: str) -> None:
-    p = EXPERIMENTOS[nome].PARAMETROS
+    p = VARIANTES[nome].PARAMETROS
     limites = [p.max_iter, getattr(p, "max_sem_melhoria", None), getattr(p, "max_iter_sem_melhoria", None)]
     assert all(limite is None for limite in limites)
 
-
-# ---------------------------------------------------------------------------
-# Variantes planejadas (esqueletos)
-# ---------------------------------------------------------------------------
-
-
-@pytest.mark.parametrize("nome", PLANEJADOS)
-def test_esqueleto_documenta_configuracao_e_pendencias(nome: str) -> None:
-    doc = TODOS[nome].__doc__ or ""
-    linhas = [linha.strip() for linha in doc.splitlines()]
-    for secao in SECOES_DO_ESQUELETO:
-        assert secao in linhas, f"{nome}: falta a seção '{secao}'"
-    assert _linha(TODOS[nome], "Status:").startswith("planejada")
-
-
-@pytest.mark.parametrize("nome", PLANEJADOS)
-def test_esqueleto_nao_roda(nome: str) -> None:
-    assert TODOS[nome].IMPLEMENTADO is False
-    with pytest.raises(KeyError, match="planejada"):
-        executar_metaheuristica(nome, None, 0, 1.0)  # type: ignore[arg-type]

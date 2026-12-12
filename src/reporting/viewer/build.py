@@ -12,10 +12,17 @@ import json
 from pathlib import Path
 from typing import Any
 
+from src.experiments.run_records import ler_registros
 from src.utils.paths import DIR_RODADAS
 
 PERCENTUAIS = range(10, 101, 10)
 MODELO = Path(__file__).with_name("template.html")
+
+SELECAO_INICIAL = ("G-TS", "G-TS-n2flex", "G-TS-n2flex-tabu_jc20", "T-TS-n2flex", "T-TS-n2flex-tabu_jc20")
+"""Variantes marcadas ao abrir a página (as que existirem nos dados; sem nenhuma, as quatro primeiras)."""
+
+REFERENCIA = "G-TS"
+"""Variante de comparação ao abrir a página (sem ela nos dados, a primeira)."""
 
 
 def cortar(melhorias: list[list[float]], tempo_limite: float) -> list[int]:
@@ -40,10 +47,7 @@ def cortar(melhorias: list[list[float]], tempo_limite: float) -> list[int]:
 def coletar(diretorio: Path = DIR_RODADAS) -> dict[str, Any]:
     """Lê as rodadas viáveis: ``{variante: {instância: [custos por percentual, um item por semente]}}``."""
     dados: dict[str, Any] = {}
-    for arquivo in sorted(diretorio.glob("*/*/seed_*.json")):
-        if arquivo.parts[-3].startswith("_"):
-            continue
-        r = json.loads(arquivo.read_text(encoding="utf-8"))
+    for r in ler_registros(diretorio):
         if not r["viavel"] or not r["tempo_limite"] or not r["melhorias"]:
             continue
         rodadas = dados.setdefault(r["variante"], {}).setdefault(r["instancia"], [])
@@ -51,10 +55,23 @@ def coletar(diretorio: Path = DIR_RODADAS) -> dict[str, Any]:
     return dados
 
 
-def gerar(saida: Path | None = None, diretorio: Path = DIR_RODADAS) -> Path:
-    """Grava a página com os dados embutidos e devolve o caminho dela."""
+def gerar(
+    saida: Path | None = None,
+    diretorio: Path = DIR_RODADAS,
+    selecao: tuple[str, ...] = SELECAO_INICIAL,
+    referencia: str = REFERENCIA,
+) -> Path:
+    """Grava a página com os dados embutidos e devolve o caminho dela.
+
+    Args:
+        saida: arquivo da página (padrão: ``viewer.html`` ao lado da pasta das rodadas).
+        diretorio: pasta das rodadas.
+        selecao: variantes marcadas ao abrir a página.
+        referencia: variante de comparação ao abrir a página.
+
+    """
     saida = saida or diretorio.parent / "viewer.html"
-    dados = json.dumps(coletar(diretorio), separators=(",", ":"))
-    html = MODELO.read_text(encoding="utf-8").replace("__DADOS__", dados)
+    dados = {"rodadas": coletar(diretorio), "selecao": list(selecao), "referencia": referencia}
+    html = MODELO.read_text(encoding="utf-8").replace("__DADOS__", json.dumps(dados, separators=(",", ":")))
     saida.write_text(html, encoding="utf-8")
     return saida

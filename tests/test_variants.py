@@ -2,12 +2,10 @@
 
 from __future__ import annotations
 
-import types
 from pathlib import Path
 
 import pytest
 
-from src.experiments import catalog
 from src.experiments.cli import main
 from src.experiments.variant_info import (
     campos_do_nome,
@@ -51,50 +49,7 @@ def test_documento_lista_todas_as_variantes() -> None:
 
 
 def test_selecionar_por_hipotese_inclui_baselines() -> None:
-    rodaveis, planejadas = selecionar_por_hipotese(["H3"])
-    assert rodaveis == ["G-PSO-YPL-w_9to4_lin", "G-TS", "R-PSO-YPL-w_9to4_lin", "R-TS"]
-    assert planejadas == []
-
-
-@pytest.fixture
-def com_planejada(monkeypatch: pytest.MonkeyPatch) -> str:
-    """Registra uma variante falsa só planejada (hipótese H9, baseline G-PSO-YPL-w_9to4_lin) no catálogo."""
-    nome = "G-PSO-YPL-w_9to4_lin-teste"
-    modulo = types.ModuleType("src.experiments.variants.fake")
-    modulo.__doc__ = """Variante falsa de teste.
-
-Hipótese: H9 (experiments/hypotheses.md)
-Baseline: G-PSO-YPL-w_9to4_lin
-Diferença: busca local estendida (campo novo a criar).
-Autor: teste
-Status: planejada (ainda não implementada)
-
-Nocional
-    x
-
-Objetivo
-    x
-
-Configuração prevista
-    - construtiva: `gulosa`.
-
-Pendente
-    - tudo.
-
-Referências
-    - x
-"""
-    modulo.NOME = nome  # type: ignore[attr-defined]
-    modulo.IMPLEMENTADO = False  # type: ignore[attr-defined]
-    monkeypatch.setitem(catalog.TODOS, nome, modulo)
-    monkeypatch.setattr(catalog, "PLANEJADOS", [*catalog.PLANEJADOS, nome])
-    return nome
-
-
-def test_selecionar_por_hipotese_separa_planejadas(com_planejada: str) -> None:
-    rodaveis, planejadas = selecionar_por_hipotese(["H9"])
-    assert "G-PSO-YPL-w_9to4_lin-close" in rodaveis and "G-PSO-YPL-w_9to4_lin" in rodaveis
-    assert planejadas == [com_planejada]
+    assert selecionar_por_hipotese(["H3"]) == ["G-PSO-YPL-w_9to4_lin", "G-TS", "R-PSO-YPL-w_9to4_lin", "R-TS"]
 
 
 def test_hipotese_inexistente() -> None:
@@ -102,7 +57,7 @@ def test_hipotese_inexistente() -> None:
         selecionar_por_hipotese(["H99"])
 
 
-def test_diferenca_entre_implementadas() -> None:
+def test_diferenca_entre_variantes() -> None:
     assert diferenca("G-PSO-YP-w_9to4_lin", "G-PSO-YPL-w_9to4_lin") == [
         ("busca_local.passadas", None, 5),
         ("busca_local.fechamento", None, False),
@@ -111,23 +66,17 @@ def test_diferenca_entre_implementadas() -> None:
 
 
 @pytest.mark.parametrize("nome", NOMES)
-def test_variante_implementada_difere_do_baseline(nome: str) -> None:
+def test_variante_difere_do_baseline(nome: str) -> None:
     ficha = next(f for f in fichas() if f.nome == nome)
-    baseline = next((f for f in fichas() if f.nome == ficha.baseline), None)
-    if not ficha.implementado or baseline is None or not baseline.implementado:
-        pytest.skip("só confere pares de variantes implementadas")
-    assert diferenca(baseline.nome, nome), f"{nome} tem a mesma configuração que o baseline {baseline.nome}"
+    if ficha.baseline is None:
+        pytest.skip("variante sem baseline")
+    assert diferenca(ficha.baseline, nome), f"{nome} tem a mesma configuração que o baseline {ficha.baseline}"
 
 
 def test_relatorio_com_um_nome_usa_o_baseline() -> None:
     texto = relatorio_diferenca("R-TS")
     assert "A: G-TS" in texto and "B: R-TS" in texto
     assert "construtiva: 'gulosa' -> 'aleatoria'" in texto
-
-
-def test_relatorio_de_planejada_mostra_a_configuracao_prevista(com_planejada: str) -> None:
-    texto = relatorio_diferenca(com_planejada)
-    assert "só planejada" in texto and "construtiva: `gulosa`" in texto
 
 
 def test_relatorio_sem_baseline() -> None:
@@ -137,11 +86,12 @@ def test_relatorio_sem_baseline() -> None:
         relatorio_diferenca("X-TS")
 
 
-def test_cli_listar(capsys: pytest.CaptureFixture[str]) -> None:
-    main(["run", "--list"])
+@pytest.mark.parametrize("argv", [["variants", "--list"], ["run", "--list"]], ids=["variants", "run"])
+def test_cli_listar(argv: list[str], capsys: pytest.CaptureFixture[str]) -> None:
+    main(argv)
     saida = capsys.readouterr().out
     assert all(nome in saida for nome in NOMES)
-    assert "implementada" in saida
+    assert "H9" in saida and "baseline" in saida
 
 
 def test_cli_diferenca(capsys: pytest.CaptureFixture[str]) -> None:
@@ -153,12 +103,8 @@ def test_cli_diferenca(capsys: pytest.CaptureFixture[str]) -> None:
         main(["diff", "nao-existe"])
 
 
-def test_cli_rodar_por_hipotese(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str], com_planejada: str
-) -> None:
+def test_cli_rodar_por_hipotese(tmp_path: Path) -> None:
     main(["run", "--hypothesis", "H9", "--instances", "I_50", "--seeds", "1", "--time-factor", "0.01",
           "--output", str(tmp_path)])
-    saida = capsys.readouterr().out
-    assert "puladas" in saida and com_planejada in saida
     gravadas = sorted(p.name for p in tmp_path.iterdir())
     assert gravadas == ["G-PSO-YPL-w_9to4_lin", "G-PSO-YPL-w_9to4_lin-close"]

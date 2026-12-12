@@ -44,9 +44,9 @@ _CHAVES_DE_TEMPO = {"tempo", "tempo_mh", "tempo_total", "tempo_ate_melhor"}
 
 
 def _variantes() -> dict[str, ModuleType]:
-    from src.experiments.catalog import EXPERIMENTOS
+    from src.experiments.catalog import VARIANTES
 
-    return dict(EXPERIMENTOS)
+    return dict(VARIANTES)
 
 
 def _eh_pso(modulo: ModuleType) -> bool:

@@ -25,10 +25,6 @@ O catálogo roda a variante com a metaheurística do tipo de ``PARAMETROS`` (``p
 ``executar(inst, semente, tempo_limite)`` só quando a variante tem protocolo próprio (por exemplo, prazo diferente
 ou etapas combinadas); nesse caso declare também ``PROTOCOLO``, um dict com o que muda no protocolo, que aparece na
 ficha da variante (``cflp-variants``). Este arquivo começa por ``_`` e por isso não é carregado como experimento.
-
-Variante só planejada: crie o arquivo com o docstring (mais as seções ``Status``, ``Configuração prevista`` e
-``Pendente``), ``NOME`` e ``IMPLEMENTADO = False``, sem ``CONSTRUTIVA``, ``PARAMETROS`` nem ``executar``. Ela
-fica fora do ``cflp-run``. Para implementá-la, declare o molde completo e apague ``IMPLEMENTADO = False``.
 """
 
 from dataclasses import replace

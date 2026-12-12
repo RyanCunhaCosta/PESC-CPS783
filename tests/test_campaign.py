@@ -8,22 +8,22 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from src.experiments.catalog import METAHEURISTICAS, parametros_do_experimento
+from src.experiments.catalog import VARIANTES, parametros_da_variante
 from src.experiments.run_records import carregar_rodadas
 from src.experiments.runner import executar_rodada, rodadas_pendentes
 from src.reporting.summary_table import tabela_markdown, tabela_resumo
 
 
 def test_rodadas_gravadas_e_tabela(tmp_path: Path) -> None:
-    for variante in METAHEURISTICAS:
+    for variante in VARIANTES:
         for semente in range(2):
             registro = executar_rodada("I_50", variante, semente, fator_tempo=0.01, diretorio=tmp_path)
             assert registro.viavel, registro.violacoes
-            assert registro.variante == variante and registro.parametros == parametros_do_experimento(variante)
-    assert rodadas_pendentes(["I_50"], list(METAHEURISTICAS), range(2), tmp_path) == []
+            assert registro.variante == variante and registro.parametros == parametros_da_variante(variante)
+    assert rodadas_pendentes(["I_50"], list(VARIANTES), range(2), tmp_path) == []
 
     tabela = tabela_resumo(carregar_rodadas(tmp_path))
-    assert tabela["MH"].tolist() == list(METAHEURISTICAS)
+    assert tabela["MH"].tolist() == list(VARIANTES)
     assert (tabela["Best"] <= tabela["Max"]).all()
     assert (tabela["Best"] <= tabela["BIni"]).all()
     assert "| I_50 | G-TS |" in tabela_markdown(tabela)
@@ -93,7 +93,7 @@ def test_rodar_em_paralelo_mostra_todas_as_rodadas(tmp_path: Path, capsys: pytes
 
 
 def test_distribuir_vagas_mantem_quem_continua_e_libera_quem_terminou() -> None:
-    from src.experiments.cli import distribuir_vagas
+    from src.experiments.progress import distribuir_vagas
 
     a, b, c, d = ("I_50", "G-TS", 0), ("I_50", "G-TS", 1), ("I_50", "G-TS", 2), ("I_50", "G-TS", 3)
     vagas: dict[tuple[str, str, int], int] = {}
@@ -117,7 +117,7 @@ def test_registros_gravados_estao_no_formato_atual() -> None:
     for arquivo in arquivos:
         dados = json.loads(arquivo.read_text(encoding="utf-8"))
         assert dados["versao_registro"] == VERSAO_REGISTRO, arquivo
-        assert dados["parametros"] == parametros_do_experimento(dados["variante"]), arquivo
+        assert dados["parametros"] == parametros_da_variante(dados["variante"]), arquivo
 
 
 def test_migracao_e_idempotente() -> None:
