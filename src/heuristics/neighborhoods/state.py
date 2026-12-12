@@ -21,8 +21,8 @@ import numpy as np
 from numpy.typing import NDArray
 
 from src.domain.instance import Instance
+from src.domain.objective import avaliacao
 from src.domain.solution import Solucao
-from src.evaluation.solution.objective import avaliacao
 
 
 class EstadoBusca:

@@ -1,7 +1,7 @@
-"""Inventário das variantes: fichas lidas dos arquivos de ``experiments/variants/``, tabelas e diferenças.
+"""Inventário das variantes: fichas lidas dos arquivos de ``src/experiments/variants/``, tabelas e diferenças.
 
 Tudo aqui é derivado dos próprios arquivos (o ``NOME`` e as linhas padronizadas do docstring), então a
-documentação gerada nunca se afasta do que está em ``experiments/variants/``:
+documentação gerada nunca se afasta do que está em ``src/experiments/variants/``:
 
 - ``fichas()``: uma ficha por arquivo (nome, alias, campos da taxonomia, hipótese, baseline, status);
 - ``tabela_markdown()`` e ``documento_markdown()``: as tabelas de ``experiments/index.md``;
@@ -16,12 +16,12 @@ from dataclasses import asdict, dataclass
 from types import ModuleType
 from typing import Any
 
-from src.evaluation.campaign.catalog import TODOS, esta_implementado
+from src.experiments.catalog import TODOS, esta_implementado
 
 INERCIA_PADRAO = "w_9to4_lin"
 CONSTRUTIVA_PADRAO = "G"
 CABECALHO_DOCUMENTO = (
-    "<!-- Gerado por `uv run cflp-variants` a partir de `experiments/variants/`. Não edite à mão. -->"
+    "<!-- Gerado por `uv run cflp-variants` a partir de `src/experiments/variants/`. Não edite à mão. -->"
 )
 
 
@@ -140,7 +140,7 @@ def _ficha(modulo: ModuleType) -> Ficha:
 
 
 def fichas() -> list[Ficha]:
-    """Uma ficha por arquivo de ``experiments/variants/``, na ordem do catálogo (nome, sem diferenciar caixa)."""
+    """Uma ficha por arquivo de ``src/experiments/variants/``, na ordem do catálogo (nome, sem diferenciar caixa)."""
     return [_ficha(modulo) for modulo in TODOS.values()]
 
 
@@ -203,7 +203,7 @@ def documento_markdown() -> str:
         f"{len(todas)} variantes: {implementadas} implementadas e {len(todas) - implementadas} planejadas. "
         "A convenção dos nomes está em `experiments/taxonomy.md`, as hipóteses em "
         "`experiments/hypotheses.md` e o plano em `experiments/plan.md`. "
-        "Cada linha vem de um arquivo de `experiments/variants/`.\n\n"
+        "Cada linha vem de um arquivo de `src/experiments/variants/`.\n\n"
         "O alias é o nome curto para gráficos: o algoritmo e, entre parênteses, só o que difere do padrão "
         "(construtiva `G`, inércia `w_9to4_lin`, sem extras).\n\n"
         "## Tabela de nomes\n\n"

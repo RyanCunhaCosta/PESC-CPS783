@@ -13,8 +13,8 @@ from collections.abc import Iterable, MutableMapping
 from pathlib import Path
 
 from src.domain.instance import Instance
-from src.evaluation.campaign.catalog import executar_metaheuristica, parametros_do_experimento
-from src.evaluation.campaign.run_records import RegistroRodada, caminho_rodada
+from src.experiments.catalog import executar_metaheuristica, parametros_do_experimento
+from src.experiments.run_records import RegistroRodada, caminho_rodada
 from src.utils.instance_reader import carregar_instancia
 from src.utils.paths import DIR_RODADAS
 

@@ -9,8 +9,8 @@ from dataclasses import replace
 
 from src.domain.instance import Instance
 from src.domain.result import Melhoria, ResultadoBusca
-from src.heuristics.path_relinking.after_search import relinking_final
-from src.heuristics.path_relinking.elite import ListaElite
+from src.heuristics.relinking.after_search import relinking_final
+from src.heuristics.relinking.elite import ListaElite
 
 
 def relinking_das_etapas(

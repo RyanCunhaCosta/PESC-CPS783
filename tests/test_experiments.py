@@ -1,4 +1,4 @@
-"""Estrutura dos arquivos de ``experiments/variants/``: molde, nomes e coerência com a taxonomia."""
+"""Estrutura dos arquivos de ``src/experiments/variants/``: molde, nomes e coerência com a taxonomia."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from types import ModuleType
 
 import pytest
 
-from src.evaluation.campaign.catalog import (
+from src.experiments.catalog import (
     EXPERIMENTOS,
     METAHEURISTICAS,
     PLANEJADOS,

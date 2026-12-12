@@ -1,6 +1,6 @@
 """Parâmetros da Busca Tabu.
 
-Sem valores padrão: cada experimento (``experiments/variants/``) declara todos os campos, para que a
+Sem valores padrão: cada experimento (``src/experiments/variants/``) declara todos os campos, para que a
 configuração completa fique visível no próprio arquivo.
 
 Referência dos valores usados nos testes: a v2 do notebook do Renan usa lista tabu de tamanho 8,
@@ -31,7 +31,7 @@ class ParametrosTS:
         relink_elites: tamanho do conjunto de soluções elite.
         relink_pontos: máximo de soluções intermediárias avaliadas em cada caminho.
         path_relinking: se ``True``, depois do prazo ``J`` da metaheurística roda o path relinking sobre a lista
-            elite (até ``J/10`` segundos a mais; ver ``src/heuristics/path_relinking``).
+            elite (até ``J/10`` segundos a mais; ver ``src/heuristics/relinking``).
         pr_elite: capacidade da lista elite do path relinking (padrão 20, o valor do documento do grupo).
         pr_guia: guia do path relinking: ``"distante"`` (a mais distante da inicial, como no documento) ou
             ``"aleatoria"`` (sorteada entre as outras da elite; controle da escolha da guia).

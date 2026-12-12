@@ -14,7 +14,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from src.domain.solution import Solucao
-from src.metaheuristics.pso.decoder import Aptidao
+from src.heuristics.decoder.decoder import Aptidao
 
 
 class Enxame:

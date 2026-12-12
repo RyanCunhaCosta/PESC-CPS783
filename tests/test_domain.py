@@ -5,11 +5,11 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
+from src.domain.feasibility import verificar_viabilidade
 from src.domain.instance import Instance
+from src.domain.objective import avaliacao
 from src.domain.solution import Solucao
-from src.evaluation.solution.feasibility import verificar_viabilidade
-from src.evaluation.solution.objective import avaliacao
-from src.utils.instance_reader import carregar_instancia, parse_instance_text
+from src.utils.instance_reader import carregar_instancia, ler_texto_instancia
 from src.utils.paths import INSTANCIAS_TRABALHO
 
 
@@ -34,7 +34,7 @@ def test_validacao_da_instancia() -> None:
     texto = """Facilidades = 1; Clientes = 1; Capacidades = [5]; CustosFixos = [1]; Demandas = [9];
     CustosTransporte = [| 1 |]; Conflitos = 0; ParesConflitantes = [];"""
     with pytest.raises(ValueError, match="Capacidade total"):
-        parse_instance_text(texto)
+        ler_texto_instancia(texto)
 
 
 def test_verificador_aponta_cada_restricao(toy: Instance) -> None:

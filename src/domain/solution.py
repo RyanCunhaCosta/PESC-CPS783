@@ -12,7 +12,7 @@ uma facilidade.
 A representação é direta (as próprias variáveis de decisão do modelo), o que
 deixa a avaliação e a verificação simples. A Busca Tabu trabalha nela; o PSO
 trabalha num espaço contínuo e usa um decodificador para chegar a ela (ver
-``src/metaheuristics/pso/decoder.py``).
+``src/heuristics/decoder/decoder.py``).
 """
 
 from dataclasses import dataclass

@@ -12,7 +12,7 @@ custo fixo mais custo de transporte. O enunciado completo está em
 
 Metaheurísticas implementadas:
 
-Cada variante é um arquivo em [`experiments/variants/`](experiments/variants/), nomeado pela taxonomia em
+Cada variante é um arquivo em [`src/experiments/variants/`](src/experiments/variants/), nomeado pela taxonomia em
 [`experiments/taxonomy.md`](experiments/taxonomy.md) (`<construtiva>-<algoritmo>[-<estrutura>-<inércia>][-extras]`, em que a
 construtiva é `G` gulosa ou `R` aleatória).
 
@@ -153,8 +153,8 @@ Para rodar só uma parte, por exemplo para dividir entre computadores: `--instan
 uv run cflp-table
 ```
 
-Sem instalar o pacote, os passos 6 a 8 também funcionam com `python -m src.evaluation.campaign run ...` e
-`python -m src.evaluation.campaign table`, a partir da raiz do repositório. No Google Colab, envie a pasta do
+Sem instalar o pacote, os passos 6 a 8 também funcionam com `python -m src.experiments run ...` e
+`python -m src.experiments table`, a partir da raiz do repositório. No Google Colab, envie a pasta do
 projeto e abra `notebooks/assignment.ipynb`.
 
 Outros comandos úteis:
@@ -174,7 +174,7 @@ Outros comandos úteis:
   tempos, a curva de convergência e a solução. Rodadas já gravadas são puladas, então dá para interromper,
   retomar e dividir o trabalho entre computadores.
 - A melhor solução de cada rodada é conferida por um verificador independente
-  (`verificar_viabilidade`, em `src/evaluation/solution/feasibility.py`) antes de ser gravada.
+  (`verificar_viabilidade`, em `src/domain/feasibility.py`) antes de ser gravada.
 - O decodificador do PSO e a busca local do PSO-H rodam compilados com numba. A primeira chamada em cada
   processo compila as funções (alguns segundos) e grava um cache em `__pycache__/`; as rodadas seguintes
   já começam compiladas. Como a parada é por tempo, a compilação não muda a duração da rodada, só quantas

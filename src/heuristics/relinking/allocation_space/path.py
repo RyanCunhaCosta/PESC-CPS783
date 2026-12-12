@@ -17,9 +17,9 @@ import numpy as np
 from src.domain.instance import Instance
 from src.domain.solution import Solucao
 from src.heuristics.neighborhoods.state import EstadoBusca
-from src.heuristics.path_relinking.elite import ListaElite
-from src.heuristics.path_relinking.n1_directed import Passo, melhor_n1, pares_direcionais
-from src.heuristics.path_relinking.n2_directed import melhor_n2
+from src.heuristics.relinking.allocation_space.n1_directed import Passo, melhor_n1, pares_direcionais
+from src.heuristics.relinking.allocation_space.n2_directed import melhor_n2
+from src.heuristics.relinking.elite import ListaElite
 
 
 @dataclass

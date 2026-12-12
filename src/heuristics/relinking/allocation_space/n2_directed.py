@@ -17,7 +17,7 @@ import time
 import numpy as np
 
 from src.heuristics.neighborhoods.state import EstadoBusca
-from src.heuristics.path_relinking.n1_directed import SEM_VIZINHO, ParesDirecionais, Passo
+from src.heuristics.relinking.allocation_space.n1_directed import SEM_VIZINHO, ParesDirecionais, Passo
 
 CELULAS_POR_BLOCO = 2_000_000
 INTERVALO_DE_RELOGIO = 32

@@ -17,7 +17,7 @@ Objetivo
 Implementação
     `path_relinking=True`: a elite (até 20 soluções distintas, começando pela gulosa) recebe cada solução que melhora o
     melhor custo da busca. Ao fim do prazo J, o path relinking caminha da melhor solução da elite até a mais distante
-    dela com os movimentos direcionais N1_R e N2_R (`src/heuristics/path_relinking/`), por até J/10 segundos. A rodada
+    dela com os movimentos direcionais N1_R e N2_R (`src/heuristics/relinking/`), por até J/10 segundos. A rodada
     dura até 1,1 J. `extras["path_relinking"]` guarda o custo ao fim de J (`custo_mh`) e depois do path relinking
     (`custo_pr`), para medir o ganho na mesma rodada.
 

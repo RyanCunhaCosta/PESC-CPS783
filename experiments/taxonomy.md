@@ -63,7 +63,7 @@ O nome completo fica nas tabelas e nos arquivos.
 ## Tabela de nomes
 
 A tabela com todas as variantes (nome, alias, campos, hipótese, baseline e status) é **gerada** a partir dos
-arquivos de `experiments/variants/` e fica em [`experiments/index.md`](index.md). Para atualizá-la depois de criar ou editar
+arquivos de `src/experiments/variants/` e fica em [`experiments/index.md`](index.md). Para atualizá-la depois de criar ou editar
 uma variante, rode `uv run cflp-variants`; um teste avisa quando o arquivo estiver desatualizado.
 
 ## O que mudou em relação à versão anterior
@@ -103,8 +103,8 @@ Pastas e arquivos:
 
 | Antes | Agora |
 |---|---|
-| `src/evaluation/campanha/` | `src/evaluation/campaign/` (e `variantes.py` virou `variants.py`) |
-| `experiments/variantes/` | `experiments/variants/` |
+| `src/evaluation/campanha/` | `src/experiments/` (e `variantes.py` virou `variants.py`) |
+| `experiments/variantes/` | `src/experiments/variants/` |
 | `hipoteses.md`, `experimentos.md`, `taxonomia.md` | `hypotheses.md`, `experiments.md`, `taxonomy.md` |
 | `plano_experiments.md`, `diagrama_variacoes.md`, `indice.md` | `plan.md`, `variations_diagram.md`, `index.md` |
 | `tests/test_campanha.py`, `test_experimentos.py`, `test_variantes.py` | `test_campaign.py`, `test_experiments.py`, `test_variants.py` |
@@ -127,7 +127,7 @@ Comandos e opções:
 | `cflp-rodar`, `cflp-tabela`, `cflp-variantes`, `cflp-diferenca` | `cflp-run`, `cflp-table`, `cflp-variants`, `cflp-diff` |
 | `--instancias`, `--mh`, `--sementes`, `--fator-tempo` | `--instances`, `--variants`, `--seeds`, `--time-factor` |
 | `--processos`, `--saida`, `--hipotese`, `--listar`, `--rodadas` | `--processes`, `--output`, `--hypothesis`, `--list`, `--runs` |
-| `python -m src.evaluation.campaign rodar`, `tabela`, `variantes`, `diferenca` | `run`, `table`, `variants`, `diff` |
+| `python -m src.experiments rodar`, `tabela`, `variantes`, `diferenca` | `run`, `table`, `variants`, `diff` |
 
 **Não foram renomeados:** os arquivos de terceiros (PDFs e notebooks do curso em `docs/moodle/lectures`,
 `readings` e `assignment`, e os artigos em `docs/articles`, que mantêm o nome original), os identificadores no código
@@ -148,7 +148,7 @@ gravar o campo `parametros` (o `PARAMETROS` do experimento) além do `mh`, que a
 
 Conferido nos 650 registros: todos os campos (custos, tempos, solução, curva de convergência, `data_hora`) são
 idênticos aos antigos, exceto `mh` e `parametros`. Os parâmetros gravados nos registros migrados são os atuais
-dos arquivos de `experiments/variants/`, que reproduzem a configuração usada nas rodadas originais (30 partículas, c1 e c2
+dos arquivos de `src/experiments/variants/`, que reproduzem a configuração usada nas rodadas originais (30 partículas, c1 e c2
 em 2,0, inércia de 0,9 a 0,4, parada só por tempo). Os números da tabela-resumo não mudaram.
 
 ## Validações sugeridas (testes)

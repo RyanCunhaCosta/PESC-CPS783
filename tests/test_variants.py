@@ -7,9 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from src.evaluation.campaign import catalog
-from src.evaluation.campaign.cli import main
-from src.evaluation.campaign.variants import (
+from src.experiments import catalog
+from src.experiments.cli import main
+from src.experiments.variant_info import (
     campos_do_nome,
     diferenca,
     documento_markdown,
@@ -60,7 +60,7 @@ def test_selecionar_por_hipotese_inclui_baselines() -> None:
 def com_planejada(monkeypatch: pytest.MonkeyPatch) -> str:
     """Registra uma variante falsa só planejada (hipótese H9, baseline G-PSO-YPL-w_9to4_lin) no catálogo."""
     nome = "G-PSO-YPL-w_9to4_lin-teste"
-    modulo = types.ModuleType("experiments.variants.fake")
+    modulo = types.ModuleType("src.experiments.variants.fake")
     modulo.__doc__ = """Variante falsa de teste.
 
 Hipótese: H9 (experiments/hypotheses.md)

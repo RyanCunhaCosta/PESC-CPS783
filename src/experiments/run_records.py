@@ -14,9 +14,9 @@ from typing import Any
 
 import pandas as pd
 
+from src.domain.feasibility import verificar_viabilidade
 from src.domain.instance import Instance
 from src.domain.result import ResultadoBusca
-from src.evaluation.solution.feasibility import verificar_viabilidade
 from src.utils.paths import DIR_RODADAS
 
 
@@ -31,7 +31,7 @@ class RegistroRodada:
 
     Attributes:
         instancia: nome da instância.
-        mh: nome canônico da variante (o ``NOME`` do arquivo em ``experiments/variants/``).
+        mh: nome canônico da variante (o ``NOME`` do arquivo em ``src/experiments/variants/``).
         semente: semente da rodada.
         tempo_limite: limite de tempo usado (segundos).
         custo_inicial: custo da construtiva da rodada (base do BIni).

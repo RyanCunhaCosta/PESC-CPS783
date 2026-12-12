@@ -45,19 +45,19 @@ from typing import Any
 import numpy as np
 
 from src.domain.instance import Instance
+from src.domain.objective import avaliacao
 from src.domain.result import ResultadoBusca
-from src.evaluation.solution.objective import avaliacao
 from src.heuristics.constructive import Construtiva
+from src.heuristics.decoder.decoder import Decodificador
+from src.heuristics.decoder.representation import Representacao, sigmoide
 from src.heuristics.local_search.first_improvement import busca_local
-from src.heuristics.path_relinking.after_search import relinking_final
-from src.heuristics.path_relinking.elite import ListaElite
-from src.heuristics.path_relinking.relinking import path_relinking
-from src.heuristics.relinking import ArquivoElite, pontos_do_caminho
-from src.metaheuristics.pso.decoder import Decodificador
+from src.heuristics.relinking.after_search import relinking_final
+from src.heuristics.relinking.allocation_space.path import path_relinking
+from src.heuristics.relinking.elite import ListaElite
+from src.heuristics.relinking.opening_space import ArquivoElite, pontos_do_caminho
 from src.metaheuristics.pso.dynamics import coeficientes, inercia, mover_particula
 from src.metaheuristics.pso.incumbent import MelhorDaRodada
 from src.metaheuristics.pso.parameters import ParametrosPSO
-from src.metaheuristics.pso.representation import Representacao, sigmoide
 from src.metaheuristics.pso.swarm import Enxame
 from src.metaheuristics.stopping import CriterioParada
 

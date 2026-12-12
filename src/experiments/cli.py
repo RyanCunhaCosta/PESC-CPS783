@@ -2,7 +2,7 @@
 
 Depois de ``uv sync``, os comandos ficam disponíveis como ``cflp-run``, ``cflp-table``,
 ``cflp-variants`` e ``cflp-diff`` (registrados em ``[project.scripts]`` no ``pyproject.toml``).
-Sem instalar o pacote, use ``python -m src.evaluation.campaign run ...`` a partir da raiz do
+Sem instalar o pacote, use ``python -m src.experiments run ...`` a partir da raiz do
 repositório.
 
 Exemplos::
@@ -52,21 +52,21 @@ from pathlib import Path
 
 from tqdm import tqdm
 
-from src.evaluation.campaign.catalog import METAHEURISTICAS
-from src.evaluation.campaign.run_records import RegistroRodada, carregar_rodadas
-from src.evaluation.campaign.runner import (
+from src.experiments.catalog import METAHEURISTICAS
+from src.experiments.run_records import RegistroRodada, carregar_rodadas
+from src.experiments.runner import (
     executar_rodada,
     executar_rodada_avisando,
     orcamento_de_tempo,
     rodadas_pendentes,
 )
-from src.evaluation.campaign.summary_table import tabela_markdown, tabela_resumo
-from src.evaluation.campaign.variants import (
+from src.experiments.variant_info import (
     documento_markdown,
     fichas,
     relatorio_diferenca,
     selecionar_por_hipotese,
 )
+from src.reporting.summary_table import tabela_markdown, tabela_resumo
 from src.utils.paths import DIR_RODADAS, DIR_TABELAS, INSTANCIAS_TRABALHO, RAIZ
 
 ARQUIVO_VARIANTES = RAIZ / "experiments" / "index.md"
@@ -288,7 +288,7 @@ def _parser_diferenca(parser: argparse.ArgumentParser) -> argparse.ArgumentParse
 
 
 def executar_variantes(args: argparse.Namespace) -> None:
-    """Gera ``experiments/index.md`` a partir dos arquivos de ``experiments/variants/``."""
+    """Gera ``experiments/index.md`` a partir dos arquivos de ``src/experiments/variants/``."""
     ARQUIVO_VARIANTES.write_text(documento_markdown(), encoding="utf-8")
     print(f"Gravado em {ARQUIVO_VARIANTES}")
 
@@ -330,9 +330,9 @@ def diff(argv: list[str] | None = None) -> None:
 
 
 def main(argv: list[str] | None = None) -> None:
-    """Ponto de entrada de ``python -m src.evaluation.campaign {run,table,variants,diff}``."""
+    """Ponto de entrada de ``python -m src.experiments {run,table,variants,diff}``."""
     parser = argparse.ArgumentParser(
-        prog="python -m src.evaluation.campaign",
+        prog="python -m src.experiments",
         description=__doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )

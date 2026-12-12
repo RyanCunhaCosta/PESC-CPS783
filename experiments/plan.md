@@ -1,8 +1,8 @@
-# Plano: um arquivo por experimento em `experiments/variants/`
+# Plano: um arquivo por experimento em `src/experiments/variants/`
 
 ## Decisões
 
-1. **Um arquivo por variante (combinação)**, na pasta `experiments/variants/` da raiz. O nome do arquivo é o nome
+1. **Um arquivo por variante (combinação)**, na pasta `src/experiments/variants/` da raiz. O nome do arquivo é o nome
    canônico (ver `experiments/taxonomy.md`) em minúsculas, com `-` trocado por `_`.
 2. **Sem camada `Variante`.** O arquivo importa os pedaços e monta a configuração, tudo explícito.
 3. **Molde fixo**, igual em todos os arquivos:
@@ -69,7 +69,7 @@ def executar(inst, semente, tempo_limite):
 |---|---|---|
 | 0 | Fechar as decisões acima. | **feita** |
 | 1 | Renomear `src/evaluation/experiments` para `campaign` (código, testes, `pyproject.toml`, README, CONTRIBUTING). | **feita** (testes passam; sem commit) |
-| 2 | Refatorar os algoritmos: `ParametrosTS`; `ParametrosPSO` sem padrões; `pso()` e `busca_tabu()` recebem `construtiva` e `semente`; construtivas com a assinatura `(inst, semente)`; parada só por tempo. Criar `experiments/variants/`, o carregador, o `_modelo.py` e os arquivos das 5 variantes já rodadas. | **feita** (80 testes passam; sem commit) |
+| 2 | Refatorar os algoritmos: `ParametrosTS`; `ParametrosPSO` sem padrões; `pso()` e `busca_tabu()` recebem `construtiva` e `semente`; construtivas com a assinatura `(inst, semente)`; parada só por tempo. Criar `src/experiments/variants/`, o carregador, o `_modelo.py` e os arquivos das 5 variantes já rodadas. | **feita** (80 testes passam; sem commit) |
 | 3 | Migrar `data/outputs/runs/` para os nomes novos e gravar `NOME` e `PARAMETROS` em cada registro. | **feita** (650 registros conferidos; sem commit) |
 | 4 | Criar um arquivo-esqueleto para cada variante planejada (docstring e parâmetros previstos), marcado como não implementado e fora do `--variants` padrão. | **feita** (16 esqueletos; 198 testes passam; sem commit) |
 | 5 | Gerar a tabela de nomes e a de experimentos a partir dos arquivos; `cflp-run --list` e `--hypothesis`; `cflp-diff A B`. | **feita** (`experiments/index.md` gerado; sem commit) |
@@ -77,7 +77,7 @@ def executar(inst, semente, tempo_limite):
 
 ## Esqueletos (Fase 4)
 
-Cada variante planejada tem um arquivo em `experiments/variants/` com `IMPLEMENTADO = False`. O arquivo tem o docstring
+Cada variante planejada tem um arquivo em `src/experiments/variants/` com `IMPLEMENTADO = False`. O arquivo tem o docstring
 completo (hipótese, baseline, diferença, nocional, objetivo, referências), a seção `Configuração prevista` (o que
 a variante vai declarar) e a seção `Pendente` (o que falta no código), mas não tem `CONSTRUTIVA`, `PARAMETROS`
 nem `executar`, porque dependem de código que ainda não existe. O catálogo os lista em `PLANEJADOS` e não os
@@ -96,7 +96,7 @@ w_final = 0,7`) e `R-PSO-YPL-w_9to4_lin` (construtiva `aleatoria`). Os arquivos 
 
 ## Testes de estrutura (Fase 2)
 
-- Todo arquivo de `experiments/variants/` define `NOME`, `CONSTRUTIVA`, `PARAMETROS` e `executar`.
+- Todo arquivo de `src/experiments/variants/` define `NOME`, `CONSTRUTIVA`, `PARAMETROS` e `executar`.
 - O nome do arquivo bate com `NOME`, e `NOME` segue a taxonomia (ida e volta).
 - `PARAMETROS` é do tipo certo para o algoritmo do nome.
 - O docstring tem as linhas `Hipótese:`, `Baseline:`, `Diferença:` e `Autor:` e as seções `Nocional`, `Objetivo`
@@ -118,7 +118,7 @@ w_final = 0,7`) e `R-PSO-YPL-w_9to4_lin` (construtiva `aleatoria`). Os arquivos 
   iterações em sequências sem melhoria de 10 ou mais, medido na I_50 e na I_300) e 40% das partículas.
 - **`close`**: fechamento de facilidade na busca local, no núcleo numba (`fechar_facilidade`).
 - **`relink`**: período de 10 iterações, 5 elites e até 10 pontos por caminho, no vetor de abertura
-  (`src/heuristics/relinking.py`); no PSO o melhor ponto só entra na melhor solução da rodada, e na Busca Tabu a busca
+  (`src/heuristics/relinking/opening_space.py`); no PSO o melhor ponto só entra na melhor solução da rodada, e na Busca Tabu a busca
   continua do ponto se ele superar a melhor solução.
 - **Combinação (`w_adapt-close-restart`)**: junta `adapt`, `close` e `restart` como exemplo; deve ser reavaliada com os
   resultados de H4 a H10.

@@ -28,10 +28,10 @@ dev = [
 ]
 
 [project.scripts]
-cflp-run = "src.evaluation.campaign.cli:run"
-cflp-table = "src.evaluation.campaign.cli:table"
-cflp-variants = "src.evaluation.campaign.cli:variants"
-cflp-diff = "src.evaluation.campaign.cli:diff"
+cflp-run = "src.experiments.cli:run"
+cflp-table = "src.experiments.cli:table"
+cflp-variants = "src.experiments.cli:variants"
+cflp-diff = "src.experiments.cli:diff"
 
 [build-system]
 requires = ["hatchling"]
@@ -56,7 +56,7 @@ ignore = ["D105", "D107", "D203", "D213", "D401", "D415", "E741", "UP007"]  # D4
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["D"]
-"experiments/**" = ["D103"]
+"src/experiments/variants/*" = ["D103"]
 
 [tool.mypy]
 python_version = "3.11"

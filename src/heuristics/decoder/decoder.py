@@ -38,8 +38,8 @@ from numpy.typing import NDArray
 
 from src.domain.instance import Instance
 from src.domain.solution import Solucao
-from src.metaheuristics.pso.decoder_kernel import alocar
-from src.metaheuristics.pso.representation import Representacao
+from src.heuristics.decoder.decoder_kernel import alocar
+from src.heuristics.decoder.representation import Representacao
 
 Aptidao = tuple[int, int]
 """``(demanda não atendida, custo)``; menor é melhor, em ordem lexicográfica."""
