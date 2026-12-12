@@ -1,16 +1,25 @@
-"""Decodificador do PSO em numba contra a referência em NumPy puro."""
+"""Decodificador do vetor de abertura e representação das partículas."""
 
 from __future__ import annotations
 
 import numpy as np
 import pytest
-from reference_decoder import DecodificadorReferencia
+from references.decoder import DecodificadorReferencia
 
 from src.domain.feasibility import verificar_viabilidade
+from src.domain.instance import Instance
 from src.domain.objective import avaliacao
 from src.heuristics.decoder.decoder import Decodificador
 from src.heuristics.decoder.representation import Representacao
 from src.utils.instance_reader import carregar_instancia
+
+
+def test_ordem_fixa_por_custo_ordena_pelo_menor_custo(toy: Instance) -> None:
+    ordem = Representacao(toy, usar_prioridade=False, ordem_fixa="custo").ordem_clientes(np.zeros(toy.J))
+    custos = toy.custos_transporte.min(axis=1)[ordem]
+    assert (np.diff(custos) >= 0).all()
+    with pytest.raises(ValueError, match="desconhecida"):
+        Representacao(toy, usar_prioridade=False, ordem_fixa="xyz")
 
 
 @pytest.mark.parametrize("nome", ["toy", "I_50", "I_200"])

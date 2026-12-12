@@ -101,7 +101,7 @@ def realocar_cliente(
             if t <= 0:
                 continue
             abre = 1 if y[f2] == 0 else 0
-            fecha = 1 if carga[f1] == t else 0
+            fecha = 1 if carga[f1] == t else 0  # f1 tem carga, logo está aberta (ver relocation.py)
             delta = t * (custos_transporte[c, f2] - custos_transporte[c, f1]) \
                 + custos_fixos[f2] * abre - custos_fixos[f1] * fecha
             if delta < 0:

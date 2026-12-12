@@ -1,62 +1,66 @@
-"""Busca Tabu e variantes do PSO."""
+"""PSO: dinâmica (inércia e coeficientes), reprodução do notebook e recursos opcionais."""
 
 from __future__ import annotations
 
 from dataclasses import replace
 
 import pytest
-import reference_renan as ref
-from parametros_teste import TS_V2, pso_iteracoes, pso_por_tempo
+from parametros_teste import DINAMICA, pso_iteracoes, pso_por_tempo
 
 from src.domain.feasibility import eh_viavel
 from src.domain.instance import Instance
 from src.domain.objective import avaliacao
-from src.exact.milp import resolver_milp
 from src.heuristics.constructive import gulosa
-from src.heuristics.constructive.greedy import solucao_gulosa
 from src.heuristics.relinking.parameters import RelinkAberturas
 from src.metaheuristics.pso.algorithm import pso
-from src.metaheuristics.pso.parameters import BuscaLocalGbest, Reinicio
-from src.metaheuristics.tabu_search.algorithm import busca_tabu, busca_tabu_de_solucao
-from src.utils.instance_reader import carregar_instancia
+from src.metaheuristics.pso.dynamics import coeficientes, inercia
+from src.metaheuristics.pso.parameters import BuscaLocalGbest, Dinamica, Reinicio
 
-OTIMO_TOY = 7932
+
+def _p(**mudancas) -> Dinamica:
+    return replace(DINAMICA, **mudancas)
+
+
+@pytest.mark.parametrize("forma", ["lin", "exp", "quad"])
+def test_inercia_comeca_em_wi_e_termina_em_wf(forma: str) -> None:
+    p = _p(forma_inercia=forma)
+    assert inercia(p, 0.0) == pytest.approx(0.9) and inercia(p, 1.0) == pytest.approx(0.4)
+
+
+def test_inercia_exp_cai_antes_e_quad_cai_depois_da_linear() -> None:
+    meio = {f: inercia(_p(forma_inercia=f), 0.5) for f in ("lin", "exp", "quad")}
+    assert meio["exp"] < meio["lin"] < meio["quad"]
+
+
+def test_inercia_adaptativa_vai_de_wmin_a_wmax_com_a_taxa_de_sucesso() -> None:
+    p = _p(forma_inercia="adapt", w_inicial=1.0, w_final=0.0)
+    assert inercia(p, 0.3, taxa_sucesso=0.0) == pytest.approx(0.0)
+    assert inercia(p, 0.3, taxa_sucesso=1.0) == pytest.approx(1.0)
+    assert inercia(p, 0.9, taxa_sucesso=0.25) == pytest.approx(0.25)  # não depende do tempo
+
+
+def test_forma_de_inercia_desconhecida() -> None:
+    with pytest.raises(ValueError, match="forma_inercia"):
+        _p(forma_inercia="xyz")
+
+
+def test_coeficientes_variam_linearmente() -> None:
+    p = _p(c1=1.5, c1_final=1.2, c2=1.5, c2_final=1.8)
+    assert coeficientes(p, 0.0) == (1.5, 1.5)
+    assert coeficientes(p, 1.0) == pytest.approx((1.2, 1.8))
+    assert coeficientes(p, 0.5) == pytest.approx((1.35, 1.65))
+
 
 _pso = pso_iteracoes
 
+
+OTIMO_TOY = 7932  # ótimo da toy (test_exact.py)
 
 PSO_POR_SIGLA = {
     "PSO-Y": _pso(usar_prioridade=False, busca_local=False),
     "PSO-P": _pso(usar_prioridade=True, busca_local=False),
     "PSO-H": _pso(usar_prioridade=True, busca_local=True),
 }
-
-
-def test_otimo_da_toy(toy: Instance) -> None:
-    sol, _ = resolver_milp(toy)
-    assert eh_viavel(sol, toy) and avaliacao(sol, toy) == OTIMO_TOY
-
-
-@pytest.mark.parametrize("nome", ["toy", "I_50"])
-def test_busca_tabu_igual_ao_notebook(nome: str) -> None:
-    inst = carregar_instancia(nome)
-    inicial = solucao_gulosa(inst)
-    r = busca_tabu_de_solucao(inst, inicial, TS_V2, guardar_historico=True)
-    y, X = inicial.como_listas()
-    melhor_ref, historico_ref = ref.busca_tabu([y, X], inst, avaliacao(inicial, inst))
-    assert r.custo == melhor_ref
-    assert [h["melhor"] for h in r.historico] == historico_ref
-    assert eh_viavel(r.solucao, inst) and avaliacao(r.solucao, inst) == r.custo
-
-
-def test_busca_tabu_toy_8011(toy: Instance) -> None:
-    assert busca_tabu(toy, TS_V2, gulosa, 0).custo == 8011
-
-
-def test_busca_tabu_com_construtiva_igual_a_solucao_pronta(toy: Instance) -> None:
-    a = busca_tabu(toy, TS_V2, gulosa, 0)
-    b = busca_tabu_de_solucao(toy, solucao_gulosa(toy), TS_V2)
-    assert a.custo == b.custo and a.custo_inicial == b.custo_inicial
 
 
 @pytest.mark.parametrize(("sigla", "custo"), [("PSO-P", 7962), ("PSO-H", OTIMO_TOY)])
@@ -81,10 +85,6 @@ def test_pso_com_limite_de_tempo(i50: Instance, sigla: str) -> None:
     assert r.viavel and eh_viavel(r.solucao, i50)
     assert r.custo <= r.custo_inicial
 
-
-# ---------------------------------------------------------------------------
-# Funcionalidades das variantes (inércia, binário, reinício, relink, fechamento, N2_2)
-# ---------------------------------------------------------------------------
 
 PSO_YPL = PSO_POR_SIGLA["PSO-H"]
 
@@ -129,21 +129,3 @@ def test_reinicio_por_estagnacao_dispara_e_e_contado(i50: Instance) -> None:
 def test_relink_do_pso_e_contado(i50: Instance) -> None:
     r = pso(i50, pso_por_tempo(PSO_YPL, relink=RelinkAberturas(periodo=5)), gulosa, 0, tempo_limite=1.5)
     assert r.extras["relinks_melhores"] >= 0 and r.viavel
-
-
-@pytest.mark.parametrize(
-    "mudancas",
-    [{"vizinhanca_n22": True}, {"troca_flexivel": True}, {"relink": RelinkAberturas(periodo=5)}],
-    ids=["n22", "n2flex", "relink"],
-)
-def test_variacoes_da_busca_tabu_dao_solucao_viavel(i50: Instance, mudancas: dict) -> None:
-    p = replace(TS_V2, max_iter=None, max_iter_sem_melhoria=None, **mudancas)
-    r = busca_tabu(i50, p, gulosa, 0, tempo_limite=1.5)
-    assert r.viavel and eh_viavel(r.solucao, i50) and avaliacao(r.solucao, i50) == r.custo
-    assert r.custo <= r.custo_inicial
-
-
-def test_n22_nao_piora_a_toy_com_iteracoes(toy: Instance) -> None:
-    # com a vizinhança maior, a Busca Tabu da toy ainda chega a uma solução viável e não pior que a inicial
-    r = busca_tabu(toy, replace(TS_V2, vizinhanca_n22=True), gulosa, 0)
-    assert r.viavel and r.custo <= r.custo_inicial

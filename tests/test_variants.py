@@ -1,110 +1,177 @@
-"""Inventário das variantes: fichas, alias, tabelas geradas, seleção por hipótese e diferença."""
+"""Arquivos de ``src/experiments/variants/``: molde, nomes e coerência com a taxonomia."""
 
 from __future__ import annotations
 
-from pathlib import Path
+import re
+from types import ModuleType
 
 import pytest
 
-from src.experiments.cli import main
-from src.experiments.variant_info import (
-    campos_do_nome,
-    diferenca,
-    documento_markdown,
-    fichas,
-    montar_nome,
-    relatorio_diferenca,
-    selecionar_por_hipotese,
-)
+from src.experiments.catalog import VARIANTES, carregar_variantes, executar_variante
+from src.experiments.variant_info import campos_do_nome
+from src.heuristics.constructive import aleatoria, demanda, gulosa, gulosa_desempate
+from src.metaheuristics.pso.parameters import ParametrosPSO
+from src.metaheuristics.tabu_search.parameters import ParametrosTS
 from src.utils.paths import RAIZ
 
-NOMES = [f.nome for f in fichas()]
+CONSTRUTIVAS = {"G": gulosa, "T": gulosa_desempate, "D": demanda, "R": aleatoria}
 
 
-@pytest.mark.parametrize("nome", NOMES)
-def test_nome_ida_e_volta(nome: str) -> None:
-    assert montar_nome(**campos_do_nome(nome)) == nome
+CONSTRUTIVAS_DA_TAXONOMIA = {"G", "T", "D", "R"}
 
 
-def test_aliases_exemplos_e_unicos() -> None:
-    por_nome = {f.nome: f.alias for f in fichas()}
-    assert por_nome["G-TS"] == "TS"
-    assert por_nome["R-TS"] == "TS(R)"
-    assert por_nome["D-PSO-YPL-w_9to4_lin"] == "PSO-YPL(D)"
-    assert por_nome["G-PSO-YPL-w_9to4_lin"] == "PSO-YPL"
-    assert por_nome["G-PSO-YPL-w_7_const"] == "PSO-YPL(7_const)"
-    assert por_nome["G-PSO-Y-w_9to4_lin-ord_cost"] == "PSO-Y(ord_cost)"
-    assert por_nome["G-PSO-YPL-w_adapt-close-restart"] == "PSO-YPL(adapt+close+restart)"
-    assert len(set(por_nome.values())) == len(por_nome)
+ESTRUTURAS_PSO = {"Y": (False, False), "YP": (True, False), "YPL": (True, True)}
 
 
-def test_documento_gerado_esta_atualizado() -> None:
-    arquivo = RAIZ / "experiments" / "index.md"
-    assert arquivo.read_text(encoding="utf-8") == documento_markdown(), "rode `uv run cflp-variants`"
+INERCIAS = {"w_9to4_lin", "w_9to4_exp", "w_9to4_quad", "w_7_const", "w_adapt"}
 
 
-def test_documento_lista_todas_as_variantes() -> None:
-    texto = documento_markdown()
-    assert all(f"`{nome}`" in texto for nome in NOMES)
+EXTRAS = {"bin_vel", "coef_lin", "close", "n22", "n2flex", "p50", "p100", "pr", "pr_e5", "pr_e50", "pr_mix", "pr_per", "pr_pso", "pr_rand", "t110", "ord_cost", "restart", "relink", "tabu_jc20"}
 
 
-def test_selecionar_por_hipotese_inclui_baselines() -> None:
-    assert selecionar_por_hipotese(["H3"]) == ["G-PSO-YPL-w_9to4_lin", "G-TS", "R-PSO-YPL-w_9to4_lin", "R-TS"]
+LINHAS_OBRIGATORIAS = ("Hipótese:", "Baseline:", "Diferença:", "Autor:")
 
 
-def test_hipotese_inexistente() -> None:
-    with pytest.raises(KeyError, match="H99"):
-        selecionar_por_hipotese(["H99"])
+SECOES_OBRIGATORIAS = ("Nocional", "Objetivo", "Referências")
 
 
-def test_diferenca_entre_variantes() -> None:
-    assert diferenca("G-PSO-YP-w_9to4_lin", "G-PSO-YPL-w_9to4_lin") == [
-        ("busca_local.passadas", None, 5),
-        ("busca_local.fechamento", None, False),
-    ]
-    assert diferenca("G-TS", "R-TS") == [("construtiva", "gulosa", "aleatoria")]
+def _arquivo(modulo: ModuleType) -> str:
+    return modulo.__name__.split(".")[-1]
 
 
-@pytest.mark.parametrize("nome", NOMES)
-def test_variante_difere_do_baseline(nome: str) -> None:
-    ficha = next(f for f in fichas() if f.nome == nome)
-    if ficha.baseline is None:
-        pytest.skip("variante sem baseline")
-    assert diferenca(ficha.baseline, nome), f"{nome} tem a mesma configuração que o baseline {ficha.baseline}"
+def _linha(modulo: ModuleType, prefixo: str) -> str:
+    """Valor de uma linha ``Chave: valor`` do docstring."""
+    doc = modulo.__doc__ or ""
+    return next(linha.split(":", 1)[1].strip() for linha in doc.splitlines() if linha.startswith(prefixo))
 
 
-def test_relatorio_com_um_nome_usa_o_baseline() -> None:
-    texto = relatorio_diferenca("R-TS")
-    assert "A: G-TS" in texto and "B: R-TS" in texto
-    assert "construtiva: 'gulosa' -> 'aleatoria'" in texto
+@pytest.mark.parametrize("nome", list(VARIANTES))
+def test_arquivo_bate_com_o_nome(nome: str) -> None:
+    assert _arquivo(VARIANTES[nome]) == nome.lower().replace("-", "_")
 
 
-def test_relatorio_sem_baseline() -> None:
-    with pytest.raises(KeyError, match="baseline"):
-        relatorio_diferenca("G-TS")
+@pytest.mark.parametrize("nome", list(VARIANTES))
+def test_nome_segue_a_taxonomia(nome: str) -> None:
+    campos = campos_do_nome(nome)
+    assert campos["construtiva"] in CONSTRUTIVAS_DA_TAXONOMIA
+    assert campos["algoritmo"] in ("TS", "PSO")
+    extras = list(campos["extras"])
+    assert extras == sorted(extras), "os extras devem estar em ordem alfabética"
+    assert set(extras) <= EXTRAS, f"extra desconhecido: {set(extras) - EXTRAS}"
+    assert re.fullmatch(r"[A-Za-z0-9_-]+", nome), "o nome vira nome de pasta: só letras, números, _ e -"
+    if campos["algoritmo"] == "PSO":
+        assert campos["estrutura"] in ESTRUTURAS_PSO
+        assert campos["inercia"] in INERCIAS
+
+
+@pytest.mark.parametrize("nome", list(VARIANTES))
+def test_docstring_documenta_o_experimento(nome: str) -> None:
+    doc = VARIANTES[nome].__doc__ or ""
+    linhas = [linha.strip() for linha in doc.splitlines()]
+    for prefixo in LINHAS_OBRIGATORIAS:
+        assert any(linha.startswith(prefixo) for linha in linhas), f"{nome}: falta a linha '{prefixo}'"
+    for secao in SECOES_OBRIGATORIAS:
+        assert secao in linhas, f"{nome}: falta a seção '{secao}'"
+
+
+@pytest.mark.parametrize("nome", list(VARIANTES))
+def test_baseline_existe(nome: str) -> None:
+    baseline = _linha(VARIANTES[nome], "Baseline:")
+    assert baseline == "n/a" or baseline in VARIANTES, f"{nome}: baseline '{baseline}' não é um experimento"
+    assert baseline != nome
+
+
+@pytest.mark.parametrize("nome", list(VARIANTES))
+def test_hipotese_existe_em_docs(nome: str) -> None:
+    hipotese = _linha(VARIANTES[nome], "Hipótese:")
+    if hipotese.startswith("nenhuma"):
+        return
+    codigo = hipotese.split()[0]
+    assert re.fullmatch(r"H\d+", codigo), f"{nome}: hipótese '{hipotese}' fora do formato H#"
+    texto = (RAIZ / "experiments" / "hypotheses.md").read_text(encoding="utf-8")
+    assert f"| {codigo} |" in texto, f"{nome}: {codigo} não está em experiments/hypotheses.md"
+
+
+def test_nomes_unicos_e_ordenados() -> None:
+    assert len(set(VARIANTES)) == len(VARIANTES)
+    assert list(VARIANTES) == sorted(VARIANTES, key=str.lower)
+    assert list(carregar_variantes()) == list(VARIANTES)
+
+
+def test_modelo_nao_e_carregado() -> None:
+    assert all(not _arquivo(modulo).startswith("_") for modulo in VARIANTES.values())
+
+
+def test_variante_desconhecida_e_recusada() -> None:
     with pytest.raises(KeyError, match="desconhecida"):
-        relatorio_diferenca("X-TS")
+        executar_variante("G-XYZ", None, 0, 1.0)  # type: ignore[arg-type]
 
 
-@pytest.mark.parametrize("argv", [["variants", "--list"], ["run", "--list"]], ids=["variants", "run"])
-def test_cli_listar(argv: list[str], capsys: pytest.CaptureFixture[str]) -> None:
-    main(argv)
-    saida = capsys.readouterr().out
-    assert all(nome in saida for nome in NOMES)
-    assert "H9" in saida and "baseline" in saida
+@pytest.mark.parametrize("nome", VARIANTES)
+def test_modulo_tem_o_molde(nome: str) -> None:
+    modulo = VARIANTES[nome]
+    for atributo in ("NOME", "CONSTRUTIVA", "PARAMETROS"):
+        assert hasattr(modulo, atributo), f"{_arquivo(modulo)}.py não define {atributo}"
+    assert callable(modulo.CONSTRUTIVA)
+    # executar próprio só nas variantes com protocolo próprio (as demais usam o executar padrão do catálogo)
+    assert hasattr(modulo, "executar") == hasattr(modulo, "PROTOCOLO"), _arquivo(modulo)
 
 
-def test_cli_diferenca(capsys: pytest.CaptureFixture[str]) -> None:
-    main(["diff", "G-TS", "R-TS"])
-    assert "construtiva" in capsys.readouterr().out
-    with pytest.raises(SystemExit):
-        main(["diff", "G-TS", "R-TS", "R-TS"])
-    with pytest.raises(SystemExit):
-        main(["diff", "nao-existe"])
+@pytest.mark.parametrize("nome", VARIANTES)
+def test_parametros_derivam_do_baseline_declarado(nome: str) -> None:
+    modulo = VARIANTES[nome]
+    baseline = _linha(modulo, "Baseline:")
+    if hasattr(modulo, "baseline"):
+        assert modulo.baseline.NOME == baseline, f"{_arquivo(modulo)}.py importa o baseline errado"
+    else:  # só as raízes da árvore (ou um baseline de outro algoritmo) declaram a configuração inteira
+        assert baseline == "n/a" or type(VARIANTES[baseline].PARAMETROS) is not type(modulo.PARAMETROS)
 
 
-def test_cli_rodar_por_hipotese(tmp_path: Path) -> None:
-    main(["run", "--hypothesis", "H9", "--instances", "I_50", "--seeds", "1", "--time-factor", "0.01",
-          "--output", str(tmp_path)])
-    gravadas = sorted(p.name for p in tmp_path.iterdir())
-    assert gravadas == ["G-PSO-YPL-w_9to4_lin", "G-PSO-YPL-w_9to4_lin-close"]
+@pytest.mark.parametrize("nome", VARIANTES)
+def test_construtiva_e_parametros_batem_com_o_nome(nome: str) -> None:
+    modulo, campos = VARIANTES[nome], campos_do_nome(nome)
+    assert modulo.CONSTRUTIVA is CONSTRUTIVAS[str(campos["construtiva"])]
+    extras = set(campos["extras"])
+    tem_pr = any(e == "pr" or e.startswith("pr_") for e in extras)
+    if campos["algoritmo"] == "TS":
+        p = modulo.PARAMETROS
+        assert isinstance(p, ParametrosTS)
+        assert p.vizinhanca_n22 == ("n22" in extras)
+        assert p.troca_flexivel == ("n2flex" in extras)
+        assert (p.relink is not None) == ("relink" in extras)
+        assert p.divisor_lista_tabu == (20 if "tabu_jc20" in extras else None)
+        assert p.tamanho_lista_tabu == (None if "tabu_jc20" in extras else 8)
+        assert (p.path_relinking is not None) == tem_pr
+        return
+    p = modulo.PARAMETROS
+    assert isinstance(p, ParametrosPSO)
+    d, cod = p.dinamica, p.codificacao
+    prioridade, busca_local = ESTRUTURAS_PSO[str(campos["estrutura"])]
+    assert (cod.usar_prioridade, p.busca_local is not None) == (prioridade, busca_local)
+    inercia = str(campos["inercia"])
+    if inercia.startswith("w_9to4_"):
+        assert (d.w_inicial, d.w_final) == (0.9, 0.4) and d.forma_inercia == inercia.removeprefix("w_9to4_")
+    elif inercia == "w_7_const":
+        assert (d.w_inicial, d.w_final) == (0.7, 0.7) and d.forma_inercia == "lin"
+    elif inercia == "w_adapt":
+        assert d.forma_inercia == "adapt"
+    # cada extra do nome liga exatamente o campo correspondente (e os que não estão no nome ficam desligados)
+    assert (d.c1_final != d.c1 or d.c2_final != d.c2) == ("coef_lin" in extras)
+    assert (cod.ordem_fixa == "custo") == ("ord_cost" in extras)
+    assert p.n_particulas == (50 if "p50" in extras else 100 if "p100" in extras else 30)
+    assert (p.path_relinking is not None) == tem_pr
+    if p.path_relinking is not None:
+        assert p.path_relinking.elite == (5 if "pr_e5" in extras else 50 if "pr_e50" in extras else 20)
+        assert p.path_relinking.guia == ("aleatoria" if "pr_rand" in extras else "distante")
+        assert p.path_relinking.periodicos == (3 if "pr_per" in extras else 0)
+    assert cod.abertura_por_velocidade == ("bin_vel" in extras)
+    assert (p.busca_local is not None and p.busca_local.fechamento) == ("close" in extras)
+    assert (p.reinicio is not None) == ("restart" in extras)
+    assert (p.relink is not None) == ("relink" in extras)
+
+
+@pytest.mark.parametrize("nome", VARIANTES)
+def test_parada_so_por_tempo(nome: str) -> None:
+    p = VARIANTES[nome].PARAMETROS
+    limites = [p.max_iter, getattr(p, "max_sem_melhoria", None), getattr(p, "max_iter_sem_melhoria", None)]
+    assert all(limite is None for limite in limites)
