@@ -32,6 +32,7 @@ cflp-run = "src.experiments.cli:run"
 cflp-table = "src.experiments.cli:table"
 cflp-variants = "src.experiments.cli:variants"
 cflp-diff = "src.experiments.cli:diff"
+cflp-viewer = "src.experiments.cli:viewer"
 
 [build-system]
 requires = ["hatchling"]

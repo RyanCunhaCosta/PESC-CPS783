@@ -1,10 +1,6 @@
-"""``python -m src.reporting.viewer``: gera a página e a abre no navegador."""
+"""``python -m src.reporting.viewer``: o mesmo que ``cflp-viewer`` (gera a página e a abre no navegador)."""
 
-import webbrowser
-
-from src.reporting.viewer.build import gerar
+from src.experiments.cli import viewer
 
 if __name__ == "__main__":
-    caminho = gerar()
-    print(f"Gravado em {caminho}")
-    webbrowser.open(caminho.as_uri())
+    viewer()

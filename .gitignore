@@ -31,7 +31,7 @@ venv/
 *.parquet
 *.zip
 
-# página gerada por python -m src.evaluation.viewer
+# página gerada por cflp-viewer
 data/outputs/viewer.html
 
 # rodadas suspeitas, renomeadas para serem refeitas

@@ -44,12 +44,13 @@ tempo decorrido.</p>
 <h2>Custo por instância</h2>
 <div class="scroll"><table id="costs"></table></div>
 <script>
-const DATA = __DADOS__;
+// embutido por build.py: rodadas por variante e instância, a seleção inicial e a referência inicial
+const PAGE = __DADOS__;
+const DATA = PAGE.rodadas;
 const NAMES = Object.keys(DATA).sort();
 const COLORS = ["#2563eb","#d97706","#059669","#dc2626","#7c3aed","#0891b2","#be185d","#65a30d"];
 const $ = id => document.getElementById(id);
-const wanted = ["G-TS","G-TS-n2flex","G-TS-n2flex-tabu_jc20","T-TS-n2flex","T-TS-n2flex-tabu_jc20"];
-let selected = NAMES.filter(n => wanted.includes(n));
+let selected = NAMES.filter(n => PAGE.selecao.includes(n));
 if (!selected.length) selected = NAMES.slice(0, 4);
 
 NAMES.forEach(n => {
@@ -58,7 +59,7 @@ NAMES.forEach(n => {
   $("variants").appendChild(l);
   $("base").add(new Option(n, n));
 });
-$("base").value = NAMES.includes("G-TS") ? "G-TS" : NAMES[0];
+$("base").value = NAMES.includes(PAGE.referencia) ? PAGE.referencia : NAMES[0];
 
 // custo de uma variante numa instância, no passo i (0 = 10%)
 function value(name, inst, i) {

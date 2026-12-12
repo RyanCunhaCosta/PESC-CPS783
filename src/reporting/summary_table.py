@@ -21,7 +21,7 @@ from typing import Any
 
 import pandas as pd
 
-from src.experiments.catalog import METAHEURISTICAS
+from src.utils.markdown import tabela_markdown as _tabela
 from src.utils.paths import INSTANCIAS_TRABALHO
 
 COLUNAS = ["Inst", "MH", "Rodadas", "Viáveis", "BIni", "Best", "Gap", "Max", "Avg", "Std", "AvgT"]
@@ -45,7 +45,7 @@ def _linha_resumo(inst: str, variante: str, grupo: pd.DataFrame) -> dict[str, An
         "Viáveis": len(viaveis),
         "BIni": bini,
         "Best": best,
-        "Gap": 100.0 * (bini - best) / best if best else None,
+        "Gap": 100.0 * (bini - best) / best if best is not None and best > 0 else None,
         "Max": int(custos.max()) if tem_viavel else None,
         "Avg": float(custos.mean()) if tem_viavel else None,
         "Std": float(custos.std(ddof=1)) if len(custos) > 1 else None,
@@ -53,21 +53,15 @@ def _linha_resumo(inst: str, variante: str, grupo: pd.DataFrame) -> dict[str, An
     }
 
 
-def _posicao_na_tabela(linha: dict[str, Any]) -> tuple[int, int]:
-    """Chave de ordenação: instância (ordem do trabalho) e depois MH (ordem do catálogo).
+def _posicao_na_tabela(linha: dict[str, Any]) -> tuple[int, str]:
+    """Chave de ordenação: instância (ordem do trabalho) e depois o nome da variante, sem diferenciar maiúsculas.
 
-    Instâncias fora da lista do trabalho (como a toy) vêm primeiro; MHs fora do
-    catálogo vêm por último.
+    A ordem das variantes é a do catálogo e a das pastas. Instâncias fora da lista do trabalho (como a toy) vêm
+    primeiro.
     """
-    if linha["Inst"] in INSTANCIAS_TRABALHO:
-        pos_inst = INSTANCIAS_TRABALHO.index(linha["Inst"])
-    else:
-        pos_inst = -1
-    if linha["MH"] in METAHEURISTICAS:
-        pos_mh = METAHEURISTICAS.index(linha["MH"])
-    else:
-        pos_mh = 99
-    return pos_inst, pos_mh
+    inst = linha["Inst"]
+    pos_inst = INSTANCIAS_TRABALHO.index(inst) if inst in INSTANCIAS_TRABALHO else -1
+    return pos_inst, str(linha["MH"]).lower()
 
 
 def tabela_resumo(rodadas: pd.DataFrame) -> pd.DataFrame:
@@ -103,15 +97,5 @@ def _formatar(valor: Any, coluna: str) -> str:
 
 def tabela_markdown(tabela: pd.DataFrame) -> str:
     """Formata a tabela-resumo em Markdown (duas casas decimais, Gap em %)."""
-    cabecalho = "| " + " | ".join(COLUNAS) + " |"
-    alinhamentos = []
-    for coluna in COLUNAS:
-        alinhamentos.append("---" if coluna in ("Inst", "MH") else "---:")
-    separador = "|" + "|".join(alinhamentos) + "|"
-    linhas = [cabecalho, separador]
-    for _, linha in tabela.iterrows():
-        celulas = []
-        for coluna in COLUNAS:
-            celulas.append(_formatar(linha[coluna], coluna))
-        linhas.append("| " + " | ".join(celulas) + " |")
-    return "\n".join(linhas)
+    linhas = ([_formatar(linha[coluna], coluna) for coluna in COLUNAS] for _, linha in tabela.iterrows())
+    return _tabela(COLUNAS, linhas, a_direita=[c for c in COLUNAS if c not in ("Inst", "MH")])

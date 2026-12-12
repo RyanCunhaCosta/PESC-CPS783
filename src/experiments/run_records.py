@@ -7,6 +7,7 @@ qualquer momento sem rodar nada de novo.
 """
 
 import json
+from collections.abc import Iterator
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -128,6 +129,17 @@ def caminho_rodada(instancia: str, variante: str, semente: int, diretorio: Path 
     return diretorio / variante / instancia / f"seed_{semente:02d}.json"
 
 
+def ler_registros(diretorio: Path = DIR_RODADAS) -> Iterator[dict[str, Any]]:
+    """Os registros gravados, um dicionário por arquivo, em ordem de caminho.
+
+    Pastas cujo nome começa por ``_`` (como ``_replaced``) são só registro histórico e ficam de fora.
+    """
+    for arquivo in sorted(diretorio.glob("*/*/seed_*.json")):
+        if arquivo.relative_to(diretorio).parts[0].startswith("_"):
+            continue
+        yield json.loads(arquivo.read_text(encoding="utf-8"))
+
+
 def carregar_rodadas(diretorio: Path = DIR_RODADAS) -> pd.DataFrame:
     """Lê todas as rodadas gravadas numa tabela (uma linha por rodada).
 
@@ -140,10 +152,7 @@ def carregar_rodadas(diretorio: Path = DIR_RODADAS) -> pd.DataFrame:
 
     """
     linhas = []
-    for arquivo in sorted(diretorio.glob("*/*/seed_*.json")):
-        if arquivo.relative_to(diretorio).parts[0].startswith("_"):
-            continue  # pastas com _ (como _replaced) são só registro, não entram na tabela
-        dados = json.loads(arquivo.read_text(encoding="utf-8"))
+    for dados in ler_registros(diretorio):
         for chave in ("melhorias", "y", "alocacoes", "violacoes", "extras", "parametros"):
             dados.pop(chave, None)
         linhas.append(dados)
