@@ -110,9 +110,14 @@ def _movimento_inverso(movimento: tuple[int, ...]) -> tuple[int, ...]:
     return (c1, c2, f2, f1)
 
 
-def busca_tabu(solucao_inicial: SolucaoListas, inst: Instance, avaliacao_inicial: int,
-               tamanho_lista_tabu: int = 8, max_iter: int = 300,
-               max_iter_sem_melhoria: int = 50) -> tuple[int, list[int]]:
+def busca_tabu(
+    solucao_inicial: SolucaoListas,
+    inst: Instance,
+    avaliacao_inicial: int,
+    tamanho_lista_tabu: int = 8,
+    max_iter: int = 300,
+    max_iter_sem_melhoria: int = 50,
+) -> tuple[int, list[int]]:
     """Laço da ``busca_tabu`` do notebook v2. Devolve o melhor custo e o histórico do melhor."""
     solucao_atual = [solucao_inicial[0].copy(), [linha.copy() for linha in solucao_inicial[1]]]
     avaliacao_atual = melhor_avaliacao = avaliacao_inicial

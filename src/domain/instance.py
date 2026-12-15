@@ -90,32 +90,30 @@ class Instance:
             raise ValueError(f"Demandas deve ter tamanho {n_clientes}, mas recebeu {len(dem_arr)}.")
 
         if len(custos_transporte) != n_clientes:
-            raise ValueError(
-                f"CustosTransporte deve ter {n_clientes} linhas, mas recebeu {len(custos_transporte)}."
-            )
+            raise ValueError(f"CustosTransporte deve ter {n_clientes} linhas, mas recebeu {len(custos_transporte)}.")
         for idx, linha in enumerate(custos_transporte):
             if len(linha) != n_facilidades:
                 raise ValueError(
-                    f"Linha {idx + 1} de CustosTransporte deve ter {n_facilidades} colunas, "
-                    f"mas recebeu {len(linha)}."
+                    f"Linha {idx + 1} de CustosTransporte deve ter {n_facilidades} colunas, mas recebeu {len(linha)}."
                 )
         ctransp_arr = np.array(custos_transporte, dtype=np.int64)
 
-        campos = [("Capacidades", cap_arr), ("CustosFixos", cfixo_arr),
-                  ("Demandas", dem_arr), ("CustosTransporte", ctransp_arr)]
+        campos = [
+            ("Capacidades", cap_arr),
+            ("CustosFixos", cfixo_arr),
+            ("Demandas", dem_arr),
+            ("CustosTransporte", ctransp_arr),
+        ]
         for nome_campo, arr in campos:
             if np.any(arr < 0):
                 raise ValueError(f"{nome_campo} não pode conter valores negativos.")
         if cap_arr.sum() < dem_arr.sum():
-            raise ValueError(
-                f"Capacidade total ({cap_arr.sum()}) é menor que a demanda total ({dem_arr.sum()})."
-            )
+            raise ValueError(f"Capacidade total ({cap_arr.sum()}) é menor que a demanda total ({dem_arr.sum()}).")
 
         pares_list = list(pares_conflitantes) if pares_conflitantes is not None else []
         if len(pares_list) != n_conflitos:
             raise ValueError(
-                f"Inconsistência: Conflitos = {n_conflitos}, mas ParesConflitantes possui "
-                f"{len(pares_list)} par(es)."
+                f"Inconsistência: Conflitos = {n_conflitos}, mas ParesConflitantes possui {len(pares_list)} par(es)."
             )
 
         self.nome = nome

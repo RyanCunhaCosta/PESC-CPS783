@@ -102,6 +102,7 @@ def fs(tamanho: float) -> float:
     """Tamanho de fonte, maior na figura compacta."""
     return tamanho * ESCALA_COMPACTA if ESTADO["compacto"] else tamanho
 
+
 QUADROS_TRANSICAO = 10
 MS_TRANSICAO = 70
 FPS_CLIPE = 25
@@ -231,8 +232,15 @@ class Desenhista:
                     continue
                 xf, yf = _pos_facilidade(j, inst.J)
                 cor = q.arestas.get((i, j), CINZA)
-                ax.plot([xc + 0.42, xf - 1.25], [yc, yf], color=cor, lw=1.0 + 1.1 * v, alpha=0.85, solid_capstyle="round",
-                        zorder=1)
+                ax.plot(
+                    [xc + 0.42, xf - 1.25],
+                    [yc, yf],
+                    color=cor,
+                    lw=1.0 + 1.1 * v,
+                    alpha=0.85,
+                    solid_capstyle="round",
+                    zorder=1,
+                )
                 if rotulos:
                     # o primeiro ponto da aresta que não encosta num rótulo já desenhado (arestas que se cruzam)
                     for frac in (0.3, 0.18, 0.44, 0.58, 0.1, 0.7):
@@ -240,64 +248,160 @@ class Desenhista:
                         if all(abs(xm - a) > 0.6 or abs(ym - b) > 0.5 for a, b in usados):
                             break
                     usados.append((xm, ym))
-                    ax.text(xm, ym, f"{int(round(v))}", fontsize=fs(11), ha="center", va="center", color=cor if cor != CINZA else TEXTO,
-                            bbox=dict(boxstyle="round,pad=0.15", fc="white", ec=cor, lw=0.8), zorder=3)
+                    ax.text(
+                        xm,
+                        ym,
+                        f"{int(round(v))}",
+                        fontsize=fs(11),
+                        ha="center",
+                        va="center",
+                        color=cor if cor != CINZA else TEXTO,
+                        bbox=dict(boxstyle="round,pad=0.15", fc="white", ec=cor, lw=0.8),
+                        zorder=3,
+                    )
         # bloqueios
         for i, j in q.bloqueios:
             xc, yc = _pos_cliente(i, inst.I)
             xf, yf = _pos_facilidade(j, inst.J)
             ax.plot([xc + 0.42, xf - 1.25], [yc, yf], color=VERMELHO, lw=1.5, ls=":", zorder=1)
-            ax.text((xc + xf) / 2 - 0.4, (yc + yf) / 2, "✕", color=VERMELHO, fontsize=fs(17), ha="center", va="center",
-                    fontweight="bold", zorder=4)
+            ax.text(
+                (xc + xf) / 2 - 0.4,
+                (yc + yf) / 2,
+                "✕",
+                color=VERMELHO,
+                fontsize=fs(17),
+                ha="center",
+                va="center",
+                fontweight="bold",
+                zorder=4,
+            )
 
         # clientes
         for i in range(inst.I):
             xc, yc = _pos_cliente(i, inst.I)
             cor = q.clientes.get(i, TEXTO)
             ax.add_patch(plt.Circle((xc, yc), 0.42, fc="white", ec=cor, lw=2.2 if i in q.clientes else 1.3, zorder=2))
-            ax.text(xc, yc + 0.08, c_(i), ha="center", va="center", fontsize=fs(12.5), fontweight="bold", color=cor, zorder=3)
-            ax.text(xc, yc - 0.22, f"d={inst.demandas[i]}", ha="center", va="center", fontsize=fs(8.5), color=TEXTO, zorder=3)
+            ax.text(
+                xc,
+                yc + 0.08,
+                c_(i),
+                ha="center",
+                va="center",
+                fontsize=fs(12.5),
+                fontweight="bold",
+                color=cor,
+                zorder=3,
+            )
+            ax.text(
+                xc,
+                yc - 0.22,
+                f"d={inst.demandas[i]}",
+                ha="center",
+                va="center",
+                fontsize=fs(8.5),
+                color=TEXTO,
+                zorder=3,
+            )
 
         # facilidades
         for j in range(inst.J):
             xf, yf = _pos_facilidade(j, inst.J)
             aberta = y[j] == 1 or carga[j] > 1e-9
             cor = q.facilidades.get(j, AZUL if aberta else CINZA)
-            ax.add_patch(FancyBboxPatch((xf - 1.25, yf - 0.5), 2.5, 1.0, boxstyle="round,pad=0.04",
-                                        fc=FUNDO_FAC if aberta else "#f1f3f4", ec=cor,
-                                        lw=2.4 if j in q.facilidades else 1.3, ls="-" if aberta else "--", zorder=2))
+            ax.add_patch(
+                FancyBboxPatch(
+                    (xf - 1.25, yf - 0.5),
+                    2.5,
+                    1.0,
+                    boxstyle="round,pad=0.04",
+                    fc=FUNDO_FAC if aberta else "#f1f3f4",
+                    ec=cor,
+                    lw=2.4 if j in q.facilidades else 1.3,
+                    ls="-" if aberta else "--",
+                    zorder=2,
+                )
+            )
             ax.text(xf - 1.1, yf + 0.22, f_(j), fontsize=fs(13), fontweight="bold", color=cor, va="center", zorder=3)
-            ax.text(xf + 1.15, yf + 0.22, f"f={inst.custos_fixos[j]}", fontsize=fs(10), color=TEXTO, va="center", ha="right",
-                    zorder=3)
+            ax.text(
+                xf + 1.15,
+                yf + 0.22,
+                f"f={inst.custos_fixos[j]}",
+                fontsize=fs(10),
+                color=TEXTO,
+                va="center",
+                ha="right",
+                zorder=3,
+            )
             # barra de capacidade
             cap = inst.capacidades[j]
             ax.add_patch(Rectangle((xf - 1.1, yf - 0.33), 2.2, 0.25, fc="white", ec=CINZA, lw=0.8, zorder=3))
-            ax.add_patch(Rectangle((xf - 1.1, yf - 0.33), 2.2 * min(carga[j] / cap, 1), 0.25,
-                                   fc=cor if aberta else CINZA, alpha=0.55, lw=0, zorder=3))
+            ax.add_patch(
+                Rectangle(
+                    (xf - 1.1, yf - 0.33),
+                    2.2 * min(carga[j] / cap, 1),
+                    0.25,
+                    fc=cor if aberta else CINZA,
+                    alpha=0.55,
+                    lw=0,
+                    zorder=3,
+                )
+            )
             ax.text(xf + 1.4, yf - 0.2, f"{carga[j]:.0f}/{cap}", fontsize=fs(10.5), va="center", color=TEXTO)
             if not aberta:
                 ax.text(xf, yf - 0.62, "fechada", fontsize=fs(9), color=CINZA, ha="center", va="top")
 
         # fichas em movimento
         for xx, yy, rot, cor in fichas or []:
-            ax.text(xx, yy, rot, fontsize=fs(11.5), fontweight="bold", color="white", ha="center", va="center", zorder=6,
-                    bbox=dict(boxstyle="round,pad=0.3", fc=cor, ec="none"))
+            ax.text(
+                xx,
+                yy,
+                rot,
+                fontsize=fs(11.5),
+                fontweight="bold",
+                color="white",
+                ha="center",
+                va="center",
+                zorder=6,
+                bbox=dict(boxstyle="round,pad=0.3", fc=cor, ec="none"),
+            )
 
         # custo
         if mostrar_custo:
             fixo, transp, total = self.custo(np.rint(X).astype(np.int64), y)
             xc = xmax - 0.3
-            ax.text(xc, 8.55, f"custo = {fixo} + {transp} = {total}", fontsize=fs(15), ha="right", va="center",
-                    color=TEXTO, bbox=dict(boxstyle="round,pad=0.3", fc="#fef7e0", ec=LARANJA))
-            ax.text(xc, 8.0 if not compacto else 7.95, "fixo + transporte", fontsize=fs(9.5), ha="right", va="center",
-                    color=CINZA)
+            ax.text(
+                xc,
+                8.55,
+                f"custo = {fixo} + {transp} = {total}",
+                fontsize=fs(15),
+                ha="right",
+                va="center",
+                color=TEXTO,
+                bbox=dict(boxstyle="round,pad=0.3", fc="#fef7e0", ec=LARANJA),
+            )
+            ax.text(
+                xc,
+                8.0 if not compacto else 7.95,
+                "fixo + transporte",
+                fontsize=fs(9.5),
+                ha="right",
+                va="center",
+                color=CINZA,
+            )
 
         # painel
         yy = q.painel_y
-        for linha in ([] if compacto else q.painel):
-            ax.text(9.6, yy, linha.texto, fontsize=linha.tamanho, color=linha.cor, va="top",
-                    family="DejaVu Sans Mono" if linha.mono else "DejaVu Sans",
-                    fontweight="bold" if linha.negrito else "normal")
+        for linha in [] if compacto else q.painel:
+            ax.text(
+                9.6,
+                yy,
+                linha.texto,
+                fontsize=linha.tamanho,
+                color=linha.cor,
+                va="top",
+                family="DejaVu Sans Mono" if linha.mono else "DejaVu Sans",
+                fontweight="bold" if linha.negrito else "normal",
+            )
             yy -= 0.42 * linha.tamanho / 12.5 + 0.06
         if callable(q.extra):
             q.extra(ax)
@@ -345,22 +449,28 @@ class Filme:
         self.parado: list[bool] = []
         self.etapas: list[tuple[int, int]] = []  # [início, fim) de cada etapa em ``imagens``
 
-    def quadro(self, X: NDArray[np.int64], y: NDArray[np.int64], q: Quadro, fim_de_etapa: bool = True,
-               **kw: object) -> None:
+    def quadro(
+        self, X: NDArray[np.int64], y: NDArray[np.int64], q: Quadro, fim_de_etapa: bool = True, **kw: object
+    ) -> None:
         self.imagens.append(self.des.render(X.astype(float), y, q, **kw))  # type: ignore[arg-type]
         self.compactas.append(self.des.render(X.astype(float), y, q, compacto=True, **kw))  # type: ignore[arg-type]
         linhas = q.painel if q.texto_etapa is None else q.texto_etapa
-        self.textos.append({"legenda": q.legenda, "layout": "w" if callable(q.extra) else "q",
-                            "linhas": [{"texto": l.texto, "cor": l.cor, "mono": l.mono, "negrito": l.negrito}
-                                       for l in linhas]})
+        self.textos.append(
+            {
+                "legenda": q.legenda,
+                "layout": "w" if callable(q.extra) else "q",
+                "linhas": [{"texto": l.texto, "cor": l.cor, "mono": l.mono, "negrito": l.negrito} for l in linhas],
+            }
+        )
         self.duracoes.append(q.duracao)
         self.parado.append(True)
         if fim_de_etapa:
             inicio = self.etapas[-1][1] if self.etapas else 0
             self.etapas.append((inicio, len(self.imagens)))
 
-    def transicao(self, X0: NDArray[np.int64], X1: NDArray[np.int64], y0: NDArray[np.int64], q: Quadro,
-                  cor: str = LARANJA) -> None:
+    def transicao(
+        self, X0: NDArray[np.int64], X1: NDArray[np.int64], y0: NDArray[np.int64], q: Quadro, cor: str = LARANJA
+    ) -> None:
         """Anima a passagem ``X0 → X1``: as arestas mudam de espessura e fichas levam a carga entre facilidades."""
         inst = self.des.inst
         movs = transferencias(X0, X1)
@@ -385,18 +495,26 @@ class Filme:
                 fichas.append((px, py, f"{c_(i)}:{qtd}", cor))
             y_t = np.maximum(y0, (X1.sum(axis=0) > 0).astype(np.int64))
             self.imagens.append(self.des.render(Xt, y_t, q, fichas=fichas, mostrar_custo=False, rotulos=False))
-            self.compactas.append(self.des.render(Xt, y_t, q, fichas=fichas, mostrar_custo=False, rotulos=False,
-                                                  compacto=True))
+            self.compactas.append(
+                self.des.render(Xt, y_t, q, fichas=fichas, mostrar_custo=False, rotulos=False, compacto=True)
+            )
             self.textos.append(None)
             self.duracoes.append(MS_TRANSICAO)
             self.parado.append(False)
 
     def salvar(self, nome: str) -> None:
         SAIDA.mkdir(parents=True, exist_ok=True)
-        quadros = [im.quantize(colors=128, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
-                   for im in self.imagens]
-        quadros[0].save(SAIDA / f"{nome}.gif", save_all=True, append_images=quadros[1:], duration=self.duracoes,
-                        loop=0, optimize=True)
+        quadros = [
+            im.quantize(colors=128, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE) for im in self.imagens
+        ]
+        quadros[0].save(
+            SAIDA / f"{nome}.gif",
+            save_all=True,
+            append_images=quadros[1:],
+            duration=self.duracoes,
+            loop=0,
+            optimize=True,
+        )
         self.imagens[0].save(SAIDA / f"{nome}_inicio.png")
         self.imagens[-1].save(SAIDA / f"{nome}.png")
         total = sum(self.duracoes) / 1000
@@ -416,8 +534,9 @@ class Filme:
             idx = list(range(ini, fim))
             texto = self.textos[fim - 1]
             assert texto is not None
-            indice.append({"etapa": k, "capa": f"{nome}_{k}.png", "clipe": f"{nome}_{k}.mp4" if len(idx) > 1 else None,
-                           **texto})
+            indice.append(
+                {"etapa": k, "capa": f"{nome}_{k}.png", "clipe": f"{nome}_{k}.mp4" if len(idx) > 1 else None, **texto}
+            )
             if len(idx) == 1:  # sem movimento: imagem parada
                 self.compactas[idx[0]].save(pasta / f"{nome}_{k}.png")
                 resumo.append("png")
@@ -433,8 +552,14 @@ class Filme:
                     ms.append(min(self.duracoes[i], MS_PAUSA_NO_CLIPE) if n > 0 else 400)
                 else:
                     ms.append(self.duracoes[i])
-            with imageio.get_writer(pasta / f"{nome}_{k}.mp4", fps=FPS_CLIPE, codec="libx264", quality=9,
-                                    pixelformat="yuv420p", macro_block_size=16) as video:
+            with imageio.get_writer(
+                pasta / f"{nome}_{k}.mp4",
+                fps=FPS_CLIPE,
+                codec="libx264",
+                quality=9,
+                pixelformat="yuv420p",
+                macro_block_size=16,
+            ) as video:
                 for i, d in zip(idx, ms, strict=True):
                     quadro = np.asarray(self.compactas[i])
                     for _ in range(max(1, round(d * FPS_CLIPE / 1000))):
@@ -474,8 +599,9 @@ def figura_instancia(des: Desenhista) -> None:
     """A instância de brinquedo sem nenhuma alocação (figura compacta do slide do problema)."""
     inst = des.inst
     X = np.zeros((inst.I, inst.J))
-    imagem = des.render(X, np.ones(inst.J, dtype=np.int64), Quadro("Instância de brinquedo"), mostrar_custo=False,
-                        compacto=True)
+    imagem = des.render(
+        X, np.ones(inst.J, dtype=np.int64), Quadro("Instância de brinquedo"), mostrar_custo=False, compacto=True
+    )
     (SAIDA / "steps").mkdir(parents=True, exist_ok=True)
     imagem.save(SAIDA / "steps" / "instancia.png")
     print("instancia.png")
@@ -492,10 +618,16 @@ def gif_gulosa(des: Desenhista) -> None:
     ordem_c = np.argsort(C, axis=0, kind="stable")
     X = np.zeros((I, J), dtype=np.int64)
     y = np.zeros(J, dtype=np.int64)
-    base = [Linha("Ordem de abertura (f/s crescente):", negrito=True),
-            Linha(" < ".join(f"{f_(j)} {inst.razao_custo_capacidade[j]:.2f}" for j in ordem_f), mono=True)]
-    filme.quadro(X, y, Quadro(titulo, "Abre a facilidade de menor custo fixo por unidade de capacidade.", base,
-                              duracao=3500), mostrar_custo=False)
+    base = [
+        Linha("Ordem de abertura (f/s crescente):", negrito=True),
+        Linha(" < ".join(f"{f_(j)} {inst.razao_custo_capacidade[j]:.2f}" for j in ordem_f), mono=True),
+    ]
+    filme.quadro(
+        X,
+        y,
+        Quadro(titulo, "Abre a facilidade de menor custo fixo por unidade de capacidade.", base, duracao=3500),
+        mostrar_custo=False,
+    )
     dem = inst.demandas.astype(np.int64).copy()
     livre = inst.capacidades.astype(np.int64).copy()
     atendidos: list[set[int]] = [set() for _ in range(J)]
@@ -515,23 +647,46 @@ def gif_gulosa(des: Desenhista) -> None:
             rivais = inst.conflitos[c] & atendidos[j]
             if rivais:
                 bloqueios.append((c, j))
-                linhas.append(Linha(f"{c_(c)} (c={C[c, j]}): ✕ conflito com {', '.join(c_(o) for o in sorted(rivais))}",
-                                    mono=True, cor=VERMELHO))
+                linhas.append(
+                    Linha(
+                        f"{c_(c)} (c={C[c, j]}): ✕ conflito com {', '.join(c_(o) for o in sorted(rivais))}",
+                        mono=True,
+                        cor=VERMELHO,
+                    )
+                )
                 continue
             q = int(min(dem[c], livre[j]))
             dem[c] -= q
             livre[j] -= q
             atendidos[j].add(c)
             X[c, j] += q
-            linhas.append(Linha(f"{c_(c)} (c={C[c, j]}): {q} un." + ("" if dem[c] == 0 else f", faltam {dem[c]}"),
-                                mono=True))
-        texto = base + [Linha(f"Abre {f_(j)} (capacidade {inst.capacidades[j]}), clientes por custo:", negrito=True,
-                              cor=LARANJA)] + linhas
+            linhas.append(
+                Linha(f"{c_(c)} (c={C[c, j]}): {q} un." + ("" if dem[c] == 0 else f", faltam {dem[c]}"), mono=True)
+            )
+        texto = (
+            base
+            + [
+                Linha(
+                    f"Abre {f_(j)} (capacidade {inst.capacidades[j]}), clientes por custo:", negrito=True, cor=LARANJA
+                )
+            ]
+            + linhas
+        )
         completa = dem.sum() == 0
-        legenda = (f"{f_(j)} atende os clientes mais baratos para ela, sem conflito, até lotar."
-                   if not completa else "Toda a demanda atendida: para.")
-        q_ = Quadro(titulo, legenda, texto, facilidades={j: LARANJA}, bloqueios=bloqueios,
-                    arestas={(c, j): LARANJA for c in range(I) if X[c, j] > X0[c, j]}, duracao=3500)
+        legenda = (
+            f"{f_(j)} atende os clientes mais baratos para ela, sem conflito, até lotar."
+            if not completa
+            else "Toda a demanda atendida: para."
+        )
+        q_ = Quadro(
+            titulo,
+            legenda,
+            texto,
+            facilidades={j: LARANJA},
+            bloqueios=bloqueios,
+            arestas={(c, j): LARANJA for c in range(I) if X[c, j] > X0[c, j]},
+            duracao=3500,
+        )
         filme.transicao(X0, X.copy(), y, q_)
         if completa:
             q_.texto_etapa = texto + [Linha(f"custo final = {des.custo(X, y)[2]}", negrito=True, cor=VERDE)]
@@ -563,17 +718,26 @@ def gif_ts_n1(des: Desenhista) -> None:
     c, a, b, t, delta, bloq = escolha
     filme = Filme(des)
     titulo = "Busca Tabu · N1: realocação (c, f1 → f2)"
-    filme.quadro(X, y, Quadro(titulo, "Solução gulosa: o ponto de partida da Busca Tabu.", [
-        Linha("Movimento N1", negrito=True, tamanho=14),
-        Linha("move carga do cliente c de f1 para f2"),
-        Linha("t = min( X[c,f1] , livre(f2) )", mono=True),
-        Linha(""),
-        Linha("Válido se:", negrito=True),
-        Linha("• f2 ≠ f1 e t > 0"),
-        Linha("• f2 não atende ninguém em conflito com c"),
-        Linha(""),
-        Linha("Todo vizinho N1 é viável.", cor=VERDE),
-    ], duracao=4200))
+    filme.quadro(
+        X,
+        y,
+        Quadro(
+            titulo,
+            "Solução gulosa: o ponto de partida da Busca Tabu.",
+            [
+                Linha("Movimento N1", negrito=True, tamanho=14),
+                Linha("move carga do cliente c de f1 para f2"),
+                Linha("t = min( X[c,f1] , livre(f2) )", mono=True),
+                Linha(""),
+                Linha("Válido se:", negrito=True),
+                Linha("• f2 ≠ f1 e t > 0"),
+                Linha("• f2 não atende ninguém em conflito com c"),
+                Linha(""),
+                Linha("Todo vizinho N1 é viável.", cor=VERDE),
+            ],
+            duracao=4200,
+        ),
+    )
 
     # candidatos do cliente c
     linhas = [Linha(f"Candidatos de {c_(c)} (em {f_(a)}: {X[c, a]})", negrito=True, tamanho=14)]
@@ -584,30 +748,69 @@ def gif_ts_n1(des: Desenhista) -> None:
         if k is not None:
             th = min(X[c, a], livre[h])
             cor = VERDE if h == b else TEXTO
-            linhas.append(Linha(f"→ {f_(h)}: t = min({X[c, a]}, {livre[h]}) = {th}   Δ = {int(viz.delta[k]):+d}", cor=cor,
-                                mono=True, tamanho=11.5))
+            linhas.append(
+                Linha(
+                    f"→ {f_(h)}: t = min({X[c, a]}, {livre[h]}) = {th}   Δ = {int(viz.delta[k]):+d}",
+                    cor=cor,
+                    mono=True,
+                    tamanho=11.5,
+                )
+            )
         elif est.bloqueio[c, h] > 0:
             quem = ", ".join(c_(o) for o in inst.conflitos[c] if X[o, h] > 0)
             linhas.append(Linha(f"→ {f_(h)}: ✕ conflito com {quem}", cor=VERMELHO, mono=True, tamanho=11.5))
         else:
             linhas.append(Linha(f"→ {f_(h)}: ✕ sem capacidade livre", cor=VERMELHO, mono=True, tamanho=11.5))
-    linhas += [Linha(""), Linha("Δ = t·(c[c,f2] − c[c,f1])", mono=True, tamanho=11.5),
-               Linha("    + f(f2) se abre − f(f1) se esvazia", mono=True, tamanho=11.5)]
-    filme.quadro(X, y, Quadro(titulo, f"{c_(c)} conflita com quem {f_(bloq[0])} atende: essa porta está fechada.", linhas,
-                              clientes={c: LARANJA}, facilidades={a: LARANJA, b: VERDE},
-                              arestas={(c, a): LARANJA}, bloqueios=[(c, h) for h in bloq], duracao=5200))
+    linhas += [
+        Linha(""),
+        Linha("Δ = t·(c[c,f2] − c[c,f1])", mono=True, tamanho=11.5),
+        Linha("    + f(f2) se abre − f(f1) se esvazia", mono=True, tamanho=11.5),
+    ]
+    filme.quadro(
+        X,
+        y,
+        Quadro(
+            titulo,
+            f"{c_(c)} conflita com quem {f_(bloq[0])} atende: essa porta está fechada.",
+            linhas,
+            clientes={c: LARANJA},
+            facilidades={a: LARANJA, b: VERDE},
+            arestas={(c, a): LARANJA},
+            bloqueios=[(c, h) for h in bloq],
+            duracao=5200,
+        ),
+    )
 
     X1 = X.copy()
     X1[c, a] -= t
     X1[c, b] += t
     y1 = (X1.sum(axis=0) > 0).astype(np.int64)
-    q_mov = Quadro(titulo, f"Realocação parcial: só cabem {t} das {X[c, a]} unidades em {f_(b)}.", linhas,
-                   clientes={c: LARANJA}, facilidades={a: LARANJA, b: VERDE})
+    q_mov = Quadro(
+        titulo,
+        f"Realocação parcial: só cabem {t} das {X[c, a]} unidades em {f_(b)}.",
+        linhas,
+        clientes={c: LARANJA},
+        facilidades={a: LARANJA, b: VERDE},
+    )
     filme.transicao(X, X1, y, q_mov)
-    filme.quadro(X1, y1, Quadro(titulo, f"Vizinho gerado: {c_(c)} agora é atendido por duas facilidades (múltiplas fontes).",
-                                linhas + [Linha(""), Linha(f"custo {des.custo(X, y)[2]} → {des.custo(X1, y1)[2]}  (Δ = {delta:+d})",
-                                                         negrito=True, cor=LARANJA)],
-                                clientes={c: LARANJA}, arestas={(c, a): LARANJA, (c, b): VERDE}, duracao=4500))
+    filme.quadro(
+        X1,
+        y1,
+        Quadro(
+            titulo,
+            f"Vizinho gerado: {c_(c)} agora é atendido por duas facilidades (múltiplas fontes).",
+            linhas
+            + [
+                Linha(""),
+                Linha(
+                    f"custo {des.custo(X, y)[2]} → {des.custo(X1, y1)[2]}  (Δ = {delta:+d})", negrito=True, cor=LARANJA
+                ),
+            ],
+            clientes={c: LARANJA},
+            arestas={(c, a): LARANJA, (c, b): VERDE},
+            duracao=4500,
+        ),
+    )
     assert des.custo(X1, y1)[2] - des.custo(X, y)[2] == delta
     filme.salvar("ts_n1")
 
@@ -644,23 +847,50 @@ def gif_ts_n2(des: Desenhista) -> None:
         Linha("Parcial: os dois mandam q = min(a, b)"),
         Linha("Fica a melhor das duas que for viável."),
     ]
-    filme.quadro(X, y, Quadro(titulo, "Troca: as cargas das duas facilidades quase não mudam.", base,
-                              clientes={c1: LARANJA, c2: ROXO}, arestas={(c1, a): LARANJA, (c2, b): ROXO},
-                              facilidades={a: TEXTO, b: TEXTO}, duracao=4200))
+    filme.quadro(
+        X,
+        y,
+        Quadro(
+            titulo,
+            "Troca: as cargas das duas facilidades quase não mudam.",
+            base,
+            clientes={c1: LARANJA, c2: ROXO},
+            arestas={(c1, a): LARANJA, (c2, b): ROXO},
+            facilidades={a: TEXTO, b: TEXTO},
+            duracao=4200,
+        ),
+    )
     nova_a, nova_b = carga[a] - qa + qb, carga[b] - qb + qa
     total = base + [
         Linha(""),
         Linha(f"Total: {c_(c1)} {f_(a)}→{f_(b)} ({qa}), {c_(c2)} {f_(b)}→{f_(a)} ({qb})", negrito=True, cor=VERMELHO),
-        Linha(f"carga {f_(a)}: {carga[a]} − {qa} + {qb} = {nova_a} / {cap[a]}", mono=True, tamanho=11.5,
-              cor=VERMELHO if nova_a > cap[a] else TEXTO),
-        Linha(f"carga {f_(b)}: {carga[b]} − {qb} + {qa} = {nova_b} / {cap[b]}", mono=True, tamanho=11.5,
-              cor=VERMELHO if nova_b > cap[b] else TEXTO),
+        Linha(
+            f"carga {f_(a)}: {carga[a]} − {qa} + {qb} = {nova_a} / {cap[a]}",
+            mono=True,
+            tamanho=11.5,
+            cor=VERMELHO if nova_a > cap[a] else TEXTO,
+        ),
+        Linha(
+            f"carga {f_(b)}: {carga[b]} − {qb} + {qa} = {nova_b} / {cap[b]}",
+            mono=True,
+            tamanho=11.5,
+            cor=VERMELHO if nova_b > cap[b] else TEXTO,
+        ),
         Linha("✕ estoura a capacidade: descartada", cor=VERMELHO, negrito=True),
     ]
-    filme.quadro(X, y, Quadro(titulo, "A troca total não cabe.", total, clientes={c1: LARANJA, c2: ROXO},
-                              arestas={(c1, a): LARANJA, (c2, b): ROXO},
-                              facilidades={a: VERMELHO if nova_a > cap[a] else TEXTO,
-                                           b: VERMELHO if nova_b > cap[b] else TEXTO}, duracao=5200))
+    filme.quadro(
+        X,
+        y,
+        Quadro(
+            titulo,
+            "A troca total não cabe.",
+            total,
+            clientes={c1: LARANJA, c2: ROXO},
+            arestas={(c1, a): LARANJA, (c2, b): ROXO},
+            facilidades={a: VERMELHO if nova_a > cap[a] else TEXTO, b: VERMELHO if nova_b > cap[b] else TEXTO},
+            duracao=5200,
+        ),
+    )
     parcial = base + [
         Linha(""),
         Linha(f"Parcial: os dois trocam q = min({qa}, {qb}) = {q}", negrito=True, cor=VERDE),
@@ -672,14 +902,24 @@ def gif_ts_n2(des: Desenhista) -> None:
     X1[c1, b] += q
     X1[c2, b] -= q
     X1[c2, a] += q
-    q_mov = Quadro(titulo, "A troca parcial cabe: as duas fichas cruzam ao mesmo tempo.", parcial,
-                   clientes={c1: LARANJA, c2: ROXO})
+    q_mov = Quadro(
+        titulo, "A troca parcial cabe: as duas fichas cruzam ao mesmo tempo.", parcial, clientes={c1: LARANJA, c2: ROXO}
+    )
     filme.transicao(X, X1, y, q_mov)
     y1 = (X1.sum(axis=0) > 0).astype(np.int64)
     assert des.custo(X1, y1)[2] - des.custo(X, y)[2] == delta
-    filme.quadro(X1, y1, Quadro(titulo, f"Vizinho {nome_movimento((c1, c2, a, b, q))}: Δ = {delta:+d}.", parcial,
-                                clientes={c1: LARANJA, c2: ROXO},
-                                arestas={(c1, b): LARANJA, (c2, a): ROXO, (c1, a): LARANJA, (c2, b): ROXO}, duracao=4800))
+    filme.quadro(
+        X1,
+        y1,
+        Quadro(
+            titulo,
+            f"Vizinho {nome_movimento((c1, c2, a, b, q))}: Δ = {delta:+d}.",
+            parcial,
+            clientes={c1: LARANJA, c2: ROXO},
+            arestas={(c1, b): LARANJA, (c2, a): ROXO, (c1, a): LARANJA, (c2, b): ROXO},
+            duracao=4800,
+        ),
+    )
     filme.salvar("ts_n2")
 
 
@@ -697,8 +937,10 @@ def gif_ts_tabu(des: Desenhista, iteracoes: int = 5) -> None:
         viz = avaliar_vizinhanca(est, troca_flexivel=True)
         ordem = primeiros_em_ordem(viz.delta, max(len(lista) + 1, 5))[:5]
         mov, delta = escolher_movimento(viz, est.custo, melhor, lista)
-        linhas = [Linha(f"Iteração {it} · corrente {est.custo} · melhor {melhor}", negrito=True, tamanho=13.5),
-                  Linha(f"{len(viz.delta)} vizinhos; os 5 de menor custo:", tamanho=11.5)]
+        linhas = [
+            Linha(f"Iteração {it} · corrente {est.custo} · melhor {melhor}", negrito=True, tamanho=13.5),
+            Linha(f"{len(viz.delta)} vizinhos; os 5 de menor custo:", tamanho=11.5),
+        ]
         for k in ordem:
             m = viz.movimento(int(k))
             d = int(viz.delta[k])
@@ -711,30 +953,47 @@ def gif_ts_tabu(des: Desenhista, iteracoes: int = 5) -> None:
             linhas.append(Linha(f"{d:+4d}  {nome_movimento(m)} {marca}", cor=cor, mono=True, tamanho=10.2))
         linhas += [Linha(""), Linha("Lista tabu (inversos):", negrito=True, tamanho=12)]
         linhas += [Linha("  " + nome_curto(m), mono=True, tamanho=10.5, cor=ROXO) for m in lista.itens[-4:]] or [
-            Linha("  vazia", cor=CINZA, tamanho=11)]
+            Linha("  vazia", cor=CINZA, tamanho=11)
+        ]
         pulou = lista.eh_tabu(viz.movimento(int(ordem[0]))) and viz.movimento(int(ordem[0])) != mov
-        legenda = ("O melhor vizinho desfaz um passo recente: é tabu e não melhora o melhor global, então é pulado."
-                   if pulou else ("Aceita o melhor vizinho, mesmo que piore a corrente." if delta >= 0 else
-                                  "Aceita o melhor vizinho não tabu."))
+        legenda = (
+            "O melhor vizinho desfaz um passo recente: é tabu e não melhora o melhor global, então é pulado."
+            if pulou
+            else (
+                "Aceita o melhor vizinho, mesmo que piore a corrente."
+                if delta >= 0
+                else "Aceita o melhor vizinho não tabu."
+            )
+        )
         X0, y0 = est.solucao.X.copy(), est.solucao.y.copy()
         envolvidos = {mov[0]: LARANJA} | ({mov[1]: ROXO} if len(mov) >= 4 else {})
-        filme.quadro(X0, y0, Quadro(titulo, legenda, linhas, clientes=envolvidos, duracao=5600 if pulou else 4200,
-                                    painel_y=7.9))
+        filme.quadro(
+            X0, y0, Quadro(titulo, legenda, linhas, clientes=envolvidos, duracao=5600 if pulou else 4200, painel_y=7.9)
+        )
         aplicar_movimento(est, mov, delta)
         lista.registrar(mov)
         melhor = min(melhor, est.custo)
         filme.transicao(X0, est.solucao.X.copy(), y0, Quadro(titulo, legenda, linhas, clientes=envolvidos))
         assert des.custo(est.solucao.X, est.solucao.y)[2] == est.custo
-    filme.quadro(est.solucao.X, est.solucao.y, Quadro(titulo, "E assim até o prazo de J segundos; devolve a melhor solução vista.", [
-        Linha("Regra de escolha", negrito=True, tamanho=14),
-        Linha("1. ordena os vizinhos por Δ (estável)"),
-        Linha("2. pega o 1º que não é tabu"),
-        Linha("   ou que bate o melhor global (aspiração)"),
-        Linha("3. aplica, mesmo se piorar"),
-        Linha("4. o inverso entra na lista tabu"),
-        Linha(""),
-        Linha(f"melhor custo visto: {melhor}", negrito=True, cor=VERDE),
-    ], duracao=4500))
+    filme.quadro(
+        est.solucao.X,
+        est.solucao.y,
+        Quadro(
+            titulo,
+            "E assim até o prazo de J segundos; devolve a melhor solução vista.",
+            [
+                Linha("Regra de escolha", negrito=True, tamanho=14),
+                Linha("1. ordena os vizinhos por Δ (estável)"),
+                Linha("2. pega o 1º que não é tabu"),
+                Linha("   ou que bate o melhor global (aspiração)"),
+                Linha("3. aplica, mesmo se piorar"),
+                Linha("4. o inverso entra na lista tabu"),
+                Linha(""),
+                Linha(f"melhor custo visto: {melhor}", negrito=True, cor=VERDE),
+            ],
+            duracao=4500,
+        ),
+    )
     filme.salvar("ts_tabu")
 
 
@@ -743,8 +1002,20 @@ def gif_ts_tabu(des: Desenhista, iteracoes: int = 5) -> None:
 # ---------------------------------------------------------------------------------------------------------------------
 # Escolhidos por busca: a decodificação usa o reparo e um bloqueio por conflito, e a busca local sem fechamento não
 # melhora a solução (166), enquanto com fechamento ela cai para 144.
-POSICAO_EXEMPLO = np.array([1.2, 1.9, -0.9, -2.7,  # abertura F1..F4
-                            0.4, -2.1, 1.3, -0.9, -0.3, 2.9])  # prioridade c1..c6
+POSICAO_EXEMPLO = np.array(
+    [
+        1.2,
+        1.9,
+        -0.9,
+        -2.7,  # abertura F1..F4
+        0.4,
+        -2.1,
+        1.3,
+        -0.9,
+        -0.3,
+        2.9,
+    ]
+)  # prioridade c1..c6
 SORTEIOS_EXEMPLO = np.array([0.67, 0.71, 0.53, 0.76])
 
 
@@ -759,8 +1030,9 @@ class _Sorteios:
         return self.valores.copy()
 
 
-def decodificar_passos(inst: Instance, x: NDArray[np.float64], r: NDArray[np.float64]) -> tuple[
-        NDArray[np.bool_], list[int], NDArray[np.int64], list[tuple[int, int, int, list[int]]], NDArray[np.int64]]:
+def decodificar_passos(
+    inst: Instance, x: NDArray[np.float64], r: NDArray[np.float64]
+) -> tuple[NDArray[np.bool_], list[int], NDArray[np.int64], list[tuple[int, int, int, list[int]]], NDArray[np.int64]]:
     """O decodificador passo a passo (mesma lógica de ``decoder_kernel.alocar``).
 
     Returns:
@@ -817,58 +1089,115 @@ def gif_pso_decoder(des: Desenhista) -> Solucao:
             caixa = (0.62, 0.12, 0.36, 0.66) if ESTADO["compacto"] else (0.6, 0.08, 0.38, 0.26)
             sub = ax.inset_axes(caixa, transform=ax.transAxes)
             sub.set_facecolor(FUNDO)
-            cores = [AZUL if destaque in ("abre", "tudo") else CINZA] * J + \
-                    [ROXO if destaque in ("prio", "tudo") else CINZA] * inst.I
+            cores = [AZUL if destaque in ("abre", "tudo") else CINZA] * J + [
+                ROXO if destaque in ("prio", "tudo") else CINZA
+            ] * inst.I
             sub.bar(range(J + inst.I), x, color=cores)
             sub.axhline(0, color=TEXTO, lw=0.8)
-            sub.set_xticks(range(J + inst.I), [f_(j) for j in range(J)] + [c_(i) for i in range(inst.I)], fontsize=fs(9))
+            sub.set_xticks(
+                range(J + inst.I), [f_(j) for j in range(J)] + [c_(i) for i in range(inst.I)], fontsize=fs(9)
+            )
             sub.tick_params(axis="y", labelsize=fs(8))
             sub.set_title("posição x  (J abertura + C prioridade)", fontsize=fs(10))
             for s in ("top", "right"):
                 sub.spines[s].set_visible(False)
+
         return desenhar
 
-    filme.quadro(vazio, np.zeros(J, dtype=np.int64), Quadro(titulo, "A partícula é um vetor de números reais; quem cria a solução é o decodificador.", [
-        Linha("PSO-YP: x tem J + C posições", negrito=True, tamanho=14),
-        Linha("• x[j]  → abrir a facilidade j?"),
-        Linha("• x[J+i] → prioridade do cliente i"),
-        Linha(""),
-        Linha("PSO-Y: só as J primeiras;"),
-        Linha("a ordem dos clientes é fixa (maior demanda)."),
-    ], extra=barras("tudo"), duracao=4200), mostrar_custo=False)
+    filme.quadro(
+        vazio,
+        np.zeros(J, dtype=np.int64),
+        Quadro(
+            titulo,
+            "A partícula é um vetor de números reais; quem cria a solução é o decodificador.",
+            [
+                Linha("PSO-YP: x tem J + C posições", negrito=True, tamanho=14),
+                Linha("• x[j]  → abrir a facilidade j?"),
+                Linha("• x[J+i] → prioridade do cliente i"),
+                Linha(""),
+                Linha("PSO-Y: só as J primeiras;"),
+                Linha("a ordem dos clientes é fixa (maior demanda)."),
+            ],
+            extra=barras("tudo"),
+            duracao=4200,
+        ),
+        mostrar_custo=False,
+    )
 
     linhas = [Linha("1. Abertura: abre j se sig(x[j]) > r", negrito=True, tamanho=13)]
     for j in range(J):
-        s = sigmoide(x[j:j + 1])[0]
-        linhas.append(Linha(f"{f_(j)}: sig({x[j]:+.1f}) = {s:.2f} {'>' if sorteada[j] else '≤'} r = {r[j]:.2f} → "
-                            f"{'abre' if sorteada[j] else 'fechada'}", mono=True, tamanho=10.5,
-                            cor=VERDE if sorteada[j] else CINZA))
+        s = sigmoide(x[j : j + 1])[0]
+        linhas.append(
+            Linha(
+                f"{f_(j)}: sig({x[j]:+.1f}) = {s:.2f} {'>' if sorteada[j] else '≤'} r = {r[j]:.2f} → "
+                f"{'abre' if sorteada[j] else 'fechada'}",
+                mono=True,
+                tamanho=10.5,
+                cor=VERDE if sorteada[j] else CINZA,
+            )
+        )
     y_s = sorteada.astype(np.int64)
-    filme.quadro(vazio, y_s, Quadro(titulo, "O sorteio dá diversidade: a mesma posição pode abrir facilidades diferentes.",
-                                    linhas, extra=barras("abre"), duracao=5000), mostrar_custo=False)
+    filme.quadro(
+        vazio,
+        y_s,
+        Quadro(
+            titulo,
+            "O sorteio dá diversidade: a mesma posição pode abrir facilidades diferentes.",
+            linhas,
+            extra=barras("abre"),
+            duracao=5000,
+        ),
+        mostrar_custo=False,
+    )
 
     cap_s = int(inst.capacidades[sorteada].sum())
-    linhas2 = linhas + [Linha(""), Linha("2. Reparo de capacidade", negrito=True, tamanho=13),
-                        Linha(f"capacidade aberta {cap_s} < demanda {inst.demandas.sum()}", mono=True, tamanho=10.5,
-                              cor=VERMELHO)]
+    linhas2 = linhas + [
+        Linha(""),
+        Linha("2. Reparo de capacidade", negrito=True, tamanho=13),
+        Linha(f"capacidade aberta {cap_s} < demanda {inst.demandas.sum()}", mono=True, tamanho=10.5, cor=VERMELHO),
+    ]
     aberta = sorteada.copy()
     for n, j in enumerate(reparo):
         aberta[j] = True
-        linhas2.append(Linha(f"+ abre {f_(j)} (menor f/s = {inst.razao_custo_capacidade[j]:.2f}) → "
-                             f"{int(inst.capacidades[aberta].sum())}", mono=True, tamanho=10.5, cor=AZUL))
-        filme.quadro(vazio, aberta.astype(np.int64), Quadro(titulo, "Sem capacidade suficiente, abre na ordem da gulosa (f/s).",
-                                                            linhas2, facilidades={j: AZUL}, extra=barras("abre"),
-                                                            duracao=3000), mostrar_custo=False,
-                     fim_de_etapa=n == len(reparo) - 1)
+        linhas2.append(
+            Linha(
+                f"+ abre {f_(j)} (menor f/s = {inst.razao_custo_capacidade[j]:.2f}) → "
+                f"{int(inst.capacidades[aberta].sum())}",
+                mono=True,
+                tamanho=10.5,
+                cor=AZUL,
+            )
+        )
+        filme.quadro(
+            vazio,
+            aberta.astype(np.int64),
+            Quadro(
+                titulo,
+                "Sem capacidade suficiente, abre na ordem da gulosa (f/s).",
+                linhas2,
+                facilidades={j: AZUL},
+                extra=barras("abre"),
+                duracao=3000,
+            ),
+            mostrar_custo=False,
+            fim_de_etapa=n == len(reparo) - 1,
+        )
 
-    linhas3 = [Linha("3. Ordem: prioridade decrescente", negrito=True, tamanho=13),
-               Linha("   " + " > ".join(c_(i) for i in ordem), mono=True, tamanho=11.5, cor=ROXO),
-               Linha(""), Linha("4. Alocação gulosa", negrito=True, tamanho=13),
-               Linha("cada cliente vai para a aberta mais barata", tamanho=11.5),
-               Linha("com capacidade e sem conflito", tamanho=11.5)]
+    linhas3 = [
+        Linha("3. Ordem: prioridade decrescente", negrito=True, tamanho=13),
+        Linha("   " + " > ".join(c_(i) for i in ordem), mono=True, tamanho=11.5, cor=ROXO),
+        Linha(""),
+        Linha("4. Alocação gulosa", negrito=True, tamanho=13),
+        Linha("cada cliente vai para a aberta mais barata", tamanho=11.5),
+        Linha("com capacidade e sem conflito", tamanho=11.5),
+    ]
     y_a = aberta.astype(np.int64)
-    filme.quadro(vazio, y_a, Quadro(titulo, "A prioridade decide quem escolhe primeiro.", linhas3, extra=barras("prio"),
-                                    duracao=3800), mostrar_custo=False)
+    filme.quadro(
+        vazio,
+        y_a,
+        Quadro(titulo, "A prioridade decide quem escolhe primeiro.", linhas3, extra=barras("prio"), duracao=3800),
+        mostrar_custo=False,
+    )
     X = vazio.copy()
     primeiro_bloqueio = next((n for n, p in enumerate(passos) if p[3]), len(passos))
     for n, (i, j, q, bloq) in enumerate(passos):
@@ -878,8 +1207,14 @@ def gif_pso_decoder(des: Desenhista) -> Solucao:
         if bloq:
             txt += f"; {', '.join(f_(h) for h in bloq)} bloqueada"
         lin = linhas3 + [Linha(""), Linha(txt, mono=True, tamanho=11, cor=LARANJA)]
-        q_ = Quadro(titulo, "Conflito: depois que um cliente entra, seus rivais não podem usar aquela facilidade.", lin,
-                    clientes={i: LARANJA}, bloqueios=[(i, h) for h in bloq], extra=barras("prio"))
+        q_ = Quadro(
+            titulo,
+            "Conflito: depois que um cliente entra, seus rivais não podem usar aquela facilidade.",
+            lin,
+            clientes={i: LARANJA},
+            bloqueios=[(i, h) for h in bloq],
+            extra=barras("prio"),
+        )
         filme.transicao(X, X1, y_a, q_)
         X = X1
         q_.duracao = 1900 if not bloq else 3400
@@ -888,17 +1223,29 @@ def gif_pso_decoder(des: Desenhista) -> Solucao:
         filme.quadro(X, y_a, q_, mostrar_custo=False, fim_de_etapa=n in (primeiro_bloqueio - 1, len(passos) - 1))
     y_f = (X.sum(axis=0) > 0).astype(np.int64)
     fechadas = [f_(j) for j in range(J) if y_a[j] and not y_f[j]]
-    final = [Linha("5. Limpeza e aptidão", negrito=True, tamanho=13),
-             Linha(("fecha as sem carga: " + ", ".join(fechadas)) if fechadas else "todas as abertas têm carga",
-                   tamanho=11.5),
-             Linha(""),
-             Linha(f"aptidão = (demanda não atendida, custo)", mono=True, tamanho=11.5),
-             Linha(f"        = {aptidao}", mono=True, tamanho=12, negrito=True, cor=VERDE),
-             Linha(""),
-             Linha("Toda solução completa vence", tamanho=11.5),
-             Linha("qualquer solução incompleta.", tamanho=11.5)]
-    filme.quadro(X, y_f, Quadro(titulo, "Conferido: é exatamente o que o decodificador do código devolve.", final,
-                                duracao=5200, extra=barras("tudo")))
+    final = [
+        Linha("5. Limpeza e aptidão", negrito=True, tamanho=13),
+        Linha(
+            ("fecha as sem carga: " + ", ".join(fechadas)) if fechadas else "todas as abertas têm carga", tamanho=11.5
+        ),
+        Linha(""),
+        Linha(f"aptidão = (demanda não atendida, custo)", mono=True, tamanho=11.5),
+        Linha(f"        = {aptidao}", mono=True, tamanho=12, negrito=True, cor=VERDE),
+        Linha(""),
+        Linha("Toda solução completa vence", tamanho=11.5),
+        Linha("qualquer solução incompleta.", tamanho=11.5),
+    ]
+    filme.quadro(
+        X,
+        y_f,
+        Quadro(
+            titulo,
+            "Conferido: é exatamente o que o decodificador do código devolve.",
+            final,
+            duracao=5200,
+            extra=barras("tudo"),
+        ),
+    )
     assert des.custo(X, y_f)[2] == aptidao[1]
     filme.salvar("pso_decoder")
     return real
@@ -920,15 +1267,25 @@ def gif_busca_local(des: Desenhista, partida: Solucao) -> None:
 
     titulo = "PSO-YPL · busca local na solução do gbest"
     filme = Filme(des)
-    regras = [Linha("Até 5 passadas; em cada uma:", negrito=True, tamanho=13.5),
-              Linha("1. N1 de cada cliente"),
-              Linha("2. trocas (total; se não, parcial)"),
-              Linha("3. fechar cada facilidade aberta"),
-              Linha("aplica na hora todo movimento que melhora", tamanho=11.5, cor=CINZA),
-              Linha("")]
+    regras = [
+        Linha("Até 5 passadas; em cada uma:", negrito=True, tamanho=13.5),
+        Linha("1. N1 de cada cliente"),
+        Linha("2. trocas (total; se não, parcial)"),
+        Linha("3. fechar cada facilidade aberta"),
+        Linha("aplica na hora todo movimento que melhora", tamanho=11.5, cor=CINZA),
+        Linha(""),
+    ]
     sem_fechar = avaliacao(busca_local(partida, inst, fechamento=False), inst)
-    filme.quadro(X, y, Quadro(titulo, f"Sem o fechamento, a busca local para em {sem_fechar}: N1 e trocas sozinhos não melhoram.",
-                              regras, duracao=4000))
+    filme.quadro(
+        X,
+        y,
+        Quadro(
+            titulo,
+            f"Sem o fechamento, a busca local para em {sem_fechar}: N1 e trocas sozinhos não melhoram.",
+            regras,
+            duracao=4000,
+        ),
+    )
     historico: list[Linha] = []
     fechou = False
     for passada in range(1, 6):
@@ -941,7 +1298,9 @@ def gif_busca_local(des: Desenhista, partida: Solucao) -> None:
             if tipo == "n1":
                 ok = realocar_cliente(k, y, X, C, F, cap, carga, bloqueio, membros, n_membros, posicao, viz, n_viz)
             elif tipo == "n2":
-                ok = trocar_a_partir_de(k, X, C, cap, carga, bloqueio, conflito, membros, n_membros, posicao, viz, n_viz)
+                ok = trocar_a_partir_de(
+                    k, X, C, cap, carga, bloqueio, conflito, membros, n_membros, posicao, viz, n_viz
+                )
             else:
                 ok = fechar_facilidade(k, y, X, C, F, cap, carga, bloqueio, membros, n_membros, posicao, viz, n_viz)
             if not ok:
@@ -951,14 +1310,27 @@ def gif_busca_local(des: Desenhista, partida: Solucao) -> None:
             custo1 = des.custo(X, y)[2]
             assert custo1 < custo0
             fechou |= tipo == "fecha"
-            historico.append(Linha(f"passada {passada}: {rotulo:<22} {custo0} → {custo1}", mono=True, tamanho=10.5,
-                                   cor=VERDE if tipo == "fecha" else LARANJA))
+            historico.append(
+                Linha(
+                    f"passada {passada}: {rotulo:<22} {custo0} → {custo1}",
+                    mono=True,
+                    tamanho=10.5,
+                    cor=VERDE if tipo == "fecha" else LARANJA,
+                )
+            )
             cor = VERDE if tipo == "fecha" else LARANJA
-            legenda = {"n1": "N1: realocar carga do cliente para uma facilidade mais barata.",
-                       "n2": "Troca: dois clientes trocam de facilidade.",
-                       "fecha": f"Fechamento: toda a carga de {f_(k)} cabe nas outras abertas, e o custo fixo some."}[tipo]
-            q_ = Quadro(titulo, legenda, regras + historico[-7:],
-                        facilidades={k: cor} if tipo != "n1" else {}, clientes={k: cor} if tipo == "n1" else {})
+            legenda = {
+                "n1": "N1: realocar carga do cliente para uma facilidade mais barata.",
+                "n2": "Troca: dois clientes trocam de facilidade.",
+                "fecha": f"Fechamento: toda a carga de {f_(k)} cabe nas outras abertas, e o custo fixo some.",
+            }[tipo]
+            q_ = Quadro(
+                titulo,
+                legenda,
+                regras + historico[-7:],
+                facilidades={k: cor} if tipo != "n1" else {},
+                clientes={k: cor} if tipo == "n1" else {},
+            )
             filme.transicao(X0, X.copy(), y0, q_, cor=cor)
             q_.duracao = 3400
             filme.quadro(X, y, q_)
@@ -968,8 +1340,13 @@ def gif_busca_local(des: Desenhista, partida: Solucao) -> None:
     assert fechou, "o exemplo deveria fechar uma facilidade"
     real = busca_local(partida, inst, fechamento=True)
     assert np.array_equal(real.X, X), "o passo a passo difere da busca local real"
-    filme.quadro(X, y, Quadro(titulo, "Conferido com busca_local(..., fechamento=True) do código.", regras + historico[-7:],
-                              duracao=5200))
+    filme.quadro(
+        X,
+        y,
+        Quadro(
+            titulo, "Conferido com busca_local(..., fechamento=True) do código.", regras + historico[-7:], duracao=5200
+        ),
+    )
     filme.salvar("ypl_local_search")
 
 
@@ -1021,14 +1398,30 @@ def gif_path_relinking(des: Desenhista) -> None:
                 for j in range(inst.J):
                     ax.text(x0 + 0.3 + j * cw, y0 + 0.12, f_(j), ha="center", fontsize=fs(8.5), color=CINZA)
                 for i in range(inst.I):
-                    ax.text(x0 - 0.12, y0 - 0.25 - i * ch, c_(i), ha="right", va="center", fontsize=fs(8.5), color=CINZA)
+                    ax.text(
+                        x0 - 0.12, y0 - 0.25 - i * ch, c_(i), ha="right", va="center", fontsize=fs(8.5), color=CINZA
+                    )
                     for j in range(inst.J):
                         v, gv = X[i, j], guia[i, j]
                         cor = "#fce8e6" if (col == 0 and v > gv) else ("#e6f4ea" if (col == 0 and v < gv) else "white")
-                        ax.add_patch(Rectangle((x0 + 0.05 + j * cw, y0 - (ch + 0.04) - i * ch), cw - 0.05, ch - 0.04,
-                                               fc=cor, ec=CINZA, lw=0.6))
-                        ax.text(x0 + 0.3 + j * cw, y0 - 0.26 - i * ch, str(M[i, j]) if M[i, j] else "·",
-                                ha="center", va="center", fontsize=fs(9.5))
+                        ax.add_patch(
+                            Rectangle(
+                                (x0 + 0.05 + j * cw, y0 - (ch + 0.04) - i * ch),
+                                cw - 0.05,
+                                ch - 0.04,
+                                fc=cor,
+                                ec=CINZA,
+                                lw=0.6,
+                            )
+                        )
+                        ax.text(
+                            x0 + 0.3 + j * cw,
+                            y0 - 0.26 - i * ch,
+                            str(M[i, j]) if M[i, j] else "·",
+                            ha="center",
+                            va="center",
+                            fontsize=fs(9.5),
+                        )
             ax.text(gx, gy - 6 * ch - 0.32, "vermelho: acima da guia · verde: abaixo", fontsize=fs(9.5), color=CINZA)
             caixa = (0.62, 0.06, 0.36, 0.26) if compacto else (0.61, 0.1, 0.36, 0.22)
             sub = ax.inset_axes(caixa, transform=ax.transAxes)
@@ -1045,14 +1438,25 @@ def gif_path_relinking(des: Desenhista) -> None:
                 sub.spines[s].set_visible(False)
             if not compacto:
                 ax.text(9.7, 7.85, passo, fontsize=12, fontweight="bold", color=LARANJA)
+
         return desenhar
 
-    filme.quadro(est.solucao.X, est.solucao.y, Quadro(
-        titulo, f"Elite com {len(elite)} soluções da busca; a inicial é a de menor custo e a guia a mais distante dela.",
-        extra=grades(est.solucao.X, f"início: distância Σ|X − guia| = {distancias[0]}"), duracao=5000,
-        texto_etapa=[Linha(f"inicial: custo {custos[0]} · guia: custo {avaliacao(elite.solucao(k_guia), inst)}",
-                           negrito=True),
-                     Linha(f"distância Σ|X − guia| = {distancias[0]}", mono=True)]))
+    filme.quadro(
+        est.solucao.X,
+        est.solucao.y,
+        Quadro(
+            titulo,
+            f"Elite com {len(elite)} soluções da busca; a inicial é a de menor custo e a guia a mais distante dela.",
+            extra=grades(est.solucao.X, f"início: distância Σ|X − guia| = {distancias[0]}"),
+            duracao=5000,
+            texto_etapa=[
+                Linha(
+                    f"inicial: custo {custos[0]} · guia: custo {avaliacao(elite.solucao(k_guia), inst)}", negrito=True
+                ),
+                Linha(f"distância Σ|X − guia| = {distancias[0]}", mono=True),
+            ],
+        ),
+    )
     melhor = est.custo
     while True:
         pares = pares_direcionais(est.solucao.X, guia)
@@ -1070,28 +1474,50 @@ def gif_path_relinking(des: Desenhista) -> None:
         tipo = "N1_R" if len(passo.transferencias) == 1 else "N2_R"
         desc = "; ".join(f"{c_(c)} {f_(a)}→{f_(b)} ({q})" for c, a, b, q in passo.transferencias)
         texto = f"passo {len(custos) - 1}: {tipo} {desc}  Δ={passo.delta:+d}"
-        q_ = Quadro(titulo, "Cada passo tira carga de onde a corrente está acima da guia e põe onde está abaixo; "
-                            "pega o vizinho mais barato, mesmo que piore.", extra=grades(X0, texto))
+        q_ = Quadro(
+            titulo,
+            "Cada passo tira carga de onde a corrente está acima da guia e põe onde está abaixo; "
+            "pega o vizinho mais barato, mesmo que piore.",
+            extra=grades(X0, texto),
+        )
         filme.transicao(X0, est.solucao.X.copy(), y0, q_)
         assert des.custo(est.solucao.X, est.solucao.y)[2] == est.custo
-        filme.quadro(est.solucao.X, est.solucao.y, Quadro(titulo, q_.legenda, extra=grades(est.solucao.X, texto),
-                                                          duracao=3000, texto_etapa=[
-                                                              Linha(f"passo {len(custos) - 1}: {tipo}", negrito=True,
-                                                                    cor=LARANJA),
-                                                              Linha(desc, mono=True),
-                                                              Linha(f"custo {custos[-2]} → {custos[-1]} "
-                                                                    f"(Δ = {passo.delta:+d})", mono=True),
-                                                              Linha(f"distância à guia: {distancias[-1]}", mono=True)]))
+        filme.quadro(
+            est.solucao.X,
+            est.solucao.y,
+            Quadro(
+                titulo,
+                q_.legenda,
+                extra=grades(est.solucao.X, texto),
+                duracao=3000,
+                texto_etapa=[
+                    Linha(f"passo {len(custos) - 1}: {tipo}", negrito=True, cor=LARANJA),
+                    Linha(desc, mono=True),
+                    Linha(f"custo {custos[-2]} → {custos[-1]} (Δ = {passo.delta:+d})", mono=True),
+                    Linha(f"distância à guia: {distancias[-1]}", mono=True),
+                ],
+            ),
+        )
         melhor = min(melhor, est.custo)
     assert np.array_equal(est.solucao.X, guia) or len(custos) > 1
     k = int(np.argmin(custos))
-    fim = (f"Chegou à guia em {len(custos) - 1} passos. A melhor solução do caminho "
-           + (f"é a do passo {k} (custo {custos[k]} < {custos[0]})." if k > 0 else "é a própria inicial: aqui não melhorou."))
-    filme.quadro(est.solucao.X, est.solucao.y, Quadro(titulo, fim, extra=grades(est.solucao.X, "fim do caminho"),
-                                                      duracao=5500, texto_etapa=[
-                                                          Linha("custos no caminho: " + " → ".join(map(str, custos)),
-                                                                mono=True),
-                                                          Linha(f"melhor: {min(custos)}", negrito=True, cor=VERDE)]))
+    fim = f"Chegou à guia em {len(custos) - 1} passos. A melhor solução do caminho " + (
+        f"é a do passo {k} (custo {custos[k]} < {custos[0]})." if k > 0 else "é a própria inicial: aqui não melhorou."
+    )
+    filme.quadro(
+        est.solucao.X,
+        est.solucao.y,
+        Quadro(
+            titulo,
+            fim,
+            extra=grades(est.solucao.X, "fim do caminho"),
+            duracao=5500,
+            texto_etapa=[
+                Linha("custos no caminho: " + " → ".join(map(str, custos)), mono=True),
+                Linha(f"melhor: {min(custos)}", negrito=True, cor=VERDE),
+            ],
+        ),
+    )
     filme.salvar("path_relinking")
 
 

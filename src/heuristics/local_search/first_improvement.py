@@ -112,21 +112,22 @@ def busca_local(
         for c in range(inst.I):  # N1: realocação do cliente c de f1 para f2
             if passou_do_prazo(prazo):
                 return Solucao(y, X)
-            if realocar_cliente(c, y, X, C, F, cap, carga, bloqueio, membros, n_membros, posicao,
-                                vizinhos, n_vizinhos):
+            if realocar_cliente(c, y, X, C, F, cap, carga, bloqueio, membros, n_membros, posicao, vizinhos, n_vizinhos):
                 melhorou = True
         for f1 in range(inst.J):  # N2 e troca parcial entre (c1, f1) e (c2, f2)
             if passou_do_prazo(prazo):
                 return Solucao(y, X)
-            if trocar_a_partir_de(f1, X, C, cap, carga, bloqueio, conflito, membros, n_membros, posicao,
-                                  vizinhos, n_vizinhos):
+            if trocar_a_partir_de(
+                f1, X, C, cap, carga, bloqueio, conflito, membros, n_membros, posicao, vizinhos, n_vizinhos
+            ):
                 melhorou = True
         if fechamento:
             for f in range(inst.J):  # fechamento: realoca toda a demanda de f e a fecha, se compensar
                 if passou_do_prazo(prazo):
                     return Solucao(y, X)
-                if fechar_facilidade(f, y, X, C, F, cap, carga, bloqueio, membros, n_membros, posicao,
-                                     vizinhos, n_vizinhos):
+                if fechar_facilidade(
+                    f, y, X, C, F, cap, carga, bloqueio, membros, n_membros, posicao, vizinhos, n_vizinhos
+                ):
                     melhorou = True
         if not melhorou:
             break

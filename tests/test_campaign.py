@@ -95,8 +95,24 @@ def test_pastas_com_underscore_nao_entram_na_tabela(tmp_path: Path) -> None:
 
 
 def test_rodar_em_paralelo_mostra_todas_as_rodadas(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    main(["run", "--instances", "I_50", "--variants", "G-TS", "R-TS", "--seeds", "1", "--time-factor", "0.01",
-          "--processes", "2", "--output", str(tmp_path)])
+    main(
+        [
+            "run",
+            "--instances",
+            "I_50",
+            "--variants",
+            "G-TS",
+            "R-TS",
+            "--seeds",
+            "1",
+            "--time-factor",
+            "0.01",
+            "--processes",
+            "2",
+            "--output",
+            str(tmp_path),
+        ]
+    )
     saida = capsys.readouterr().out
     assert "[1/2]" in saida and "[2/2]" in saida
     assert len(list(tmp_path.glob("*/I_50/seed_00.json"))) == 2

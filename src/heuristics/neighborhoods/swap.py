@@ -90,11 +90,12 @@ def avaliar_trocas(estado: EstadoBusca) -> tuple[NDArray[np.int64], NDArray[np.i
     partes_delta: list[NDArray[np.int64]] = []
     for b in blocos(cli, fac, qtd):
         linhas, colunas = np.nonzero(troca_total_valida(estado, b))
-        k1, k2 = b.inicio + linhas, colunas        # índices das entradas (c1, f1) e (c2, f2)
+        k1, k2 = b.inicio + linhas, colunas  # índices das entradas (c1, f1) e (c2, f2)
         cliente1, cliente2, fac1, fac2 = cli[k1], cli[k2], fac[k1], fac[k2]
         partes_mov.append(np.column_stack((cliente1, cliente2, fac1, fac2)))
-        partes_delta.append(delta_troca(qtd[k1], qtd[k2], C[cliente1, fac1], C[cliente1, fac2],
-                                        C[cliente2, fac1], C[cliente2, fac2]))
+        partes_delta.append(
+            delta_troca(qtd[k1], qtd[k2], C[cliente1, fac1], C[cliente1, fac2], C[cliente2, fac1], C[cliente2, fac2])
+        )
     return ordenar(partes_mov, partes_delta, 4)
 
 

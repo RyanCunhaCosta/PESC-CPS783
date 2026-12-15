@@ -78,9 +78,14 @@ def resolver_milp(inst: Instance, tempo_limite: float | None = None) -> tuple[So
     custo = np.concatenate([inst.custos_transporte.ravel(), np.zeros(nx), inst.custos_fixos])
     limite_sup = np.concatenate([np.repeat(inst.demandas, J), np.ones(nx + J)])
     opcoes = {"time_limit": tempo_limite} if tempo_limite is not None else {}
-    res = milp(custo, constraints=LinearConstraint(A.tocsr(), lb, ub), integrality=np.ones(n),
-               bounds=Bounds(0, limite_sup), options=opcoes)
+    res = milp(
+        custo,
+        constraints=LinearConstraint(A.tocsr(), lb, ub),
+        integrality=np.ones(n),
+        bounds=Bounds(0, limite_sup),
+        options=opcoes,
+    )
     if res.x is None:
         raise RuntimeError(f"MILP sem solução: {res.message}")
     valores = np.rint(res.x).astype(np.int64)
-    return Solucao(valores[2 * nx:], valores[:nx].reshape(I, J)), str(res.message)
+    return Solucao(valores[2 * nx :], valores[:nx].reshape(I, J)), str(res.message)

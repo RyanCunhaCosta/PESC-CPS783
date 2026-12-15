@@ -55,11 +55,11 @@ def test_troca_flexivel_e_a_melhor_das_duas_por_par(instancia: Instance) -> None
         separadas = avaliar_vizinhanca(estado, incluir_n22=True)
         flex = avaliar_vizinhanca(estado, troca_flexivel=True)
         assert len(flex.n1) == len(separadas.n1)
-        deltas_n2 = separadas.delta[len(separadas.n1): len(separadas.n1) + len(separadas.n2)]
+        deltas_n2 = separadas.delta[len(separadas.n1) : len(separadas.n1) + len(separadas.n2)]
         total = {tuple(int(x) for x in m): int(d) for m, d in zip(separadas.n2, deltas_n2, strict=True)}
         parcial = {
             tuple(int(x) for x in m[:4]): int(d)
-            for m, d in zip(separadas.n22, separadas.delta[len(separadas.n1) + len(separadas.n2):], strict=True)
+            for m, d in zip(separadas.n22, separadas.delta[len(separadas.n1) + len(separadas.n2) :], strict=True)
         }
         pares = set(total) | set(parcial)
         # um movimento por par, nenhum par repetido entre a total e a parcial
@@ -67,8 +67,8 @@ def test_troca_flexivel_e_a_melhor_das_duas_por_par(instancia: Instance) -> None
         assert _chaves(flex.n2) | _chaves(flex.n22) == pares
         assert len(flex.n2) + len(flex.n22) == len(pares)
         # e o escolhido é o de menor delta (a total no empate)
-        delta_n2 = flex.delta[len(flex.n1): len(flex.n1) + len(flex.n2)]
-        delta_n22 = flex.delta[len(flex.n1) + len(flex.n2):]
+        delta_n2 = flex.delta[len(flex.n1) : len(flex.n1) + len(flex.n2)]
+        delta_n22 = flex.delta[len(flex.n1) + len(flex.n2) :]
         for m, d in zip(flex.n2, delta_n2, strict=True):
             chave = tuple(int(x) for x in m)
             assert d == total[chave] and d <= parcial.get(chave, d)

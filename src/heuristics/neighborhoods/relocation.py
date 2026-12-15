@@ -71,9 +71,7 @@ def delta_realocacao(
         $\Delta$ (negativo = o movimento melhora a solução).
 
     """
-    return (transferencia * (custo_destino - custo_origem)
-            + fixo_destino * abre_destino
-            - fixo_origem * fecha_origem)
+    return transferencia * (custo_destino - custo_origem) + fixo_destino * abre_destino - fixo_origem * fecha_origem
 
 
 def avaliar_realocacoes(estado: EstadoBusca) -> tuple[NDArray[np.int64], NDArray[np.int64]]:
@@ -89,14 +87,14 @@ def avaliar_realocacoes(estado: EstadoBusca) -> tuple[NDArray[np.int64], NDArray
     """
     inst, y, X = estado.inst, estado.solucao.y, estado.solucao.X
     C, F = inst.custos_transporte, inst.custos_fixos
-    clientes, origens = np.nonzero(X)                    # pares (c, f1) com carga, em ordem
+    clientes, origens = np.nonzero(X)  # pares (c, f1) com carga, em ordem
     quantidade = X[clientes, origens]
-    folga = inst.capacidades - estado.carga              # capacidade livre de cada f2
+    folga = inst.capacidades - estado.carga  # capacidade livre de cada f2
 
     # transferencia[s, f2]: quanto da entrada s = (c, f1) cabe em f2
     transferencia = np.minimum(quantidade[:, None], folga[None, :])
     valido = (transferencia > 0) & (estado.bloqueio[clientes] == 0)
-    valido[np.arange(len(clientes)), origens] = False    # f2 diferente de f1
+    valido[np.arange(len(clientes)), origens] = False  # f2 diferente de f1
 
     delta = delta_realocacao(
         transferencia,

@@ -39,9 +39,16 @@ from numpy.typing import NDArray
 
 
 @numba.njit(cache=True)
-def _entrar(i: int, j: int, membros: NDArray[np.int64], n_membros: NDArray[np.int64],
-            posicao: NDArray[np.int64], bloqueio: NDArray[np.int64],
-            vizinhos: NDArray[np.int64], n_vizinhos: NDArray[np.int64]) -> None:
+def _entrar(
+    i: int,
+    j: int,
+    membros: NDArray[np.int64],
+    n_membros: NDArray[np.int64],
+    posicao: NDArray[np.int64],
+    bloqueio: NDArray[np.int64],
+    vizinhos: NDArray[np.int64],
+    n_vizinhos: NDArray[np.int64],
+) -> None:
     """Registra que ``j`` passou a atender ``i`` (se ainda não atendia)."""
     if posicao[i, j] >= 0:
         return
@@ -53,9 +60,16 @@ def _entrar(i: int, j: int, membros: NDArray[np.int64], n_membros: NDArray[np.in
 
 
 @numba.njit(cache=True)
-def _sair(i: int, j: int, membros: NDArray[np.int64], n_membros: NDArray[np.int64],
-          posicao: NDArray[np.int64], bloqueio: NDArray[np.int64],
-          vizinhos: NDArray[np.int64], n_vizinhos: NDArray[np.int64]) -> None:
+def _sair(
+    i: int,
+    j: int,
+    membros: NDArray[np.int64],
+    n_membros: NDArray[np.int64],
+    posicao: NDArray[np.int64],
+    bloqueio: NDArray[np.int64],
+    vizinhos: NDArray[np.int64],
+    n_vizinhos: NDArray[np.int64],
+) -> None:
     """Registra que ``j`` deixou de atender ``i`` (troca com o último da lista)."""
     k = posicao[i, j]
     ultimo = membros[j, n_membros[j] - 1]
@@ -103,8 +117,11 @@ def realocar_cliente(
             abre = 1 if y[f2] == 0 else 0
             fecha = 1 if carga[f1] == t else 0  # f1 tem carga, logo está aberta (ver relocation.py)
             # delta = variação do transporte + custo fixo de abrir f2 - custo fixo economizado ao esvaziar f1
-            delta = t * (custos_transporte[c, f2] - custos_transporte[c, f1]) \
-                + custos_fixos[f2] * abre - custos_fixos[f1] * fecha
+            delta = (
+                t * (custos_transporte[c, f2] - custos_transporte[c, f1])
+                + custos_fixos[f2] * abre
+                - custos_fixos[f1] * fecha
+            )
             if delta < 0:  # primeira melhora: aplica na hora e continua a varredura
                 X[c, f1] -= t
                 X[c, f2] += t
@@ -148,9 +165,9 @@ def trocar_a_partir_de(
     n_facilidades = carga.shape[0]
     melhorou = False
     for f2 in range(f1 + 1, n_facilidades):
-        lista1 = membros[f1, :n_membros[f1]].copy()
+        lista1 = membros[f1, : n_membros[f1]].copy()
         for c1 in lista1:
-            lista2 = membros[f2, :n_membros[f2]].copy()
+            lista2 = membros[f2, : n_membros[f2]].copy()
             for c2 in lista2:
                 a = X[c1, f1]
                 b = X[c2, f2]
@@ -161,8 +178,9 @@ def trocar_a_partir_de(
                     qa = a if tentativa == 0 else q
                     qb = b if tentativa == 0 else q
                     # c1 manda qa de f1 para f2 e c2 manda qb de f2 para f1 (sem custo fixo: ninguém abre ou fecha)
-                    delta = qa * (custos_transporte[c1, f2] - custos_transporte[c1, f1]) \
-                        + qb * (custos_transporte[c2, f1] - custos_transporte[c2, f2])
+                    delta = qa * (custos_transporte[c1, f2] - custos_transporte[c1, f1]) + qb * (
+                        custos_transporte[c2, f1] - custos_transporte[c2, f2]
+                    )
                     if delta >= 0:
                         continue
                     # as cargas depois da troca precisam caber nas capacidades
@@ -223,7 +241,7 @@ def fechar_facilidade(
     if y[f] == 0 or carga[f] == 0:
         return False
     n_facilidades = y.shape[0]
-    clientes = membros[f, :n_membros[f]].copy()
+    clientes = membros[f, : n_membros[f]].copy()
     n = clientes.shape[0]
     mov_c = np.empty(n * n_facilidades, dtype=np.int64)
     mov_g = np.empty(n * n_facilidades, dtype=np.int64)

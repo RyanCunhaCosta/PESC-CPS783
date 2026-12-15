@@ -66,8 +66,9 @@ def avaliar_trocas_parciais(estado: EstadoBusca) -> tuple[NDArray[np.int64], NDA
         cliente1, cliente2, fac1, fac2 = cli[k1], cli[k2], fac[k1], fac[k2]
         q = np.minimum(qtd[k1], qtd[k2])
         partes_mov.append(np.column_stack((cliente1, cliente2, fac1, fac2, q)))
-        partes_delta.append(delta_troca(q, q, C[cliente1, fac1], C[cliente1, fac2],
-                                        C[cliente2, fac1], C[cliente2, fac2]))
+        partes_delta.append(
+            delta_troca(q, q, C[cliente1, fac1], C[cliente1, fac2], C[cliente2, fac1], C[cliente2, fac2])
+        )
     return ordenar(partes_mov, partes_delta, 5)
 
 

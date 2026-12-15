@@ -28,10 +28,10 @@ def test_arquivo_elite_guarda_as_melhores_distintas_e_viaveis() -> None:
     arq = EliteDeAberturas(2)
     a, b, c = np.array([1, 0, 1]), np.array([1, 1, 0]), np.array([0, 1, 1])
     assert arq.oferecer((0, 50), a) and arq.oferecer((0, 40), b)
-    assert not arq.oferecer((0, 40), b)          # repetida
-    assert not arq.oferecer((1, 10), c)          # inviável
-    assert not arq.oferecer((0, 60), c)          # pior que a pior guardada (cheio)
-    assert arq.oferecer((0, 30), c)              # entra e expulsa a pior
+    assert not arq.oferecer((0, 40), b)  # repetida
+    assert not arq.oferecer((1, 10), c)  # inviável
+    assert not arq.oferecer((0, 60), c)  # pior que a pior guardada (cheio)
+    assert arq.oferecer((0, 30), c)  # entra e expulsa a pior
     assert [apt for apt, _ in arq.itens] == [(0, 30), (0, 40)]
     assert arq.melhor() is not None and arq.melhor()[0] == (0, 30)
     assert arq.sortear_origem(np.random.default_rng(0)) is not None
@@ -163,9 +163,7 @@ def test_elite_sem_clones_e_substitui_a_pior(i50: Instance, duas_solucoes: tuple
     assert sorted(item.custo for item in elite.itens) == [90, 95]
 
 
-def test_inicial_e_o_menor_custo_e_guia_a_mais_distante(
-    i50: Instance, duas_solucoes: tuple[Solucao, Solucao]
-) -> None:
+def test_inicial_e_o_menor_custo_e_guia_a_mais_distante(i50: Instance, duas_solucoes: tuple[Solucao, Solucao]) -> None:
     inicial, final = duas_solucoes
     elite = ListaElite()
     elite.oferecer(inicial, avaliacao(inicial, i50))

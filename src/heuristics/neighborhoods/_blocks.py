@@ -47,8 +47,12 @@ def blocos(cli: NDArray[np.int64], fac: NDArray[np.int64], qtd: NDArray[np.int64
         fim = inicio + TAMANHO_BLOCO
         yield Bloco(
             inicio,
-            cli[inicio:fim, None], fac[inicio:fim, None], qtd[inicio:fim, None],
-            cli[None, :], fac[None, :], qtd[None, :],
+            cli[inicio:fim, None],
+            fac[inicio:fim, None],
+            qtd[inicio:fim, None],
+            cli[None, :],
+            fac[None, :],
+            qtd[None, :],
         )
 
 
@@ -57,8 +61,8 @@ def troca_total_valida(estado: EstadoBusca, b: Bloco) -> NDArray[np.bool_]:
     cap, carga, bloqueio = estado.inst.capacidades, estado.carga, estado.bloqueio
     em_conflito = estado.inst.matriz_conflitos[b.c1, b.c2]
     valido = (b.c1 < b.c2) & (b.f1 != b.f2)
-    valido &= bloqueio[b.c1, b.f2] - em_conflito == 0      # c1 cabe em f2 sem conflito
-    valido &= bloqueio[b.c2, b.f1] - em_conflito == 0      # c2 cabe em f1 sem conflito
+    valido &= bloqueio[b.c1, b.f2] - em_conflito == 0  # c1 cabe em f2 sem conflito
+    valido &= bloqueio[b.c2, b.f1] - em_conflito == 0  # c2 cabe em f1 sem conflito
     valido &= carga[b.f1] - b.q1 + b.q2 <= cap[b.f1]
     valido &= carga[b.f2] - b.q2 + b.q1 <= cap[b.f2]
     return valido

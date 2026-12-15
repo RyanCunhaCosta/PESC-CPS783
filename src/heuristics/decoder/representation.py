@@ -83,7 +83,7 @@ class Representacao:
     def ordem_clientes(self, posicao: NDArray[np.float64]) -> NDArray[np.int64]:
         """Ordem de atendimento: decrescente na prioridade, ou fixa (maior demanda primeiro)."""
         if self.usar_prioridade:
-            return np.argsort(-posicao[self.inst.J:], kind="stable")
+            return np.argsort(-posicao[self.inst.J :], kind="stable")
         return self._ordem_fixa
 
     def posicao_da_solucao(self, solucao: Solucao) -> NDArray[np.float64]:

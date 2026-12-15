@@ -32,10 +32,10 @@ def test_gulosa_desempate_e_viavel_reprodutivel_e_diversa(i50: Instance) -> None
     inst = i50
     custos = [avaliacao(gulosa_desempate(inst, s), inst) for s in range(6)]
     assert all(eh_viavel(gulosa_desempate(inst, s), inst) for s in range(3))
-    assert custos[2] == avaliacao(gulosa_desempate(inst, 2), inst)           # mesma semente, mesma solução
-    assert len(set(custos)) > 1                                              # sementes diferentes, soluções diferentes
+    assert custos[2] == avaliacao(gulosa_desempate(inst, 2), inst)  # mesma semente, mesma solução
+    assert len(set(custos)) > 1  # sementes diferentes, soluções diferentes
     base = avaliacao(gulosa(inst, 0), inst)
-    assert all(abs(c - base) / base < 0.05 for c in custos)                  # qualidade da mesma ordem da gulosa
+    assert all(abs(c - base) / base < 0.05 for c in custos)  # qualidade da mesma ordem da gulosa
 
 
 def test_gulosa_desempate_sem_empates_relevantes_igual_a_gulosa(toy: Instance) -> None:

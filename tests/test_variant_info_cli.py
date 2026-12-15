@@ -104,7 +104,20 @@ def test_cli_diferenca(capsys: pytest.CaptureFixture[str]) -> None:
 
 
 def test_cli_rodar_por_hipotese(tmp_path: Path) -> None:
-    main(["run", "--hypothesis", "H9", "--instances", "I_50", "--seeds", "1", "--time-factor", "0.01",
-          "--output", str(tmp_path)])
+    main(
+        [
+            "run",
+            "--hypothesis",
+            "H9",
+            "--instances",
+            "I_50",
+            "--seeds",
+            "1",
+            "--time-factor",
+            "0.01",
+            "--output",
+            str(tmp_path),
+        ]
+    )
     gravadas = sorted(p.name for p in tmp_path.iterdir())
     assert gravadas == ["G-PSO-YPL-w_9to4_lin", "G-PSO-YPL-w_9to4_lin-close"]

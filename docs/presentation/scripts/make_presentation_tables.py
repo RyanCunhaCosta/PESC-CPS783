@@ -22,8 +22,21 @@ SUMARIO = RAIZ / "data" / "outputs" / "tables" / "summary.csv"
 SAIDA = RAIZ / "docs" / "presentation" / "results.md"
 PR_MH = RAIZ / "docs" / "experiments" / "path_relinking_mh_vs_pr.md"
 
-INSTANCIAS = ["I_50", "I_100", "I_150", "I_200", "I_250", "I_300", "I_400",
-              "I_500", "I_600", "I_700", "I_800", "I_900", "I_1000"]
+INSTANCIAS = [
+    "I_50",
+    "I_100",
+    "I_150",
+    "I_200",
+    "I_250",
+    "I_300",
+    "I_400",
+    "I_500",
+    "I_600",
+    "I_700",
+    "I_800",
+    "I_900",
+    "I_1000",
+]
 
 GRUPOS: dict[str, dict[str, str]] = {
     "Busca Tabu: aleatoriedade na gulosa e tamanho da lista": {

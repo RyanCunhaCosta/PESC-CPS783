@@ -118,8 +118,13 @@ def _executar_em_paralelo(
         ativas = gerente.dict()  # rodada -> instante de início, preenchido pelos processos
         barras = [
             tqdm(
-                total=1, desc=f"processo {v + 1}: livre", bar_format=FORMATO_BARRA_PROCESSO, position=v + 1,
-                leave=False, dynamic_ncols=True, disable=None,
+                total=1,
+                desc=f"processo {v + 1}: livre",
+                bar_format=FORMATO_BARRA_PROCESSO,
+                position=v + 1,
+                leave=False,
+                dynamic_ncols=True,
+                disable=None,
             )
             for v in range(processos)
         ]

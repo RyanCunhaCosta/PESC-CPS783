@@ -31,7 +31,11 @@ def pso_por_tempo(p: ParametrosPSO, **mudancas: object) -> ParametrosPSO:
 
 
 TS_V2 = ParametrosTS(
-    tamanho_lista_tabu=8, divisor_lista_tabu=None, max_iter=300, max_iter_sem_melhoria=50, vizinhanca_n22=False,
+    tamanho_lista_tabu=8,
+    divisor_lista_tabu=None,
+    max_iter=300,
+    max_iter_sem_melhoria=50,
+    vizinhanca_n22=False,
     troca_flexivel=False,
 )
 """Parâmetros da v2 do notebook do Renan (parada por iterações)."""
