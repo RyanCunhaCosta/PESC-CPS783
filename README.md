@@ -74,7 +74,7 @@ explica cada parte e roda tudo na instância de exemplo.
     ├── experiments/                    documentação dos experimentos: taxonomia, hipóteses, plano, diagrama e o
     │                                   índice gerado das variantes
     ├── report/                         relatório final
-    └── presentation/                   slides da apresentação
+    └── presentation/                   tabelas e animações da apresentação, e os scripts/ que as geram
 ```
 
 Cada arquivo de `src/` tem uma única responsabilidade e abre com uma docstring que explica a parte do método que

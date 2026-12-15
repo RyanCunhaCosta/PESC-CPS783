@@ -36,3 +36,9 @@ data/outputs/viewer.html
 
 # rodadas suspeitas, renomeadas para serem refeitas
 *.json.old
+
+# vídeos das etapas da apresentação (gerados por docs/presentation/scripts/make_presentation_gifs.py)
+*.mp4
+
+# arquivos de backup do claude
+.claude

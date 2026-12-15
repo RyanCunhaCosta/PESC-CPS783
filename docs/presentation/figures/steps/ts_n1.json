@@ -1,0 +1,179 @@
+[
+ {
+  "etapa": 1,
+  "capa": "ts_n1_1.png",
+  "clipe": null,
+  "legenda": "Solução gulosa: o ponto de partida da Busca Tabu.",
+  "layout": "q",
+  "linhas": [
+   {
+    "texto": "Movimento N1",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": true
+   },
+   {
+    "texto": "move carga do cliente c de f1 para f2",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "t = min( X[c,f1] , livre(f2) )",
+    "cor": "#202124",
+    "mono": true,
+    "negrito": false
+   },
+   {
+    "texto": "",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "Válido se:",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": true
+   },
+   {
+    "texto": "• f2 ≠ f1 e t > 0",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "• f2 não atende ninguém em conflito com c",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "Todo vizinho N1 é viável.",
+    "cor": "#188038",
+    "mono": false,
+    "negrito": false
+   }
+  ]
+ },
+ {
+  "etapa": 2,
+  "capa": "ts_n1_2.png",
+  "clipe": null,
+  "legenda": "c4 conflita com quem F3 atende: essa porta está fechada.",
+  "layout": "q",
+  "linhas": [
+   {
+    "texto": "Candidatos de c4 (em F4: 6)",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": true
+   },
+   {
+    "texto": "→ F1: t = min(6, 2) = 2   Δ = +14",
+    "cor": "#188038",
+    "mono": true,
+    "negrito": false
+   },
+   {
+    "texto": "→ F2: t = min(6, 6) = 6   Δ = +36",
+    "cor": "#202124",
+    "mono": true,
+    "negrito": false
+   },
+   {
+    "texto": "→ F3: ✕ conflito com c5",
+    "cor": "#d93025",
+    "mono": true,
+    "negrito": false
+   },
+   {
+    "texto": "",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "Δ = t·(c[c,f2] − c[c,f1])",
+    "cor": "#202124",
+    "mono": true,
+    "negrito": false
+   },
+   {
+    "texto": "    + f(f2) se abre − f(f1) se esvazia",
+    "cor": "#202124",
+    "mono": true,
+    "negrito": false
+   }
+  ]
+ },
+ {
+  "etapa": 3,
+  "capa": "ts_n1_3.png",
+  "clipe": "ts_n1_3.mp4",
+  "legenda": "Vizinho gerado: c4 agora é atendido por duas facilidades (múltiplas fontes).",
+  "layout": "q",
+  "linhas": [
+   {
+    "texto": "Candidatos de c4 (em F4: 6)",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": true
+   },
+   {
+    "texto": "→ F1: t = min(6, 2) = 2   Δ = +14",
+    "cor": "#188038",
+    "mono": true,
+    "negrito": false
+   },
+   {
+    "texto": "→ F2: t = min(6, 6) = 6   Δ = +36",
+    "cor": "#202124",
+    "mono": true,
+    "negrito": false
+   },
+   {
+    "texto": "→ F3: ✕ conflito com c5",
+    "cor": "#d93025",
+    "mono": true,
+    "negrito": false
+   },
+   {
+    "texto": "",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "Δ = t·(c[c,f2] − c[c,f1])",
+    "cor": "#202124",
+    "mono": true,
+    "negrito": false
+   },
+   {
+    "texto": "    + f(f2) se abre − f(f1) se esvazia",
+    "cor": "#202124",
+    "mono": true,
+    "negrito": false
+   },
+   {
+    "texto": "",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "custo 166 → 180  (Δ = +14)",
+    "cor": "#e37400",
+    "mono": false,
+    "negrito": true
+   }
+  ]
+ }
+]

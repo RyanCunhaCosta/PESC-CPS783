@@ -1,0 +1,371 @@
+[
+ {
+  "etapa": 1,
+  "capa": "pso_decoder_1.png",
+  "clipe": null,
+  "legenda": "A partícula é um vetor de números reais; quem cria a solução é o decodificador.",
+  "layout": "w",
+  "linhas": [
+   {
+    "texto": "PSO-YP: x tem J + C posições",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": true
+   },
+   {
+    "texto": "• x[j]  → abrir a facilidade j?",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "• x[J+i] → prioridade do cliente i",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "PSO-Y: só as J primeiras;",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "a ordem dos clientes é fixa (maior demanda).",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   }
+  ]
+ },
+ {
+  "etapa": 2,
+  "capa": "pso_decoder_2.png",
+  "clipe": null,
+  "legenda": "O sorteio dá diversidade: a mesma posição pode abrir facilidades diferentes.",
+  "layout": "w",
+  "linhas": [
+   {
+    "texto": "1. Abertura: abre j se sig(x[j]) > r",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": true
+   },
+   {
+    "texto": "F1: sig(+1.2) = 0.77 > r = 0.67 → abre",
+    "cor": "#188038",
+    "mono": true,
+    "negrito": false
+   },
+   {
+    "texto": "F2: sig(+1.9) = 0.87 > r = 0.71 → abre",
+    "cor": "#188038",
+    "mono": true,
+    "negrito": false
+   },
+   {
+    "texto": "F3: sig(-0.9) = 0.29 ≤ r = 0.53 → fechada",
+    "cor": "#9aa0a6",
+    "mono": true,
+    "negrito": false
+   },
+   {
+    "texto": "F4: sig(-2.7) = 0.06 ≤ r = 0.76 → fechada",
+    "cor": "#9aa0a6",
+    "mono": true,
+    "negrito": false
+   }
+  ]
+ },
+ {
+  "etapa": 3,
+  "capa": "pso_decoder_3.png",
+  "clipe": "pso_decoder_3.mp4",
+  "legenda": "Sem capacidade suficiente, abre na ordem da gulosa (f/s).",
+  "layout": "w",
+  "linhas": [
+   {
+    "texto": "1. Abertura: abre j se sig(x[j]) > r",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": true
+   },
+   {
+    "texto": "F1: sig(+1.2) = 0.77 > r = 0.67 → abre",
+    "cor": "#188038",
+    "mono": true,
+    "negrito": false
+   },
+   {
+    "texto": "F2: sig(+1.9) = 0.87 > r = 0.71 → abre",
+    "cor": "#188038",
+    "mono": true,
+    "negrito": false
+   },
+   {
+    "texto": "F3: sig(-0.9) = 0.29 ≤ r = 0.53 → fechada",
+    "cor": "#9aa0a6",
+    "mono": true,
+    "negrito": false
+   },
+   {
+    "texto": "F4: sig(-2.7) = 0.06 ≤ r = 0.76 → fechada",
+    "cor": "#9aa0a6",
+    "mono": true,
+    "negrito": false
+   },
+   {
+    "texto": "",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "2. Reparo de capacidade",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": true
+   },
+   {
+    "texto": "capacidade aberta 12 < demanda 22",
+    "cor": "#d93025",
+    "mono": true,
+    "negrito": false
+   },
+   {
+    "texto": "+ abre F4 (menor f/s = 1.67) → 21",
+    "cor": "#1a73e8",
+    "mono": true,
+    "negrito": false
+   },
+   {
+    "texto": "+ abre F3 (menor f/s = 3.00) → 32",
+    "cor": "#1a73e8",
+    "mono": true,
+    "negrito": false
+   }
+  ]
+ },
+ {
+  "etapa": 4,
+  "capa": "pso_decoder_4.png",
+  "clipe": null,
+  "legenda": "A prioridade decide quem escolhe primeiro.",
+  "layout": "w",
+  "linhas": [
+   {
+    "texto": "3. Ordem: prioridade decrescente",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": true
+   },
+   {
+    "texto": "   c6 > c3 > c1 > c5 > c4 > c2",
+    "cor": "#8430ce",
+    "mono": true,
+    "negrito": false
+   },
+   {
+    "texto": "",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "4. Alocação gulosa",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": true
+   },
+   {
+    "texto": "cada cliente vai para a aberta mais barata",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "com capacidade e sem conflito",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   }
+  ]
+ },
+ {
+  "etapa": 5,
+  "capa": "pso_decoder_5.png",
+  "clipe": "pso_decoder_5.mp4",
+  "legenda": "Conflito: depois que um cliente entra, seus rivais não podem usar aquela facilidade.",
+  "layout": "w",
+  "linhas": [
+   {
+    "texto": "3. Ordem: prioridade decrescente",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": true
+   },
+   {
+    "texto": "   c6 > c3 > c1 > c5 > c4 > c2",
+    "cor": "#8430ce",
+    "mono": true,
+    "negrito": false
+   },
+   {
+    "texto": "",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "4. Alocação gulosa",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": true
+   },
+   {
+    "texto": "cada cliente vai para a aberta mais barata",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "com capacidade e sem conflito",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "c1 → F2 (c=2), q=4",
+    "cor": "#e37400",
+    "mono": true,
+    "negrito": false
+   }
+  ]
+ },
+ {
+  "etapa": 6,
+  "capa": "pso_decoder_6.png",
+  "clipe": "pso_decoder_6.mp4",
+  "legenda": "Conflito: depois que um cliente entra, seus rivais não podem usar aquela facilidade.",
+  "layout": "w",
+  "linhas": [
+   {
+    "texto": "3. Ordem: prioridade decrescente",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": true
+   },
+   {
+    "texto": "   c6 > c3 > c1 > c5 > c4 > c2",
+    "cor": "#8430ce",
+    "mono": true,
+    "negrito": false
+   },
+   {
+    "texto": "",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "4. Alocação gulosa",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": true
+   },
+   {
+    "texto": "cada cliente vai para a aberta mais barata",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "com capacidade e sem conflito",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "c2 → F4 (c=4), q=2",
+    "cor": "#e37400",
+    "mono": true,
+    "negrito": false
+   }
+  ]
+ },
+ {
+  "etapa": 7,
+  "capa": "pso_decoder_7.png",
+  "clipe": null,
+  "legenda": "Conferido: é exatamente o que o decodificador do código devolve.",
+  "layout": "w",
+  "linhas": [
+   {
+    "texto": "5. Limpeza e aptidão",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": true
+   },
+   {
+    "texto": "todas as abertas têm carga",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "aptidão = (demanda não atendida, custo)",
+    "cor": "#202124",
+    "mono": true,
+    "negrito": false
+   },
+   {
+    "texto": "        = (0, 166)",
+    "cor": "#188038",
+    "mono": true,
+    "negrito": true
+   },
+   {
+    "texto": "",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "Toda solução completa vence",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "qualquer solução incompleta.",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   }
+  ]
+ }
+]

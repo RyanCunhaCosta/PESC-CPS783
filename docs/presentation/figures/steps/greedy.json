@@ -1,0 +1,158 @@
+[
+ {
+  "etapa": 1,
+  "capa": "greedy_1.png",
+  "clipe": null,
+  "legenda": "Abre a facilidade de menor custo fixo por unidade de capacidade.",
+  "layout": "q",
+  "linhas": [
+   {
+    "texto": "Ordem de abertura (f/s crescente):",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": true
+   },
+   {
+    "texto": "F4 1.67 < F3 3.00 < F1 5.00 < F2 5.00",
+    "cor": "#202124",
+    "mono": true,
+    "negrito": false
+   }
+  ]
+ },
+ {
+  "etapa": 2,
+  "capa": "greedy_2.png",
+  "clipe": "greedy_2.mp4",
+  "legenda": "F4 atende os clientes mais baratos para ela, sem conflito, até lotar.",
+  "layout": "q",
+  "linhas": [
+   {
+    "texto": "Ordem de abertura (f/s crescente):",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": true
+   },
+   {
+    "texto": "F4 1.67 < F3 3.00 < F1 5.00 < F2 5.00",
+    "cor": "#202124",
+    "mono": true,
+    "negrito": false
+   },
+   {
+    "texto": "Abre F4 (capacidade 9), clientes por custo:",
+    "cor": "#e37400",
+    "mono": false,
+    "negrito": true
+   },
+   {
+    "texto": "c4 (c=2): 6 un.",
+    "cor": "#202124",
+    "mono": true,
+    "negrito": false
+   },
+   {
+    "texto": "c2 (c=4): 2 un.",
+    "cor": "#202124",
+    "mono": true,
+    "negrito": false
+   },
+   {
+    "texto": "c3 (c=6): 1 un., faltam 3",
+    "cor": "#202124",
+    "mono": true,
+    "negrito": false
+   }
+  ]
+ },
+ {
+  "etapa": 3,
+  "capa": "greedy_3.png",
+  "clipe": "greedy_3.mp4",
+  "legenda": "F3 atende os clientes mais baratos para ela, sem conflito, até lotar.",
+  "layout": "q",
+  "linhas": [
+   {
+    "texto": "Ordem de abertura (f/s crescente):",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": true
+   },
+   {
+    "texto": "F4 1.67 < F3 3.00 < F1 5.00 < F2 5.00",
+    "cor": "#202124",
+    "mono": true,
+    "negrito": false
+   },
+   {
+    "texto": "Abre F3 (capacidade 11), clientes por custo:",
+    "cor": "#e37400",
+    "mono": false,
+    "negrito": true
+   },
+   {
+    "texto": "c5 (c=3): 4 un.",
+    "cor": "#202124",
+    "mono": true,
+    "negrito": false
+   },
+   {
+    "texto": "c3 (c=4): 3 un.",
+    "cor": "#202124",
+    "mono": true,
+    "negrito": false
+   },
+   {
+    "texto": "c1 (c=7): ✕ conflito com c5",
+    "cor": "#d93025",
+    "mono": true,
+    "negrito": false
+   },
+   {
+    "texto": "c6 (c=9): 2 un.",
+    "cor": "#202124",
+    "mono": true,
+    "negrito": false
+   }
+  ]
+ },
+ {
+  "etapa": 4,
+  "capa": "greedy_4.png",
+  "clipe": "greedy_4.mp4",
+  "legenda": "Toda a demanda atendida: para.",
+  "layout": "q",
+  "linhas": [
+   {
+    "texto": "Ordem de abertura (f/s crescente):",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": true
+   },
+   {
+    "texto": "F4 1.67 < F3 3.00 < F1 5.00 < F2 5.00",
+    "cor": "#202124",
+    "mono": true,
+    "negrito": false
+   },
+   {
+    "texto": "Abre F1 (capacidade 6), clientes por custo:",
+    "cor": "#e37400",
+    "mono": false,
+    "negrito": true
+   },
+   {
+    "texto": "c1 (c=5): 4 un.",
+    "cor": "#202124",
+    "mono": true,
+    "negrito": false
+   },
+   {
+    "texto": "custo final = 166",
+    "cor": "#188038",
+    "mono": false,
+    "negrito": true
+   }
+  ]
+ }
+]

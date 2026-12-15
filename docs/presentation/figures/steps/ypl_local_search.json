@@ -1,0 +1,155 @@
+[
+ {
+  "etapa": 1,
+  "capa": "ypl_local_search_1.png",
+  "clipe": null,
+  "legenda": "Sem o fechamento, a busca local para em 166: N1 e trocas sozinhos não melhoram.",
+  "layout": "q",
+  "linhas": [
+   {
+    "texto": "Até 5 passadas; em cada uma:",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": true
+   },
+   {
+    "texto": "1. N1 de cada cliente",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "2. trocas (total; se não, parcial)",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "3. fechar cada facilidade aberta",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "aplica na hora todo movimento que melhora",
+    "cor": "#9aa0a6",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   }
+  ]
+ },
+ {
+  "etapa": 2,
+  "capa": "ypl_local_search_2.png",
+  "clipe": "ypl_local_search_2.mp4",
+  "legenda": "Fechamento: toda a carga de F1 cabe nas outras abertas, e o custo fixo some.",
+  "layout": "q",
+  "linhas": [
+   {
+    "texto": "Até 5 passadas; em cada uma:",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": true
+   },
+   {
+    "texto": "1. N1 de cada cliente",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "2. trocas (total; se não, parcial)",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "3. fechar cada facilidade aberta",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "aplica na hora todo movimento que melhora",
+    "cor": "#9aa0a6",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "passada 1: fechar F1              166 → 144",
+    "cor": "#188038",
+    "mono": true,
+    "negrito": false
+   }
+  ]
+ },
+ {
+  "etapa": 3,
+  "capa": "ypl_local_search_3.png",
+  "clipe": null,
+  "legenda": "Conferido com busca_local(..., fechamento=True) do código.",
+  "layout": "q",
+  "linhas": [
+   {
+    "texto": "Até 5 passadas; em cada uma:",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": true
+   },
+   {
+    "texto": "1. N1 de cada cliente",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "2. trocas (total; se não, parcial)",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "3. fechar cada facilidade aberta",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "aplica na hora todo movimento que melhora",
+    "cor": "#9aa0a6",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "passada 1: fechar F1              166 → 144",
+    "cor": "#188038",
+    "mono": true,
+    "negrito": false
+   },
+   {
+    "texto": "passada 2: nenhuma melhora → fim",
+    "cor": "#9aa0a6",
+    "mono": true,
+    "negrito": false
+   }
+  ]
+ }
+]

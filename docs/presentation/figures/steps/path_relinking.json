@@ -1,0 +1,143 @@
+[
+ {
+  "etapa": 1,
+  "capa": "path_relinking_1.png",
+  "clipe": null,
+  "legenda": "Elite com 4 soluções da busca; a inicial é a de menor custo e a guia a mais distante dela.",
+  "layout": "w",
+  "linhas": [
+   {
+    "texto": "inicial: custo 144 · guia: custo 166",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": true
+   },
+   {
+    "texto": "distância Σ|X − guia| = 14",
+    "cor": "#202124",
+    "mono": true,
+    "negrito": false
+   }
+  ]
+ },
+ {
+  "etapa": 2,
+  "capa": "path_relinking_2.png",
+  "clipe": "path_relinking_2.mp4",
+  "legenda": "Cada passo tira carga de onde a corrente está acima da guia e põe onde está abaixo; pega o vizinho mais barato, mesmo que piore.",
+  "layout": "w",
+  "linhas": [
+   {
+    "texto": "passo 1: N1_R",
+    "cor": "#e37400",
+    "mono": false,
+    "negrito": true
+   },
+   {
+    "texto": "c3 F3→F4 (1)",
+    "cor": "#202124",
+    "mono": true,
+    "negrito": false
+   },
+   {
+    "texto": "custo 144 → 146 (Δ = +2)",
+    "cor": "#202124",
+    "mono": true,
+    "negrito": false
+   },
+   {
+    "texto": "distância à guia: 12",
+    "cor": "#202124",
+    "mono": true,
+    "negrito": false
+   }
+  ]
+ },
+ {
+  "etapa": 3,
+  "capa": "path_relinking_3.png",
+  "clipe": "path_relinking_3.mp4",
+  "legenda": "Cada passo tira carga de onde a corrente está acima da guia e põe onde está abaixo; pega o vizinho mais barato, mesmo que piore.",
+  "layout": "w",
+  "linhas": [
+   {
+    "texto": "passo 2: N1_R",
+    "cor": "#e37400",
+    "mono": false,
+    "negrito": true
+   },
+   {
+    "texto": "c6 F2→F3 (2)",
+    "cor": "#202124",
+    "mono": true,
+    "negrito": false
+   },
+   {
+    "texto": "custo 146 → 154 (Δ = +8)",
+    "cor": "#202124",
+    "mono": true,
+    "negrito": false
+   },
+   {
+    "texto": "distância à guia: 8",
+    "cor": "#202124",
+    "mono": true,
+    "negrito": false
+   }
+  ]
+ },
+ {
+  "etapa": 4,
+  "capa": "path_relinking_4.png",
+  "clipe": "path_relinking_4.mp4",
+  "legenda": "Cada passo tira carga de onde a corrente está acima da guia e põe onde está abaixo; pega o vizinho mais barato, mesmo que piore.",
+  "layout": "w",
+  "linhas": [
+   {
+    "texto": "passo 3: N1_R",
+    "cor": "#e37400",
+    "mono": false,
+    "negrito": true
+   },
+   {
+    "texto": "c1 F2→F1 (4)",
+    "cor": "#202124",
+    "mono": true,
+    "negrito": false
+   },
+   {
+    "texto": "custo 154 → 166 (Δ = +12)",
+    "cor": "#202124",
+    "mono": true,
+    "negrito": false
+   },
+   {
+    "texto": "distância à guia: 0",
+    "cor": "#202124",
+    "mono": true,
+    "negrito": false
+   }
+  ]
+ },
+ {
+  "etapa": 5,
+  "capa": "path_relinking_5.png",
+  "clipe": null,
+  "legenda": "Chegou à guia em 3 passos. A melhor solução do caminho é a própria inicial: aqui não melhorou.",
+  "layout": "w",
+  "linhas": [
+   {
+    "texto": "custos no caminho: 144 → 146 → 154 → 166",
+    "cor": "#202124",
+    "mono": true,
+    "negrito": false
+   },
+   {
+    "texto": "melhor: 144",
+    "cor": "#188038",
+    "mono": false,
+    "negrito": true
+   }
+  ]
+ }
+]

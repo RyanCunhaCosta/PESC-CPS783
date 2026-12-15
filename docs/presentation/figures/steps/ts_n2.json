@@ -1,0 +1,209 @@
+[
+ {
+  "etapa": 1,
+  "capa": "ts_n2_1.png",
+  "clipe": null,
+  "legenda": "Troca: as cargas das duas facilidades quase não mudam.",
+  "layout": "q",
+  "linhas": [
+   {
+    "texto": "Movimento N2 (c1, c2, f1, f2)",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": true
+   },
+   {
+    "texto": "c1 passa carga de f1 → f2",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "c2 passa carga de f2 → f1",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "Total:   c1 manda tudo, c2 manda tudo",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "Parcial: os dois mandam q = min(a, b)",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "Fica a melhor das duas que for viável.",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   }
+  ]
+ },
+ {
+  "etapa": 2,
+  "capa": "ts_n2_2.png",
+  "clipe": null,
+  "legenda": "A troca total não cabe.",
+  "layout": "q",
+  "linhas": [
+   {
+    "texto": "Movimento N2 (c1, c2, f1, f2)",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": true
+   },
+   {
+    "texto": "c1 passa carga de f1 → f2",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "c2 passa carga de f2 → f1",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "Total:   c1 manda tudo, c2 manda tudo",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "Parcial: os dois mandam q = min(a, b)",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "Fica a melhor das duas que for viável.",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "Total: c1 F1→F4 (4), c2 F4→F1 (2)",
+    "cor": "#d93025",
+    "mono": false,
+    "negrito": true
+   },
+   {
+    "texto": "carga F1: 4 − 4 + 2 = 2 / 6",
+    "cor": "#202124",
+    "mono": true,
+    "negrito": false
+   },
+   {
+    "texto": "carga F4: 9 − 2 + 4 = 11 / 9",
+    "cor": "#d93025",
+    "mono": true,
+    "negrito": false
+   },
+   {
+    "texto": "✕ estoura a capacidade: descartada",
+    "cor": "#d93025",
+    "mono": false,
+    "negrito": true
+   }
+  ]
+ },
+ {
+  "etapa": 3,
+  "capa": "ts_n2_3.png",
+  "clipe": "ts_n2_3.mp4",
+  "legenda": "Vizinho N2 parcial (c1↔c2, F1⇄F4, q=2): Δ = +18.",
+  "layout": "q",
+  "linhas": [
+   {
+    "texto": "Movimento N2 (c1, c2, f1, f2)",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": true
+   },
+   {
+    "texto": "c1 passa carga de f1 → f2",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "c2 passa carga de f2 → f1",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "Total:   c1 manda tudo, c2 manda tudo",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "Parcial: os dois mandam q = min(a, b)",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "Fica a melhor das duas que for viável.",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "",
+    "cor": "#202124",
+    "mono": false,
+    "negrito": false
+   },
+   {
+    "texto": "Parcial: os dois trocam q = min(4, 2) = 2",
+    "cor": "#188038",
+    "mono": false,
+    "negrito": true
+   },
+   {
+    "texto": "cargas de F1 e F4 não mudam",
+    "cor": "#202124",
+    "mono": true,
+    "negrito": false
+   },
+   {
+    "texto": "Δ = 2·(9−5) + 2·(9−4) = +18",
+    "cor": "#202124",
+    "mono": true,
+    "negrito": false
+   }
+  ]
+ }
+]
