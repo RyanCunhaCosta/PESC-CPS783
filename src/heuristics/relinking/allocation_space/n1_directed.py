@@ -1,4 +1,4 @@
-"""N1_R: transferência de carga em direção à guia (seção 6 do documento do path relinking).
+"""N1_R: transferência de carga em direção à guia.
 
 Escolhe-se um cliente ``c`` e duas facilidades ``f1`` (origem) e ``f2`` (destino) com ``X[c,f1] > guia[c,f1]`` e
 ``X[c,f2] < guia[c,f2]``. A quantidade é ``q = min(X[c,f1] - guia[c,f1], capacidade livre de f2)``, sem limitar pela
@@ -7,7 +7,7 @@ fechada, é aberta; se ``f1`` fica sem carga, é fechada. Por construção o viz
 
 Em vez de montar todos os vizinhos, só as posições em que a corrente difere da guia são enumeradas (as demais não
 satisfazem as condições direcionais) e o custo de cada vizinho vem de uma fórmula de delta, em operações de vetor.
-A ordem das combinações é a do documento: cliente, ``f1``, ``f2``, em ordem crescente; o empate de custo fica com a
+A ordem das combinações é: cliente, ``f1``, ``f2``, em ordem crescente; o empate de custo fica com a
 primeira.
 """
 

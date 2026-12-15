@@ -1,4 +1,4 @@
-"""N2_R: troca de carga entre dois clientes em direção à guia (seção 7 do documento do path relinking).
+"""N2_R: troca de carga entre dois clientes em direção à guia.
 
 Clientes distintos ``c1`` e ``c2`` e facilidades ``f1`` e ``f2``: ``c1`` passa carga de ``f1`` para ``f2`` e ``c2`` de
 ``f2`` para ``f1``, com as quatro condições direcionais (origens acima da guia, destinos abaixo). Na tentativa 1 cada um
@@ -53,7 +53,8 @@ def _melhor_do_grupo(
 ) -> tuple[tuple[int, int, int, int, int], Passo] | None:
     """Melhor troca entre os clientes ``ca`` (de f1 para f2) e ``cb`` (de f2 para f1).
 
-    Devolve ``((delta, c1, c2, f1, f2), passo)``; a chave ordena por custo e, no empate, pela ordem do documento.
+    Devolve ``((delta, c1, c2, f1, f2), passo)``; a chave ordena por custo e, no empate, por ``c1``, ``c2``, ``f1`` e
+    ``f2``.
     """
     inst, X = estado.inst, estado.solucao.X
     ct, fixo = inst.custos_transporte, inst.custos_fixos

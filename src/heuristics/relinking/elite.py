@@ -1,6 +1,6 @@
 """Lista elite do path relinking e escolha da solução inicial e da guia.
 
-Regras (documento ``Pseudocodigo_Path_Relinking``, seções 3 e 4):
+Regras:
 
 - capacidade máxima 20, sem clones (soluções com o mesmo ``y`` e o mesmo ``X``);
 - a busca principal chama ``oferecer`` quando encontra uma solução que melhora o seu melhor custo; se a lista está

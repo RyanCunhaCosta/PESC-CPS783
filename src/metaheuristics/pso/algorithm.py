@@ -1,6 +1,6 @@
 r"""Laço principal do PSO (Otimização por Enxame de Partículas) com decodificador guloso.
 
-Pseudocódigo, seguindo o slide 18 do tema 10::
+Pseudocódigo, seguindo o slide 18 do tema 10 (``docs/moodle/lectures/10_tema10_particle_swarm_optimization.pdf``)::
 
     inicializar posições x_k e velocidades v_k ao acaso; x_0 <- construtiva  # representation.py
     decodificar cada x_k numa solução e avaliar                              # decoder.py
@@ -183,12 +183,14 @@ def pso(
         if motivo is not None:
             break
         r.iteracao += 1
+        # w, c1 e c2 dependem da fração do prazo já usada (a inércia adaptativa usa também a taxa de sucesso)
         fracao = parada.fracao_decorrida(r.iteracao, decorrido)
         w = inercia(p.dinamica, fracao, taxa_sucesso)
         c1, c2 = coeficientes(p.dinamica, fracao)
         gbest_melhorou = _mover_enxame(r, p.dinamica, w, c1, c2, extensoes)
         taxa_sucesso = enxame.melhoras_pbest / p.n_particulas
         r.sem_melhoria = 0 if gbest_melhorou else r.sem_melhoria + 1
+        # recursos opcionais da variante: busca local no gbest, reinício, relinkings
         for e in extensoes:
             e.fim_de_iteracao(r, gbest_melhorou)
         if guardar_historico:

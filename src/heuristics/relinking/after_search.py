@@ -1,4 +1,4 @@
-"""Path relinking depois da metaheurística (seção 9 do documento).
+"""Path relinking depois da metaheurística.
 
 A Busca Tabu ou o PSO roda pelo prazo ``J`` completo; em seguida o path relinking pode usar até ``J/10`` segundos a
 mais, então a rodada dura até ``1,1 J``. A melhor solução da metaheurística em ``J`` e a do path relinking ficam

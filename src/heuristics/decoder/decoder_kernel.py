@@ -82,6 +82,7 @@ def alocar(
     bloqueado = np.zeros((n_clientes, n_facilidades), dtype=np.bool_)
     for i in ordem_clientes:
         while falta[i] > 0:
+            # a aberta de menor c_ij que ainda tem folga e não atende ninguém em conflito com i
             escolhida = -1
             menor = np.iinfo(np.int64).max
             for j in range(n_facilidades):
@@ -89,6 +90,7 @@ def alocar(
                     menor = custos_transporte[i, j]
                     escolhida = j
             if escolhida < 0:
+                # nenhuma aberta serve: abre a fechada de menor c_ij + f_j / s_j
                 menor_abrir = np.inf
                 for j in range(n_facilidades):
                     if not aberta[j] and sobra[j] > 0 and not bloqueado[i, j] and custo_abrir[i, j] < menor_abrir:
@@ -101,6 +103,7 @@ def alocar(
             X[i, escolhida] += q
             falta[i] -= q
             sobra[escolhida] -= q
+            # conflito: daqui em diante, os clientes em conflito com i não podem usar a escolhida
             for p in range(n_vizinhos[i]):
                 bloqueado[vizinhos[i, p], escolhida] = True
 

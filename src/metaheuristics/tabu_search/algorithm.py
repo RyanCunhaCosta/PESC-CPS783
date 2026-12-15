@@ -14,7 +14,7 @@ Pseudocódigo::
 
 A parada fica em ``src/metaheuristics/stopping.py``.
 
-Em relação ao notebook ``tabu_search_renan_v2.ipynb``, a sequência de soluções
+Em relação ao notebook ``notebooks/history/tabu_search_renan_v2.ipynb``, a sequência de soluções
 visitadas é idêntica (``tests/test_tabu_search.py`` compara iteração a
 iteração). O que muda é a velocidade: a avaliação da vizinhança é vetorizada e
 as estruturas auxiliares são atualizadas incrementalmente, o que leva a
@@ -206,13 +206,15 @@ def busca_tabu_de_solucao(
         motivo = parada.motivo_parada(iteracao, sem_melhoria, time.perf_counter() - inicio)
         if motivo is not None:
             break
+        # V <- N1(s) ∪ N2(s), já com o delta de custo de cada vizinho
         vizinhanca = avaliar_vizinhanca(estado, parametros.vizinhanca_n22, parametros.troca_flexivel)
         if len(vizinhanca) == 0:
             motivo = "sem vizinhos"
             break
         iteracao += 1
+        # m <- melhor vizinho não tabu (ou tabu que bate o melhor global); aplica m mesmo que piore
         movimento, delta = escolher_movimento(vizinhanca, estado.custo, melhor.custo, lista_tabu)
-        lista_tabu.registrar(movimento)
+        lista_tabu.registrar(movimento)  # o inverso de m fica proibido pelas próximas iterações
         aplicar_movimento(estado, movimento, delta)
 
         if estado.custo < melhor.custo:
@@ -222,6 +224,7 @@ def busca_tabu_de_solucao(
                 elite_pr.oferecer(melhor.solucao, melhor.custo)
         else:
             sem_melhoria += 1
+        # variantes "-relink": se o caminho entre aberturas achou um ponto melhor, a busca continua dele
         if relink is not None and (ponto := relink.ponto_melhor(estado, melhor.custo, iteracao)) is not None:
             estado = EstadoBusca(inst, ponto[0])
             melhor.registrar(ponto[0].copia(), ponto[1], iteracao)

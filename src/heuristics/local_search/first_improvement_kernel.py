@@ -97,14 +97,15 @@ def realocar_cliente(
         for f2 in range(n_facilidades):
             if f1 == f2 or X[c, f1] == 0 or bloqueio[c, f2] > 0:
                 continue
-            t = min(X[c, f1], capacidades[f2] - carga[f2])
+            t = min(X[c, f1], capacidades[f2] - carga[f2])  # o que cabe na folga de f2
             if t <= 0:
                 continue
             abre = 1 if y[f2] == 0 else 0
             fecha = 1 if carga[f1] == t else 0  # f1 tem carga, logo está aberta (ver relocation.py)
+            # delta = variação do transporte + custo fixo de abrir f2 - custo fixo economizado ao esvaziar f1
             delta = t * (custos_transporte[c, f2] - custos_transporte[c, f1]) \
                 + custos_fixos[f2] * abre - custos_fixos[f1] * fecha
-            if delta < 0:
+            if delta < 0:  # primeira melhora: aplica na hora e continua a varredura
                 X[c, f1] -= t
                 X[c, f2] += t
                 carga[f1] -= t
@@ -159,10 +160,12 @@ def trocar_a_partir_de(
                 for tentativa in range(2):  # 0: troca completa (N2); 1: parcial
                     qa = a if tentativa == 0 else q
                     qb = b if tentativa == 0 else q
+                    # c1 manda qa de f1 para f2 e c2 manda qb de f2 para f1 (sem custo fixo: ninguém abre ou fecha)
                     delta = qa * (custos_transporte[c1, f2] - custos_transporte[c1, f1]) \
                         + qb * (custos_transporte[c2, f1] - custos_transporte[c2, f2])
                     if delta >= 0:
                         continue
+                    # as cargas depois da troca precisam caber nas capacidades
                     if carga[f1] - qa + qb > capacidades[f1] or carga[f2] - qb + qa > capacidades[f2]:
                         continue
                     # c2 só deixa de contar em f2 se sair por inteiro (idem c1 em f1)
@@ -231,7 +234,7 @@ def fechar_facilidade(
     for idx in range(n):
         c = clientes[idx]
         resto = X[c, f]
-        while resto > 0:
+        while resto > 0:  # manda a carga de c para a aberta mais barata com folga e sem conflito, em partes
             destino = -1
             custo_destino = 0
             for g in range(n_facilidades):

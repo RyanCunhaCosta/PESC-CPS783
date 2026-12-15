@@ -3,7 +3,7 @@
 A vizinhança completa de uma solução é a lista de todos os movimentos N1
 (``relocation.py``) seguidos de todos os N2 (``swap.py``), cada um com o seu delta.
 A ordem é a mesma da função ``vizinhos_avaliados`` do notebook
-``tabu_search_renan_v2.ipynb``, o que importa porque a Busca Tabu desempata vizinhos
+``notebooks/history/tabu_search_renan_v2.ipynb``, o que importa porque a Busca Tabu desempata vizinhos
 de mesmo custo pela ordem de geração. Os testes (``tests/test_neighborhoods.py``)
 conferem movimentos, custos e ordem contra uma cópia daquela função.
 

@@ -1,4 +1,4 @@
-"""Path relinking sobre a lista elite (seção 8 do documento ``Pseudocodigo_Path_Relinking``).
+"""Path relinking sobre a lista elite.
 
 Parte da melhor solução da elite (a inicial) e caminha em direção à solução da elite mais distante dela (a guia).
 Em cada iteração gera N1_R e N2_R, escolhe o vizinho de menor custo (N1_R primeiro; empate: o primeiro gerado) e passa
@@ -79,7 +79,7 @@ def path_relinking(
     prazo = inicio + tempo_limite if tempo_limite is not None else None
     k_inicial, k_guia = elite.escolher_inicial_e_guia(rng)
     inicial = elite.solucao(k_inicial)
-    inicial.fechar_vazias()  # y passa a coincidir com "carga > 0", como o documento supõe
+    inicial.fechar_vazias()  # y passa a coincidir com "carga > 0", como os movimentos N1_R e N2_R supõem
     estado = EstadoBusca(inst, inicial)
     melhor, melhor_custo = estado.solucao.copia(), estado.custo
     custo_inicial = melhor_custo

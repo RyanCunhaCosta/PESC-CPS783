@@ -16,8 +16,8 @@ Construtiva         Empates em $f_j / s_j$                      Ordem dos client
 **Gulosa do enunciado.** Abrir primeiro as facilidades com a menor razão $f_j / s_j$ tende a pagar pouco custo fixo
 para cobrir a demanda; dentro de cada facilidade, atender primeiro os clientes mais próximos reduz o transporte. A
 regra é míope: ignora que um cliente barato para uma facilidade pode ser ainda mais barato para outra que abrirá
-depois, e não planeja os conflitos. É a mesma regra do notebook do Renan (``tabu_search_renan_v2.ipynb``) e é a
-construtiva do PSO (uma das partículas do enxame inicial).
+depois, e não planeja os conflitos. É a mesma regra do notebook do Renan
+(``notebooks/history/tabu_search_renan_v2.ipynb``) e é a construtiva do PSO (uma das partículas do enxame inicial).
 
 **Desempate aleatório.** Os custos de transporte são inteiros e se repetem muito, então a gulosa resolve a maioria
 dos empates pelo índice. Sortear os empates dá soluções iniciais tão boas quanto a gulosa (o critério é o mesmo),

@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from typing import Literal, get_args
 
 GuiaPR = Literal["distante", "aleatoria"]
-"""Como o path relinking escolhe a guia: a mais distante da inicial (documento do grupo) ou sorteada (controle)."""
+"""Como o path relinking escolhe a guia: a mais distante da inicial (padrão) ou sorteada (controle)."""
 
 GUIAS_PR: tuple[str, ...] = get_args(GuiaPR)
 
@@ -43,7 +43,7 @@ class PathRelinking:
     """Path relinking nas alocações sobre a lista elite.
 
     Attributes:
-        elite: capacidade da lista elite (20, o valor do documento do grupo).
+        elite: capacidade da lista elite (20 na base ``pr``).
         guia: ``"distante"`` (a mais distante da inicial) ou ``"aleatoria"`` (sorteada entre as outras da elite).
         periodicos: só no PSO: quantos path relinkings extras rodam dentro do prazo ``J`` (0 = só o final); o
             i-ésimo começa em ``i/(n+1)`` de ``J`` e usa até ``J/10/(n+1)`` segundos, que saem do tempo do enxame.
