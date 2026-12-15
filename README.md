@@ -51,10 +51,11 @@ explica cada parte e roda tudo na instância de exemplo.
 │   ├── exact/                          milp (ótimo da toy)
 │   ├── metaheuristics/
 │   │   ├── stopping.py                 critério de parada
+│   │   ├── incumbent.py                melhor solução da rodada e curva de convergência (TS e PSO)
 │   │   ├── stages.py                   variantes em etapas (TS + TS, TS + PSO) com elite compartilhada
 │   │   ├── tabu_search/                parameters, tabu_list, selection (aspiração), algorithm (laço)
 │   │   └── pso/                        parameters, encoding (chaves aleatórias ou binário), dynamics, swarm,
-│   │                                   incumbent (melhor da rodada), extensions (recursos opcionais), algorithm
+│   │                                   extensions (recursos opcionais), algorithm
 │   ├── experiments/                    catalog, runner (uma rodada), run_records (JSON), variant_info (fichas e
 │   │   │                               diferenças), progress (barras), cli (comandos)
 │   │   └── variants/                   um .py por variante (NOME, CONSTRUTIVA, PARAMETROS) e _modelo.py

@@ -55,6 +55,7 @@ from src.heuristics.constructive import Construtiva
 from src.heuristics.decoder.decoder import Decodificador
 from src.heuristics.decoder.representation import Representacao
 from src.heuristics.relinking.elite import ListaElite
+from src.metaheuristics.incumbent import MelhorDaRodada
 from src.metaheuristics.pso.dynamics import coeficientes, inercia, mover_particula
 from src.metaheuristics.pso.encoding import AberturaBinaria, ChavesAleatorias
 from src.metaheuristics.pso.extensions import (
@@ -65,7 +66,6 @@ from src.metaheuristics.pso.extensions import (
     RelinkNasAberturas,
     Rodada,
 )
-from src.metaheuristics.pso.incumbent import MelhorDaRodada
 from src.metaheuristics.pso.parameters import Dinamica, ParametrosPSO
 from src.metaheuristics.pso.swarm import Enxame
 from src.metaheuristics.stopping import CriterioParada
@@ -120,7 +120,7 @@ def _linha_historico(r: Rodada) -> dict[str, Any]:
         "iteracao": r.iteracao,
         "tempo": time.perf_counter() - r.inicio,
         "gbest": r.enxame.gbest_apt[1],
-        "melhor": r.melhor.aptidao[1],
+        "melhor": r.melhor.custo,
         "media": r.enxame.custo_medio(),
         "inviaveis": r.enxame.inviaveis(),
     }
@@ -169,7 +169,7 @@ def pso(
     x, v = codificacao.sortear(p.n_particulas, rng)
     x[0] = codificacao.posicao_da_solucao(solucao_inicial)
     enxame = Enxame(x, v, [codificacao.decodificar(x[k], rng) for k in range(p.n_particulas)])
-    melhor = MelhorDaRodada(enxame.gbest_apt, enxame.gbest_sol, inicio)
+    melhor = MelhorDaRodada(enxame.gbest_apt, enxame.gbest_sol, inicio, "PSO")
     r = Rodada(inst, enxame, melhor, codificacao, rng, inicio, prazo)
 
     extensoes = _extensoes(p, tempo_limite, semente, elite_compartilhada)
@@ -203,7 +203,7 @@ def pso(
         extras |= e.extras()
     return ResultadoBusca(
         solucao=melhor.solucao,
-        custo=melhor.aptidao[1],
+        custo=melhor.custo,
         custo_inicial=custo_inicial,
         nao_atendida=melhor.aptidao[0],
         iteracoes=r.iteracao,

@@ -32,10 +32,10 @@ from src.heuristics.local_search.first_improvement import busca_local
 from src.heuristics.relinking.after_search import FRACAO_DO_PRAZO, relinking_final
 from src.heuristics.relinking.allocation_space.path import path_relinking
 from src.heuristics.relinking.elite import ListaElite
-from src.heuristics.relinking.opening_space import EliteDeAberturas, caminho_decodificado
+from src.heuristics.relinking.opening_space import RelinkPeriodico
 from src.heuristics.relinking.parameters import PathRelinking, RelinkAberturas
+from src.metaheuristics.incumbent import MelhorDaRodada
 from src.metaheuristics.pso.encoding import ChavesAleatorias
-from src.metaheuristics.pso.incumbent import MelhorDaRodada
 from src.metaheuristics.pso.parameters import BuscaLocalGbest, Reinicio
 from src.metaheuristics.pso.swarm import Enxame
 
@@ -152,37 +152,29 @@ class ReinicioPorEstagnacao(Extensao):
 class RelinkNasAberturas(Extensao):
     """Path relinking no vetor de abertura, com a prioridade dos clientes do gbest.
 
-    Toda partícula viável é oferecida a um arquivo de aberturas distintas; a cada ``periodo`` iterações, os pontos
-    do caminho entre aberturas do arquivo são decodificados, e os que melhoram a melhor solução da rodada são
-    registrados (sem voltar para o enxame).
+    Toda partícula viável é oferecida à elite de aberturas; a cada ``periodo`` iterações, o melhor ponto do caminho
+    que bate a melhor solução da rodada é registrado (sem voltar para o enxame).
     """
 
     def __init__(self, parametros: RelinkAberturas) -> None:
-        """Cria o arquivo de aberturas com ``elites`` lugares."""
-        self.p = parametros
-        self.arquivo = EliteDeAberturas(parametros.elites)
-        self.relinks_melhores = 0
+        """Cria a elite de aberturas com ``elites`` lugares."""
+        self.relink = RelinkPeriodico(parametros)
 
     def ao_decodificar(self, r: Rodada, solucao: Solucao, aptidao: Aptidao) -> None:
-        """Oferece a abertura da partícula ao arquivo."""
-        self.arquivo.oferecer(aptidao, solucao.y)
+        """Oferece a abertura da partícula à elite."""
+        self.relink.oferecer(aptidao, solucao.y)
 
     def fim_de_iteracao(self, r: Rodada, gbest_melhorou: bool) -> None:
-        """A cada ``periodo`` iterações, percorre um caminho e registra os pontos que melhoram a rodada."""
-        if r.iteracao % self.p.periodo != 0:
+        """No período, percorre um caminho e registra o melhor ponto, se ele melhora a rodada."""
+        if not self.relink.no_periodo(r.iteracao):
             return
-        decodificador = r.codificacao.decodificador
-        melhorou = False
-        for sol, apt in caminho_decodificado(self.arquivo, decodificador, r.enxame.gbest_x, r.rng, self.p.pontos):
-            if apt < r.melhor.aptidao:
-                r.melhor.registrar(apt, sol, "relink", r.iteracao)
-                melhorou = True
-        if melhorou:
-            self.relinks_melhores += 1
+        ponto = self.relink.melhor_ponto(r.melhor.aptidao, r.codificacao.decodificador, r.enxame.gbest_x, r.rng)
+        if ponto is not None:
+            r.melhor.registrar(ponto[1], ponto[0], "relink", r.iteracao)
 
     def extras(self) -> dict[str, Any]:
         """Quantos relinks melhoraram a melhor solução da rodada."""
-        return {"relinks_melhores": self.relinks_melhores}
+        return {"relinks_melhores": self.relink.relinks_melhores}
 
 
 class PathRelinkingNasAlocacoes(Extensao):
@@ -249,7 +241,7 @@ class PathRelinkingNasAlocacoes(Extensao):
             return
         tempo_mh = time.perf_counter() - r.inicio
         solucao, custo, info = relinking_final(
-            r.inst, self.elite, r.melhor.solucao, r.melhor.aptidao[1], self.tempo_limite, self.rng_guia
+            r.inst, self.elite, r.melhor.solucao, r.melhor.custo, self.tempo_limite, self.rng_guia
         )
         r.melhor.registrar((0, custo), solucao, "path relinking", r.iteracao)
         self.info = info | {"tempo_mh": tempo_mh, "periodicos_melhoraram": self.periodicos_melhoraram}
