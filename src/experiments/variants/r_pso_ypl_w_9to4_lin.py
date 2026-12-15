@@ -1,6 +1,6 @@
 """PSO híbrido com partícula semente aleatória.
 
-Hipótese: H3 (experiments/hypotheses.md)
+Hipótese: H3 (docs/experiments/hypotheses.md)
 Baseline: G-PSO-YPL-w_9to4_lin
 Diferença: a partícula semente é uma solução aleatória viável, em vez da gulosa.
 Autor: Ryan Costa, 2026-12-04

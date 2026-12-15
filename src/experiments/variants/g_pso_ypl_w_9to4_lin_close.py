@@ -1,6 +1,6 @@
 """PSO híbrido com busca local de fechamento de facilidade.
 
-Hipótese: H9 (experiments/hypotheses.md)
+Hipótese: H9 (docs/experiments/hypotheses.md)
 Baseline: G-PSO-YPL-w_9to4_lin
 Diferença: a busca local ganha o movimento de fechar uma facilidade e realocar toda a sua demanda.
 Autor: Ryan Costa, 2026-12-04

@@ -1,6 +1,6 @@
 """G-TS-n2flex com path relinking sobre a elite da Busca Tabu e do PSO.
 
-Hipótese: H20 (experiments/hypotheses.md)
+Hipótese: H20 (docs/experiments/hypotheses.md)
 Baseline: G-TS-n2flex-pr
 Diferença: metade do prazo J é da Busca Tabu e metade do PSO-YP; os dois alimentam a mesma elite e o path relinking
     final usa até J/10 a mais.

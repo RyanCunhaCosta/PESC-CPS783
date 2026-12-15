@@ -1,6 +1,6 @@
 """Busca Tabu com a vizinhança N2_2.
 
-Hipótese: H11 (experiments/hypotheses.md)
+Hipótese: H11 (docs/experiments/hypotheses.md)
 Baseline: G-TS
 Diferença: inclui a vizinhança N2_2 na avaliação da vizinhança.
 Autor: Ryan Costa, 2026-12-04

@@ -1,6 +1,6 @@
 """G-PSO-YP com path relinking e elite de 50 soluções.
 
-Hipótese: H21 (experiments/hypotheses.md)
+Hipótese: H21 (docs/experiments/hypotheses.md)
 Baseline: G-PSO-YP-w_9to4_lin-pr
 Diferença: a capacidade da elite passa de 20 para 50 (path_relinking.elite).
 Autor: Ryan Costa, 2026-12-11

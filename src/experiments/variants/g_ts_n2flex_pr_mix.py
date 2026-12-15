@@ -1,6 +1,6 @@
 """G-TS-n2flex com path relinking sobre a elite de três configurações da Busca Tabu.
 
-Hipótese: H20 (experiments/hypotheses.md)
+Hipótese: H20 (docs/experiments/hypotheses.md)
 Baseline: G-TS-n2flex-pr
 Diferença: o prazo J é dividido em três etapas (n2flex, n2flex com lista tabu (J+C)/20 e n22) que alimentam a mesma
     elite; o path relinking final usa até J/10 a mais.

@@ -1,6 +1,6 @@
 """Busca Tabu com troca única, partindo da gulosa com desempate aleatório, e lista proporcional.
 
-Hipótese: H16 (experiments/hypotheses.md)
+Hipótese: H16 (docs/experiments/hypotheses.md)
 Baseline: T-TS-n2flex
 Diferença: a lista tabu tem (J + C)/20 posições, em vez de 8.
 Autor: Ryan Costa, 2026-12-07

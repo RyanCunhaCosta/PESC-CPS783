@@ -1,6 +1,6 @@
 """Busca Tabu partindo da gulosa com desempate aleatório.
 
-Hipótese: H15 (experiments/hypotheses.md)
+Hipótese: H15 (docs/experiments/hypotheses.md)
 Baseline: G-TS
 Diferença: construtiva `T` (gulosa com os empates sorteados com a semente) em vez da gulosa `G` (empates pelo índice).
 Autor: Ryan Costa, 2026-12-05

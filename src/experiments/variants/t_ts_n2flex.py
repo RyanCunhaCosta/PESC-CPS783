@@ -1,6 +1,6 @@
 """Busca Tabu com troca única, partindo da gulosa com desempate aleatório.
 
-Hipótese: H15 (experiments/hypotheses.md)
+Hipótese: H15 (docs/experiments/hypotheses.md)
 Baseline: G-TS-n2flex
 Diferença: a gulosa inicial tem os empates sorteados com a semente (`T`), em vez de resolvidos pelo índice.
 Autor: Ryan Costa, 2026-12-07

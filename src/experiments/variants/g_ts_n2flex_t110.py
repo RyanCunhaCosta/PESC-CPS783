@@ -1,6 +1,6 @@
 """G-TS-n2flex com prazo de 1,1 J, sem path relinking (controle de tempo).
 
-Hipótese: H19 (experiments/hypotheses.md)
+Hipótese: H19 (docs/experiments/hypotheses.md)
 Baseline: G-TS-n2flex
 Diferença: o prazo passa de J para 1,1 J (o mesmo tempo total das variantes com path relinking).
 Autor: Ryan Costa, 2026-12-11

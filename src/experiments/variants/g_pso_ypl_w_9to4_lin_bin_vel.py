@@ -1,6 +1,6 @@
 """PSO híbrido com a parte binária atualizada pela velocidade.
 
-Hipótese: H10 (experiments/hypotheses.md)
+Hipótese: H10 (docs/experiments/hypotheses.md)
 Baseline: G-PSO-YPL-w_9to4_lin
 Diferença: a abertura é sorteada por `sig(v)` (velocidade), em vez de `sig(x)` (posição).
 Autor: Ryan Costa, 2026-12-04

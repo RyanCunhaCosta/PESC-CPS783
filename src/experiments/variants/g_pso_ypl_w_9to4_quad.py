@@ -1,6 +1,6 @@
 """PSO híbrido com inércia quadrática.
 
-Hipótese: H5 (experiments/hypotheses.md)
+Hipótese: H5 (docs/experiments/hypotheses.md)
 Baseline: G-PSO-YPL-w_9to4_lin
 Diferença: a inércia cai de 0,9 a 0,4 de forma quadrática no tempo, em vez de linear.
 Autor: Ryan Costa, 2026-12-04

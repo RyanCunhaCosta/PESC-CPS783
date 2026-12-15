@@ -1,6 +1,6 @@
 """PSO híbrido com path relinking entre elites.
 
-Hipótese: H12 (experiments/hypotheses.md)
+Hipótese: H12 (docs/experiments/hypotheses.md)
 Baseline: G-PSO-YPL-w_9to4_lin
 Diferença: aplica path relinking entre soluções elite (gbest e pbests) sobre o vetor de abertura `y`.
 Autor: Ryan Costa, 2026-12-04

@@ -1,6 +1,6 @@
 """PSO só com a abertura das facilidades e ordem fixa de clientes por custo.
 
-Hipótese: H2 (experiments/hypotheses.md)
+Hipótese: H2 (docs/experiments/hypotheses.md)
 Baseline: G-PSO-Y-w_9to4_lin
 Diferença: ordem fixa de atendimento por custo de transporte, em vez de por demanda decrescente.
 Autor: Ryan Costa, 2026-12-04

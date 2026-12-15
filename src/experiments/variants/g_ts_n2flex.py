@@ -1,6 +1,6 @@
 """Busca Tabu com troca única, total ou parcial, para cada par de clientes.
 
-Hipótese: H14 (experiments/hypotheses.md)
+Hipótese: H14 (docs/experiments/hypotheses.md)
 Baseline: G-TS-n22
 Diferença: em vez de N2 e N2_2 como movimentos separados, cada par de clientes e facilidades tem uma única troca, a
 melhor entre a total e a parcial.

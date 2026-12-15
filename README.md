@@ -12,7 +12,7 @@ custo fixo mais custo de transporte. O enunciado completo está em
 
 Metaheurísticas implementadas: Busca Tabu (ponto a ponto) e PSO com decodificador guloso (populacional), em 40
 variantes. Cada variante é um arquivo em [`src/experiments/variants/`](src/experiments/variants/), nomeado pela
-taxonomia em [`experiments/taxonomy.md`](experiments/taxonomy.md)
+taxonomia em [`docs/experiments/taxonomy.md`](docs/experiments/taxonomy.md)
 (`<construtiva>-<algoritmo>[-<estrutura>-<inércia>][-extras]`). A construtiva é `G` gulosa, `T` gulosa com
 desempate sorteado, `D` por demanda ou `R` aleatória. As bases são:
 
@@ -27,7 +27,7 @@ desempate sorteado, `D` por demanda ou `R` aleatória. As bases são:
 Nos textos e no notebook, as três variantes do PSO aparecem também como PSO-Y, PSO-P e PSO-H.
 
 As outras variantes ligam um recurso por vez sobre uma base (outra inércia, troca flexível, reinício, path
-relinking etc.). A lista completa, com hipóteses e baselines, está em [`experiments/index.md`](experiments/index.md)
+relinking etc.). A lista completa, com hipóteses e baselines, está em [`docs/experiments/index.md`](docs/experiments/index.md)
 (gerada por `uv run cflp-variants`).
 
 Para entender o código, comece pelo notebook [`notebooks/assignment.ipynb`](notebooks/assignment.ipynb), que
@@ -59,9 +59,6 @@ explica cada parte e roda tudo na instância de exemplo.
 │   │   │                               diferenças), progress (barras), cli (comandos)
 │   │   └── variants/                   um .py por variante (NOME, CONSTRUTIVA, PARAMETROS) e _modelo.py
 │   └── reporting/                      summary_table (BIni/Best/Gap...) e viewer (página com corte do tempo)
-├── experiments/                        documentação dos experimentos: taxonomia, hipóteses, plano, diagrama e o
-│                                       índice gerado das variantes
-├── tools/                              migrate_run_records.py (conversão única dos JSONs para o formato 2)
 ├── tests/                              testes (pytest), um arquivo por pasta de src/; golden/ e references/
 ├── notebooks/
 │   ├── assignment.ipynb                  apresentação do trabalho na toy
@@ -74,6 +71,8 @@ explica cada parte e roda tudo na instância de exemplo.
 │       └── viewer.html                 página com corte do tempo (cflp-viewer, fora do git)
 └── docs/
     ├── moodle/                         enunciado e critérios (assignment/), slides (lectures/), leituras (readings/)
+    ├── experiments/                    documentação dos experimentos: taxonomia, hipóteses, plano, diagrama e o
+    │                                   índice gerado das variantes
     ├── report/                         relatório final
     └── presentation/                   slides da apresentação
 ```
@@ -185,9 +184,9 @@ Outros comandos úteis:
 | O quê | Comando (a partir da raiz) |
 |---|---|
 | Reexecutar o notebook e salvar as saídas | `uv run jupyter nbconvert --to notebook --execute --inplace notebooks/assignment.ipynb` |
-| Verificação de estilo e tipos | `uv run ruff check src tests tools` e `uv run mypy` |
+| Verificação de estilo e tipos | `uv run ruff check src tests` e `uv run mypy` |
 | Listar as variantes (nome, hipótese, baseline) | `uv run cflp-variants --list` |
-| Regenerar `experiments/index.md` | `uv run cflp-variants` |
+| Regenerar `docs/experiments/index.md` | `uv run cflp-variants` |
 | O que muda entre duas variantes | `uv run cflp-diff G-PSO-YP-w_9to4_lin G-PSO-YPL-w_9to4_lin` |
 | Ajuda dos comandos | `uv run cflp-run --help` |
 

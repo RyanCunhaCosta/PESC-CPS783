@@ -1,6 +1,6 @@
 """PSO híbrido partindo da gulosa por demanda decrescente.
 
-Hipótese: H1 (experiments/hypotheses.md)
+Hipótese: H1 (docs/experiments/hypotheses.md)
 Baseline: G-PSO-YPL-w_9to4_lin
 Diferença: construtiva `D` (gulosa por demanda decrescente) em vez de `G` (gulosa por custo de transporte).
 Autor: Ryan Costa, 2026-12-04

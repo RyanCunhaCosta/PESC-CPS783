@@ -1,6 +1,6 @@
 """G-TS-n2flex com o tamanho da lista tabu proporcional à instância.
 
-Hipótese: H16 (experiments/hypotheses.md)
+Hipótese: H16 (docs/experiments/hypotheses.md)
 Baseline: G-TS-n2flex
 Diferença: a lista tabu tem (J + C)/20 posições, em vez de 8.
 Autor: Ryan Costa, 2026-12-07

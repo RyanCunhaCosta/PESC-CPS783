@@ -1,6 +1,6 @@
 """G-TS-n2flex com path relinking ao fim da busca.
 
-Hipótese: H18 (experiments/hypotheses.md)
+Hipótese: H18 (docs/experiments/hypotheses.md)
 Baseline: G-TS-n2flex
 Diferença: depois do prazo J, o path relinking sobre a elite usa até J/10 segundos a mais (path_relinking passa de False
 para True).

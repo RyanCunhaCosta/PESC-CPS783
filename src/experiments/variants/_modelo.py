@@ -1,6 +1,6 @@
 """Título de uma linha: o que esta variante é.
 
-Hipótese: H# (experiments/hypotheses.md), ou "nenhuma (base)"
+Hipótese: H# (docs/experiments/hypotheses.md), ou "nenhuma (base)"
 Baseline: nome canônico da variante de comparação, ou n/a
 Diferença: uma frase dizendo o que muda em relação ao baseline.
 Autor: nome, AAAA-MM-DD

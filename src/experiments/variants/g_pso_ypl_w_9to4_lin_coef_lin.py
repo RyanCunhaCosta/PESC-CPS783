@@ -1,6 +1,6 @@
 """PSO híbrido com coeficientes de aceleração variando no tempo.
 
-Hipótese: H7 (experiments/hypotheses.md)
+Hipótese: H7 (docs/experiments/hypotheses.md)
 Baseline: G-PSO-YPL-w_9to4_lin
 Diferença: c1 e c2 variam linearmente no tempo (c1 de 1,5 a 1,2 e c2 de 1,5 a 1,8), em vez de constantes em 2,0.
 Autor: Ryan Costa, 2026-12-04

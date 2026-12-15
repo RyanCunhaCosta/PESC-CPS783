@@ -18,7 +18,7 @@ Exemplos::
     # tabela-resumo em data/outputs/tables/
     uv run cflp-table
 
-    # lista as variantes (nome, hipótese, baseline); sem --list, gera experiments/index.md
+    # lista as variantes (nome, hipótese, baseline); sem --list, gera docs/experiments/index.md
     uv run cflp-variants --list
 
     # o que muda entre duas configurações (com um nome só, compara com o baseline declarado)
@@ -47,7 +47,7 @@ from src.reporting.summary_table import tabela_markdown, tabela_resumo
 from src.reporting.viewer.build import SELECAO_INICIAL, gerar
 from src.utils.paths import DIR_RODADAS, DIR_TABELAS, INSTANCIAS_TRABALHO, RAIZ
 
-ARQUIVO_VARIANTES = RAIZ / "experiments" / "index.md"
+ARQUIVO_VARIANTES = RAIZ / "docs" / "experiments" / "index.md"
 
 
 # ---------------------------------------------------------------------------
@@ -94,7 +94,7 @@ def tabela(args: argparse.Namespace) -> None:
 
 
 def variantes(args: argparse.Namespace) -> None:
-    """Lista as variantes (``--list``) ou gera ``experiments/index.md`` a partir de ``src/experiments/variants/``."""
+    """Lista as variantes (``--list``) ou gera ``docs/experiments/index.md`` a partir de ``variants/``."""
     if args.list:
         listar()
         return
@@ -152,7 +152,9 @@ def _configurar_tabela(parser: argparse.ArgumentParser) -> None:
 
 
 def _configurar_variantes(parser: argparse.ArgumentParser) -> None:
-    parser.add_argument("--list", action="store_true", help="lista as variantes em vez de gerar experiments/index.md")
+    parser.add_argument(
+        "--list", action="store_true", help="lista as variantes em vez de gerar docs/experiments/index.md"
+    )
     parser.set_defaults(func=variantes)
 
 
@@ -174,7 +176,7 @@ def _configurar_visualizador(parser: argparse.ArgumentParser) -> None:
 COMANDOS: dict[str, tuple[Callable[[argparse.ArgumentParser], None], str]] = {
     "run": (_configurar_rodar, "executa as rodadas do trabalho"),
     "table": (_configurar_tabela, "gera a tabela-resumo"),
-    "variants": (_configurar_variantes, "lista as variantes ou gera experiments/index.md"),
+    "variants": (_configurar_variantes, "lista as variantes ou gera docs/experiments/index.md"),
     "diff": (_configurar_diferenca, "mostra o que muda entre duas configurações"),
     "viewer": (_configurar_visualizador, "gera a página com o corte do tempo"),
 }

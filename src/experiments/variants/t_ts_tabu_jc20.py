@@ -1,6 +1,6 @@
 """T-TS com o tamanho da lista tabu proporcional à instância.
 
-Hipótese: H16 (experiments/hypotheses.md)
+Hipótese: H16 (docs/experiments/hypotheses.md)
 Baseline: T-TS
 Diferença: a lista tabu tem (J + C)/20 posições, em vez de 8.
 Autor: Ryan Costa, 2026-12-07

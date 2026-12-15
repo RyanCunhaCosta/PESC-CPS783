@@ -1,4 +1,4 @@
-"""Rodadas, registro em disco, migração, tabela-resumo e visualizador."""
+"""Rodadas, registro em disco, tabela-resumo e visualizador."""
 
 from __future__ import annotations
 
@@ -16,7 +16,6 @@ from src.experiments.runner import executar_rodada, rodadas_pendentes
 from src.reporting.summary_table import tabela_markdown, tabela_resumo
 from src.reporting.viewer.build import cortar
 from src.utils.paths import DIR_RODADAS
-from tools.migrate_run_records import migrar_registro
 
 
 def test_cortar_usa_a_ultima_melhoria_ate_o_instante() -> None:
@@ -117,7 +116,7 @@ def test_distribuir_vagas_mantem_quem_continua_e_libera_quem_terminou() -> None:
 
 @pytest.mark.slow
 def test_registros_gravados_estao_no_formato_atual() -> None:
-    """Os JSONs da campanha (migrados por ``tools/migrate_run_records.py``) batem com os parâmetros das variantes."""
+    """Os JSONs da campanha estão no formato atual e batem com os parâmetros das variantes."""
     arquivos = sorted(DIR_RODADAS.glob("[!_]*/*/seed_*.json"))
     if not arquivos:
         pytest.skip("sem rodadas gravadas")
@@ -125,18 +124,3 @@ def test_registros_gravados_estao_no_formato_atual() -> None:
         dados = json.loads(arquivo.read_text(encoding="utf-8"))
         assert dados["versao_registro"] == VERSAO_REGISTRO, arquivo
         assert dados["parametros"] == parametros_da_variante(dados["variante"]), arquivo
-
-
-def test_migracao_e_idempotente() -> None:
-    plano = {
-        "mh": "G-TS", "instancia": "I_50", "semente": 0,
-        "parametros": {
-            "tamanho_lista_tabu": None, "divisor_lista_tabu": 8, "max_iter": None, "max_iter_sem_melhoria": None,
-            "vizinhanca_n22": False, "troca_flexivel": False, "relink_periodo": None, "relink_elites": 5,
-            "relink_pontos": 10,
-        },
-    }
-    migrado = migrar_registro(plano)
-    assert migrado["variante"] == "G-TS" and "mh" not in migrado and migrado["versao_registro"] == 2
-    assert migrado["parametros"]["relink"] is None and migrado["parametros"]["path_relinking"] is None
-    assert migrar_registro(migrado) == migrado

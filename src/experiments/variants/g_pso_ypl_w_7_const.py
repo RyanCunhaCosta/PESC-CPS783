@@ -1,6 +1,6 @@
 """PSO híbrido com inércia constante (controle negativo).
 
-Hipótese: H6 (experiments/hypotheses.md)
+Hipótese: H6 (docs/experiments/hypotheses.md)
 Baseline: G-PSO-YPL-w_9to4_lin
 Diferença: inércia constante em 0,7 (`w_inicial = w_final = 0,7`) em vez de 0,9 a 0,4.
 Autor: Ryan Costa, 2026-12-04

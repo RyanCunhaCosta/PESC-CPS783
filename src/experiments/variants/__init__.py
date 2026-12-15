@@ -6,5 +6,5 @@ rodam com a metaheurística do tipo de ``PARAMETROS``. Arquivos cujo nome começ
 não são carregados.
 
 O catálogo (``src/experiments/catalog.py``) descobre os arquivos desta pasta sozinho: para acrescentar uma
-variante, copie ``_modelo.py``. A lista gerada está em ``experiments/index.md``.
+variante, copie ``_modelo.py``. A lista gerada está em ``docs/experiments/index.md``.
 """

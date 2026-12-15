@@ -1,6 +1,6 @@
 """G-PSO-YP com path relinking dentro da busca, além do final.
 
-Hipótese: H22 (experiments/hypotheses.md)
+Hipótese: H22 (docs/experiments/hypotheses.md)
 Baseline: G-PSO-YP-w_9to4_lin-pr
 Diferença: três path relinkings dentro do prazo J (a 25%, 50% e 75%, até J/40 cada) além do final; a solução melhor
     entra no enxame (path_relinking.periodicos = 3).

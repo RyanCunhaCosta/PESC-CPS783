@@ -91,8 +91,8 @@ def test_hipotese_existe_em_docs(nome: str) -> None:
         return
     codigo = hipotese.split()[0]
     assert re.fullmatch(r"H\d+", codigo), f"{nome}: hipótese '{hipotese}' fora do formato H#"
-    texto = (RAIZ / "experiments" / "hypotheses.md").read_text(encoding="utf-8")
-    assert f"| {codigo} |" in texto, f"{nome}: {codigo} não está em experiments/hypotheses.md"
+    texto = (RAIZ / "docs" / "experiments" / "hypotheses.md").read_text(encoding="utf-8")
+    assert f"| {codigo} |" in texto, f"{nome}: {codigo} não está em docs/experiments/hypotheses.md"
 
 
 def test_nomes_unicos_e_ordenados() -> None:

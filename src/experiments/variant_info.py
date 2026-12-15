@@ -4,11 +4,11 @@ Tudo aqui é derivado dos próprios arquivos (o ``NOME`` e as linhas padronizada
 documentação gerada nunca se afasta do que está em ``src/experiments/variants/``:
 
 - ``fichas()``: uma ficha por arquivo (nome, alias, campos da taxonomia, hipótese, baseline);
-- ``tabela_de_nomes()`` e ``documento_markdown()``: as tabelas de ``experiments/index.md``;
+- ``tabela_de_nomes()`` e ``documento_markdown()``: as tabelas de ``docs/experiments/index.md``;
 - ``selecionar_por_hipotese()``: as variantes de uma hipótese (mais os baselines), para ``cflp-run --hypothesis``;
 - ``relatorio_diferenca()``: o que muda entre duas configurações (``cflp-diff``).
 
-O formato do nome está em ``experiments/taxonomy.md``.
+O formato do nome está em ``docs/experiments/taxonomy.md``.
 """
 
 import re
@@ -172,13 +172,13 @@ def por_hipotese_markdown() -> str:
 
 
 def documento_markdown() -> str:
-    """Conteúdo completo de ``experiments/index.md``."""
+    """Conteúdo completo de ``docs/experiments/index.md``."""
     return (
         f"{CABECALHO_DOCUMENTO}\n\n"
         "# Variantes\n\n"
         f"{len(VARIANTES)} variantes. "
-        "A convenção dos nomes está em `experiments/taxonomy.md`, as hipóteses em "
-        "`experiments/hypotheses.md` e o plano em `experiments/plan.md`. "
+        "A convenção dos nomes está em `docs/experiments/taxonomy.md`, as hipóteses em "
+        "`docs/experiments/hypotheses.md` e o plano em `docs/experiments/plan.md`. "
         "Cada linha vem de um arquivo de `src/experiments/variants/`.\n\n"
         "O alias é o nome curto para gráficos: o algoritmo e, entre parênteses, só o que difere do padrão "
         "(construtiva `G`, inércia `w_9to4_lin`, sem extras).\n\n"

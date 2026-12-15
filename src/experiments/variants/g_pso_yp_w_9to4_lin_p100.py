@@ -1,6 +1,6 @@
 """G-PSO-YP com 100 partículas, em vez de 30.
 
-Hipótese: H17 (experiments/hypotheses.md)
+Hipótese: H17 (docs/experiments/hypotheses.md)
 Baseline: G-PSO-YP-w_9to4_lin
 Diferença: o enxame tem 100 partículas (n_particulas passa de 30 para 100).
 Autor: Ryan Costa, 2026-12-09

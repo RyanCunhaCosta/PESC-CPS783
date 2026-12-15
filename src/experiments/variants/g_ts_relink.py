@@ -1,6 +1,6 @@
 """Busca Tabu com path relinking entre soluções elite.
 
-Hipótese: H12 (experiments/hypotheses.md)
+Hipótese: H12 (docs/experiments/hypotheses.md)
 Baseline: G-TS
 Diferença: aplica path relinking entre soluções elite visitadas pela Busca Tabu.
 Autor: Ryan Costa, 2026-12-04

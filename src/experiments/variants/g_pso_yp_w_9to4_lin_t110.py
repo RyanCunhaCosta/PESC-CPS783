@@ -1,6 +1,6 @@
 """G-PSO-YP com prazo de 1,1 J, sem path relinking (controle de tempo).
 
-Hipótese: H19 (experiments/hypotheses.md)
+Hipótese: H19 (docs/experiments/hypotheses.md)
 Baseline: G-PSO-YP-w_9to4_lin
 Diferença: o prazo passa de J para 1,1 J (o mesmo tempo total de `-pr`).
 Autor: Ryan Costa, 2026-12-11

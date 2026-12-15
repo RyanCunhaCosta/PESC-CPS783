@@ -1,6 +1,6 @@
 """PSO híbrido com inércia adaptativa.
 
-Hipótese: H4 (experiments/hypotheses.md)
+Hipótese: H4 (docs/experiments/hypotheses.md)
 Baseline: G-PSO-YPL-w_9to4_lin
 Diferença: inércia adaptativa (ajustada pela taxa de partículas que melhoram), em vez do cronograma linear.
 Autor: Ryan Costa, 2026-12-04

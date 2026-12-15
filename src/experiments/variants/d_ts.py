@@ -1,6 +1,6 @@
 """Busca Tabu partindo da gulosa por demanda decrescente.
 
-Hipótese: H1 (experiments/hypotheses.md)
+Hipótese: H1 (docs/experiments/hypotheses.md)
 Baseline: G-TS
 Diferença: construtiva `D` (gulosa por demanda decrescente) em vez de `G` (gulosa por custo de transporte).
 Autor: Ryan Costa, 2026-12-04

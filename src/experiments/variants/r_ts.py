@@ -1,6 +1,6 @@
 """Busca Tabu partindo de uma solução aleatória viável.
 
-Hipótese: H3 (experiments/hypotheses.md)
+Hipótese: H3 (docs/experiments/hypotheses.md)
 Baseline: G-TS
 Diferença: construtiva aleatória (sorteada com a semente) em vez da gulosa.
 Autor: equipe do projeto (repositório inicial); migrado para experiments/ em 2026-12-04

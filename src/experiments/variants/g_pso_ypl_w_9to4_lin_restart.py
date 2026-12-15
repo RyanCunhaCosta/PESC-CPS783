@@ -1,6 +1,6 @@
 """PSO híbrido com reinício por estagnação.
 
-Hipótese: H8 (experiments/hypotheses.md)
+Hipótese: H8 (docs/experiments/hypotheses.md)
 Baseline: G-PSO-YPL-w_9to4_lin
 Diferença: reinicializa os 40% piores quando o gbest não melhora por L iterações, em vez de nunca reiniciar.
 Autor: Ryan Costa, 2026-12-04

@@ -30,13 +30,13 @@ Comandos úteis para trabalhar com as variantes:
 uv run cflp-variants --list             # nome, hipótese e baseline de cada variante
 uv run cflp-run --hypothesis H9 --instances I_50 --seeds 2 --time-factor 0.1   # variantes da hipótese e baselines
 uv run cflp-diff G-PSO-YP-w_9to4_lin G-PSO-YPL-w_9to4_lin                 # o que muda entre duas configurações
-uv run cflp-variants                       # regenera experiments/index.md (rode depois de criar ou editar uma variante)
+uv run cflp-variants                       # regenera docs/experiments/index.md (rode depois de criar ou editar uma variante)
 ```
 
 ## 1. Nova variante do PSO
 
 Cada variante é **um arquivo em `src/experiments/variants/`**. O nome do arquivo é o nome canônico da taxonomia
-(`experiments/taxonomy.md`) em minúsculas, com `-` trocado por `_` (por exemplo,
+(`docs/experiments/taxonomy.md`) em minúsculas, com `-` trocado por `_` (por exemplo,
 `src/experiments/variants/g_pso_ypl_w_9to4_lin.py`). O arquivo segue sempre o mesmo molde:
 
 1. docstring com `Hipótese`, `Baseline`, `Diferença`, `Autor` e as seções `Nocional`, `Objetivo` e `Referências`
@@ -73,7 +73,7 @@ uv run cflp-run --variants <NOME> --instances I_50 --seeds 2 --time-factor 0.1
 O catálogo (`src/experiments/catalog.py`) descobre o arquivo sozinho. Os testes de `tests/test_variants.py`
 conferem o molde: o arquivo bate com o nome, o nome segue a taxonomia, o baseline importado é o do docstring, os
 parâmetros são do tipo certo e coerentes com o nome, a parada é só por tempo e o docstring está completo. Depois,
-rode `uv run cflp-variants` para regenerar `experiments/index.md` (um teste confere que ele está atualizado).
+rode `uv run cflp-variants` para regenerar `docs/experiments/index.md` (um teste confere que ele está atualizado).
 
 Os exemplos prontos são `src/experiments/variants/g_pso_y_w_9to4_lin.py`, `g_pso_yp_w_9to4_lin.py` e
 `g_pso_ypl_w_9to4_lin.py` (a ablação Y, YP, YPL). Se a variação for um parâmetro ou componente novo (um perfil de
@@ -232,7 +232,7 @@ camada `metaheuristics` e só importa `domain`, `utils` e `heuristics` (`tests/t
 - [ ] `uv run pytest` e `uv run pytest -m slow` passam (o segundo inclui a referência das 40 variantes em
       `tests/golden/`; se a mudança altera resultados de propósito, regenere-a com
       `uv run python tests/golden/gerar.py` e explique no commit);
-- [ ] `uv run ruff check src tests tools` e `uv run mypy` sem erros;
+- [ ] `uv run ruff check src tests` e `uv run mypy` sem erros;
 - [ ] o arquivo novo abre com uma docstring que explica o método;
 - [ ] um teste rápido roda: `uv run cflp-run --variants <NOME> --instances I_50 --seeds 2 --time-factor 0.1`;
 - [ ] se mudou uma variante que já tem rodadas gravadas, use um nome novo (outro arquivo em

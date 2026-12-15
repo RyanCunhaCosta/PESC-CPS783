@@ -1,6 +1,6 @@
 """PSO híbrido combinando as melhores variações isoladas.
 
-Hipótese: H13 (experiments/hypotheses.md)
+Hipótese: H13 (docs/experiments/hypotheses.md)
 Baseline: G-PSO-YPL-w_9to4_lin
 Diferença: combina inércia adaptativa, fechamento de facilidade e reinício (exemplo; depende dos resultados).
 Autor: Ryan Costa, 2026-12-04

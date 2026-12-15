@@ -39,7 +39,7 @@ def test_aliases_exemplos_e_unicos() -> None:
 
 
 def test_documento_gerado_esta_atualizado() -> None:
-    arquivo = RAIZ / "experiments" / "index.md"
+    arquivo = RAIZ / "docs" / "experiments" / "index.md"
     assert arquivo.read_text(encoding="utf-8") == documento_markdown(), "rode `uv run cflp-variants`"
 
 

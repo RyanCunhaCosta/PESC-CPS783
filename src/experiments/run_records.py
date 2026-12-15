@@ -52,8 +52,7 @@ class RegistroRodada:
         parametros: o ``PARAMETROS`` da variante usado na rodada, como dicionário (aninhado como os parâmetros:
             ``dinamica``, ``codificacao`` e os recursos opcionais, ``None`` quando desligados).
         data_hora: quando a rodada terminou.
-        versao_registro: formato do arquivo (2 desde a v1.1; o 1 tinha ``mh`` e ``parametros`` plano, e é
-            convertido por ``tools/migrate_run_records.py``).
+        versao_registro: formato do arquivo (2 desde a v1.1; o 1 tinha ``mh`` e ``parametros`` plano).
 
     """
 
