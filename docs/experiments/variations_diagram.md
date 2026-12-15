@@ -1,9 +1,9 @@
 # Diagrama das variações testadas
 
 Cada seta sai da variante base e leva à variante que muda um único fator, com o rótulo da hipótese
-testada (ver `experiments/hypotheses.md` e `experiments/experiments.md`).
+testada (ver `docs/experiments/hypotheses.md` e `docs/experiments/experiments.md`).
 
-- Todas as 40 variantes já foram rodadas (verde); os resultados estão em `experiments/experiments.md`.
+- Todas as 40 variantes já foram rodadas (verde); os resultados estão em `docs/experiments/experiments.md`.
 - Setas cheias: uma hipótese que muda um fator a partir da base.
 - Setas tracejadas: H13, que combina as variantes `adapt`, `restart` e `close`.
 - Pontilhado: comparação de controle (o `t110` tem o mesmo prazo que o `pr`, sem path relinking).

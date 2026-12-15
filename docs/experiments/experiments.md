@@ -1,11 +1,11 @@
 # Fichas de experimentos
 
-Cada experimento aponta para uma hipótese de `experiments/hypotheses.md` (coluna **Hipótese**, que é a chave).
+Cada experimento aponta para uma hipótese de `docs/experiments/hypotheses.md` (coluna **Hipótese**, que é a chave).
 Todos já foram rodados; a coluna **Status** resume o resultado. Os de path relinking (E18 a E22) estão detalhados
-em `experiments/path_relinking_results.md`.
+em `docs/experiments/path_relinking_results.md`.
 
 Cada variante tem um arquivo em `src/experiments/variants/` (molde em `_modelo.py`); a lista gerada está em
-`experiments/index.md`.
+`docs/experiments/index.md`.
 
 ## Protocolo comum
 
@@ -58,9 +58,28 @@ Cada variante tem um arquivo em `src/experiments/variants/` (molde em `_modelo.p
 | E21.3 | H21 | `G-PSO-YP-w_9to4_lin-pr_rand` | `G-PSO-YP-w_9to4_lin-pr` | `path_relinking.guia = "aleatoria"` | I_500, I_700, I_1000 | 5 | 3 h 20 | Avg | E18.1 | rodado: muda pouco o custo; a guia mais distante não se mostra necessária |
 | E22.1 | H22 | `G-PSO-YP-w_9to4_lin-pr_per` | `G-PSO-YP-w_9to4_lin-pr` | `path_relinking.periodicos = 3` (PR dentro do prazo; a solução entra no enxame) | I_500, I_700, I_1000 | 10 | 6 h 40 | Avg | E18.1 | rodado: o melhor PSO, cerca de 1,5% abaixo de `pr` nas três instâncias |
 
-## Custo total do piloto (E1 a E13)
+## Decisões de implementação das variantes
 
-- Variantes de PSO (13 experimentos): cerca de 24,4 h de CPU.
-- Variantes de TS (3 experimentos): cerca de 1,1 h de CPU.
-- Total: cerca de 25,5 h de CPU, ou perto de 4,3 h de relógio com 6 processos (use o mesmo número de processos em todas as rodadas, porque a parada é por tempo).
-- Esses números são estimativas e supõem as 3 instâncias e 5 sementes acima. O E13.1 só entra depois dos outros.
+- **N2_2 (`n22`)** é a troca parcial (`partial_swap.py`), uma variante do N2. Movimento
+  `(c1, c2, f1, f2, q)`, gerado só quando as duas cargas diferem (se forem iguais, é o N2).
+- **Construtiva `D` (`demanda`)**: mesma ordem de abertura da gulosa, clientes por demanda decrescente. É viável nas 13
+  instâncias, mas o BIni é bem pior que o da gulosa (próximo ao da aleatória).
+- **`ord_cost`**: ordem global por `min_j c_ij`, uma aproximação da gulosa (que ordena por custo para cada facilidade).
+- **Inércia**: `exp` usa taxa 3; `quad` é `w_i + (w_f - w_i) f²`; `adapt` usa a faixa [0, 1] do artigo (`w_inicial=1,0`,
+  `w_final=0,0`) e a fração de partículas que melhoraram o pbest na iteração anterior.
+- **`bin_vel`**: PSO binário clássico no bloco de abertura (bit sorteado com `sig(v)`), sem recalibrar `vmax` e `xlim`.
+- **`restart`**: limite de 100 iterações (o do artigo, 10, reiniciaria quase sempre: o gbest passa mais de 99% das
+  iterações em sequências sem melhoria de 10 ou mais, medido na I_50 e na I_300) e 40% das partículas.
+- **`close`**: fechamento de facilidade na busca local, no núcleo numba (`fechar_facilidade`).
+- **`relink`**: período de 10 iterações, 5 elites e até 10 pontos por caminho, no vetor de abertura
+  (`src/heuristics/relinking/opening_space.py`); no PSO o melhor ponto só entra na melhor solução da rodada, e na Busca Tabu a busca
+  continua do ponto se ele superar a melhor solução.
+- **Combinação (`w_adapt-close-restart`)**: junta `adapt`, `close` e `restart` como exemplo de
+  combinação.
+- **`n2flex` (H14, 2026-12-05)**: troca única por par de clientes (a melhor entre a total e a parcial), avaliada numa só
+  passada (`flexible_swap.py`); usa os mesmos movimentos de 4 e 5 posições e não pode ser usada com `n22`.
+- **Construtiva `T` (H15, 2026-12-05)**: a gulosa com os empates das duas ordenações sorteados com a semente
+  (`greedy.py`). Os custos de transporte são inteiros e muito repetidos, então 10 sementes dão 10 custos iniciais
+  distintos, na faixa de ±1% do custo da gulosa. Na toy não há efeito (não há empates que importem). Só o TS usa a `T`: o PSO já tem muitas partes aleatórias, e a diferença ficaria dentro da margem de erro.
+- **`tabu_jc20` (H16, 2026-12-07)**: lista tabu com (J + C)/20 posições, fixa durante a execução (campo
+  `divisor_lista_tabu`), aplicada a `G-TS`, `T-TS` e `G-TS-n2flex`.

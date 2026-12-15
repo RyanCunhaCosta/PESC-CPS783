@@ -229,9 +229,8 @@ camada `metaheuristics` e só importa `domain`, `utils` e `heuristics` (`tests/t
 
 ## Antes de terminar
 
-- [ ] `uv run pytest` e `uv run pytest -m slow` passam (o segundo inclui a referência das 40 variantes em
-      `tests/golden/`; se a mudança altera resultados de propósito, regenere-a com
-      `uv run python tests/golden/gerar.py` e explique no commit);
+- [ ] `uv run pytest` e `uv run pytest -m slow` passam (o segundo roda uma campanha curta com todas as variantes e
+      confere os registros gravados);
 - [ ] `uv run ruff check src tests` e `uv run mypy` sem erros;
 - [ ] o arquivo novo abre com uma docstring que explica o método;
 - [ ] um teste rápido roda: `uv run cflp-run --variants <NOME> --instances I_50 --seeds 2 --time-factor 0.1`;

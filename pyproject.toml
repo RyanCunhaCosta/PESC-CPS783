@@ -45,7 +45,7 @@ packages = ["src"]
 testpaths = ["tests"]
 pythonpath = [".", "tests"]
 addopts = "-m 'not slow'"
-markers = ["slow: rodadas longas (golden, campanha, registros); rode com uv run pytest -m slow"]
+markers = ["slow: rodadas longas (campanha curta, registros gravados, variantes de path relinking); rode com uv run pytest -m slow"]
 
 [tool.ruff]
 line-length = 120

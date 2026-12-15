@@ -1,12 +1,12 @@
 # Fichas de hipóteses
 
-Cada hipótese tem um ID (`H#`) que é a chave da tabela de experimentos (`experiments/experiments.md`).
+Cada hipótese tem um ID (`H#`) que é a chave da tabela de experimentos (`docs/experiments/experiments.md`).
 Todas são **hipóteses de trabalho**: a direção do efeito vem da literatura ou da intuição, e a
 magnitude só será estimada depois de um piloto. Status: ver a coluna Status de `experiments.md` (pilotos e validação já rodados).
 
 ## Convenção dos nomes
 
-A convenção, os campos, os tokens dos extras e a tabela final de nomes estão em `experiments/taxonomy.md`.
+A convenção, os campos, os tokens dos extras e a tabela final de nomes estão em `docs/experiments/taxonomy.md`.
 Resumo: `<construtiva>-<algoritmo>[-<estrutura>-<inercia>][-<extras em ordem alfabética>]`.
 
 ## Tabela de hipóteses

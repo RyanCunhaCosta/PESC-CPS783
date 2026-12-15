@@ -178,7 +178,7 @@ def documento_markdown() -> str:
         "# Variantes\n\n"
         f"{len(VARIANTES)} variantes. "
         "A convenção dos nomes está em `docs/experiments/taxonomy.md`, as hipóteses em "
-        "`docs/experiments/hypotheses.md` e o plano em `docs/experiments/plan.md`. "
+        "`docs/experiments/hypotheses.md` e os experimentos em `docs/experiments/experiments.md`. "
         "Cada linha vem de um arquivo de `src/experiments/variants/`.\n\n"
         "O alias é o nome curto para gráficos: o algoritmo e, entre parênteses, só o que difere do padrão "
         "(construtiva `G`, inércia `w_9to4_lin`, sem extras).\n\n"

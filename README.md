@@ -59,7 +59,7 @@ explica cada parte e roda tudo na instância de exemplo.
 │   │   │                               diferenças), progress (barras), cli (comandos)
 │   │   └── variants/                   um .py por variante (NOME, CONSTRUTIVA, PARAMETROS) e _modelo.py
 │   └── reporting/                      summary_table (BIni/Best/Gap...) e viewer (página com corte do tempo)
-├── tests/                              testes (pytest), um arquivo por pasta de src/; golden/ e references/
+├── tests/                              testes (pytest), um arquivo por pasta de src/; references/ tem as implementações de referência
 ├── notebooks/
 │   ├── assignment.ipynb                  apresentação do trabalho na toy
 │   └── history/                      notebooks originais (Busca Tabu v1 e v2, PSO), só como registro
@@ -124,8 +124,8 @@ pip install -e . pytest jupyter
 Com o pip, os comandos dos próximos passos ficam sem o `uv run` na frente.
 
 **4. Confira se está tudo funcionando** rodando os testes (cerca de um minuto). Os testes marcados como lentos
-(a referência das 40 variantes, a campanha curta e os registros gravados) ficam de fora; `-m slow` roda só eles
-(cerca de dois minutos):
+(a campanha curta, os registros gravados e as variantes de path relinking) ficam de fora; `-m slow` roda só eles
+(cerca de um minuto):
 
 ```powershell
 uv run pytest
