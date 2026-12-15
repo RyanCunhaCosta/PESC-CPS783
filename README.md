@@ -24,7 +24,7 @@ desempate sorteado, `D` por demanda ou `R` aleatória. As bases são:
 | `G-PSO-YP-w_9to4_lin` | populacional | PSO com abertura `y` e prioridade dos clientes |
 | `G-PSO-YPL-w_9to4_lin` | populacional | PSO-YP com busca local no gbest (PSO híbrido) |
 
-Nos textos e no notebook, as três variantes do PSO aparecem também como PSO-Y, PSO-P e PSO-H.
+Nos textos e no notebook, as três bases do PSO aparecem com o nome curto: PSO-Y, PSO-YP e PSO-YPL.
 
 As outras variantes ligam um recurso por vez sobre uma base (outra inércia, troca flexível, reinício, path
 relinking etc.). A lista completa, com hipóteses e baselines, está em [`docs/experiments/index.md`](docs/experiments/index.md)
@@ -201,7 +201,7 @@ Outros comandos úteis:
   retomar e dividir o trabalho entre computadores.
 - A melhor solução de cada rodada é conferida por um verificador independente
   (`verificar_viabilidade`, em `src/domain/feasibility.py`) antes de ser gravada.
-- O decodificador do PSO e a busca local do PSO-H rodam compilados com numba. A primeira chamada em cada
+- O decodificador do PSO e a busca local do PSO-YPL rodam compilados com numba. A primeira chamada em cada
   processo compila as funções (alguns segundos) e grava um cache em `__pycache__/`; as rodadas seguintes
   já começam compiladas. Como a parada é por tempo, a compilação não muda a duração da rodada, só quantas
   iterações cabem nela.

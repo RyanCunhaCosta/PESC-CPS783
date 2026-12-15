@@ -58,12 +58,12 @@ OTIMO_TOY = 7932  # ótimo da toy (test_exact.py)
 
 PSO_POR_SIGLA = {
     "PSO-Y": _pso(usar_prioridade=False, busca_local=False),
-    "PSO-P": _pso(usar_prioridade=True, busca_local=False),
-    "PSO-H": _pso(usar_prioridade=True, busca_local=True),
+    "PSO-YP": _pso(usar_prioridade=True, busca_local=False),
+    "PSO-YPL": _pso(usar_prioridade=True, busca_local=True),
 }
 
 
-@pytest.mark.parametrize(("sigla", "custo"), [("PSO-P", 7962), ("PSO-H", OTIMO_TOY)])
+@pytest.mark.parametrize(("sigla", "custo"), [("PSO-YP", 7962), ("PSO-YPL", OTIMO_TOY)])
 def test_pso_reproduz_notebook_na_toy(toy: Instance, sigla: str, custo: int) -> None:
     for semente in range(3):
         r = pso(toy, PSO_POR_SIGLA[sigla], gulosa, semente)
@@ -86,10 +86,10 @@ def test_pso_com_limite_de_tempo(i50: Instance, sigla: str) -> None:
     assert r.custo <= r.custo_inicial
 
 
-PSO_YPL = PSO_POR_SIGLA["PSO-H"]
+PSO_YPL = PSO_POR_SIGLA["PSO-YPL"]
 
 
-DIN, COD = PSO_POR_SIGLA["PSO-H"].dinamica, PSO_POR_SIGLA["PSO-H"].codificacao
+DIN, COD = PSO_POR_SIGLA["PSO-YPL"].dinamica, PSO_POR_SIGLA["PSO-YPL"].codificacao
 
 
 @pytest.mark.parametrize(

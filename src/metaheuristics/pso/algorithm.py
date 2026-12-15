@@ -20,7 +20,7 @@ movimento ao espaço discreto, a partícula continua contínua e um decodificado
 guloso a transforma numa solução. Assim as equações da aula são usadas sem mudança,
 e o decodificador garante capacidade e conflitos por construção.
 
-**Hibridização.** Na variante PSO-H, sempre que o gbest melhora numa iteração
+**Hibridização.** Na variante PSO-YPL, sempre que o gbest melhora numa iteração
 (e é viável), a busca local é aplicada à solução dele. O resultado da busca
 local não volta para o enxame (a posição do gbest não muda): ele só entra na
 melhor solução da rodada. Assim o enxame mantém a sua dinâmica, e a busca local

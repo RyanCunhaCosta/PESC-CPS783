@@ -85,10 +85,10 @@ def test_linha_de_comando(tmp_path: Path, capsys: pytest.CaptureFixture[str]) ->
 
 def test_pastas_com_underscore_nao_entram_na_tabela(tmp_path: Path) -> None:
     # rodadas substituídas ficam em runs/_replaced/<data>/<MH>/<instância>/ e não podem ser lidas
-    antigo = tmp_path / "_replaced" / "2026-12-02" / "PSO-H" / "I_600"
+    antigo = tmp_path / "_replaced" / "2026-12-02" / "PSO-YPL" / "I_600"
     antigo.mkdir(parents=True)
     (antigo / "seed_00.json").write_text("{}", encoding="utf-8")
-    sem_nome = tmp_path / "_replaced" / "PSO-H"
+    sem_nome = tmp_path / "_replaced" / "PSO-YPL"
     sem_nome.mkdir(parents=True)
     (sem_nome / "seed_00.json").write_text("{}", encoding="utf-8")
     assert carregar_rodadas(tmp_path).empty

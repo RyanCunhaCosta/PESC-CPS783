@@ -162,7 +162,7 @@ Para a **Busca Tabu** usar o movimento, inclua-o em `avaliar_vizinhanca` e `apli
 (`neighborhood.py`) e defina o movimento inverso em `moves.py` (é ele que entra na lista tabu). Isso muda os
 resultados da TS; se a ideia for comparar, crie uma nova sigla no catálogo em vez de alterar a TS atual.
 
-Para a **busca local do PSO-H** (`src/heuristics/local_search/`), a lógica fica no núcleo compilado com numba
+Para a **busca local do PSO-YPL** (`src/heuristics/local_search/`), a lógica fica no núcleo compilado com numba
 (`first_improvement_kernel.py`): escreva o movimento como laços simples sobre arrays NumPy (sem objetos Python,
 dicionários ou conjuntos) e decore com `@numba.njit(cache=True)`.
 

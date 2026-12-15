@@ -1,4 +1,4 @@
-r"""Busca local de primeira melhora, usada pelo PSO híbrido (PSO-H).
+r"""Busca local de primeira melhora, usada pelo PSO híbrido (PSO-YPL).
 
 Método
 ------
