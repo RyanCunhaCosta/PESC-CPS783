@@ -70,7 +70,8 @@ explica cada parte e roda tudo na instância de exemplo.
 │       ├── tables/                     tabelas-resumo (cflp-table)
 │       └── viewer.html                 página com corte do tempo (cflp-viewer, fora do git)
 └── docs/
-    ├── moodle/                         enunciado e critérios (assignment/), slides (lectures/), leituras (readings/)
+    ├── references.md                   referências (artigos e material da disciplina; os PDFs ficam fora do git)
+    ├── moodle/                         enunciado e critérios (assignment/) e a lista do material da disciplina
     ├── experiments/                    documentação dos experimentos: taxonomia, hipóteses, plano, diagrama e o
     │                                   índice gerado das variantes
     ├── report/                         relatório final

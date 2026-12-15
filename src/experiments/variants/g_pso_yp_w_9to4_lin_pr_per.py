@@ -16,7 +16,7 @@ Objetivo
 
 Referências
     - Glover, F.; Laguna, M.; Martí, R. (2000). Fundamentals of scatter search and path relinking. Control and
-      Cybernetics, 29(3), 653-684. Arquivo: docs/articles/path relinking.pdf
+      Cybernetics, 29(3), 653-684.
     - Documento do grupo: Pseudocodigo_Path_Relinking.docx (Renan, 2026-12-09).
 """
 

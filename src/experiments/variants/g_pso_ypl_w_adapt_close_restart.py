@@ -21,11 +21,9 @@ Implementação
 Referências
     - Al-Arbo, A. A.; Al-Arbo, Y. (2026). Adaptive Random-key Particle Swarm Optimization with DC-closure
       Local Search for a Two-stage Fixed-charge Transportation Benchmark. Int. J. of Intelligent Engineering
-      and Systems, 19(4). Arquivo: docs/articles/Adaptive Random-key Particle Swarm Optimization with
-      DC-closure LocalSearch for a Two-stage Fixed-charge Transportation Benchmar.pdf
+      and Systems, 19(4). DOI: 10.22266/ijies2026.0430.51.
     - Jakubcová, M.; Máca, P.; Pech, P. (2014). A Comparison of Selected Modifications of the Particle Swarm
-      Optimization Algorithm. Journal of Applied Mathematics, 2014, 293087. Arquivo: docs/articles/A
-      Comparison of Selected Modifications of the Particle Swarm.pdf
+      Optimization Algorithm. Journal of Applied Mathematics, 2014, 293087. DOI: 10.1155/2014/293087.
 """
 
 from dataclasses import replace

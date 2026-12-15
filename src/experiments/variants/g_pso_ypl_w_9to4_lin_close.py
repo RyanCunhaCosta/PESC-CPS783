@@ -22,8 +22,7 @@ Implementação
 Referências
     - Al-Arbo, A. A.; Al-Arbo, Y. (2026). Adaptive Random-key Particle Swarm Optimization with DC-closure
       Local Search for a Two-stage Fixed-charge Transportation Benchmark. Int. J. of Intelligent Engineering
-      and Systems, 19(4). Arquivo: docs/articles/Adaptive Random-key Particle Swarm Optimization with
-      DC-closure LocalSearch for a Two-stage Fixed-charge Transportation Benchmar.pdf
+      and Systems, 19(4). DOI: 10.22266/ijies2026.0430.51.
 """
 
 from dataclasses import replace

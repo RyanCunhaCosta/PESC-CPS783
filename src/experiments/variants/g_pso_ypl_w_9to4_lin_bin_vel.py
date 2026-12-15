@@ -22,11 +22,9 @@ Implementação
 Referências
     - Checklist do colega do projeto (anotações de planejamento), item correspondente.
     - Jordehi, A. R.; Jasni, J. (2015). Particle swarm optimisation for discrete optimisation problems: a
-      review. Artificial Intelligence Review, 43, 243-258 (seção 3.2.1). Arquivo: docs/articles/Particle
-      swarm optimisation for discrete optimisation.pdf
+      review. Artificial Intelligence Review, 43, 243-258 (seção 3.2.1). DOI: 10.1007/s10462-012-9373-8.
     - Kennedy, J.; Eberhart, R. (1997). A discrete binary version of the particle swarm algorithm. Proc.
-      IEEE SMC, 4104-4108. Arquivo:
-      docs/articles/A_discrete_binary_version_of_the_particle_swarm_algorithm.pdf
+      IEEE SMC, 4104-4108.
 """
 
 from dataclasses import replace

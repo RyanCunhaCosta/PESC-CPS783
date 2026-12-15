@@ -21,8 +21,7 @@ Referências
     - Checklist do colega do projeto (anotações de planejamento), item correspondente.
     - Lai, C.-M.; Chiu, C.-C.; Liu, W.-C.; Yeh, W.-C. (2019). A novel nondominated sorting simplified swarm
       optimization for multi-stage capacitated facility location problems. Applied Soft Computing, 84,
-      105684 (reparos aleatório, por custo e por utilidade). Arquivo: docs/articles/A novel nondominated
-      sorting simplified swarm optimization.pdf
+      105684 (reparos aleatório, por custo e por utilidade). DOI: 10.1016/j.asoc.2019.105684.
 """
 
 from dataclasses import replace

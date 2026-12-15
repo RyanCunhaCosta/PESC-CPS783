@@ -1,6 +1,6 @@
 r"""Laço principal do PSO (Otimização por Enxame de Partículas) com decodificador guloso.
 
-Pseudocódigo, seguindo o slide 18 do tema 10 (``docs/moodle/lectures/10_tema10_particle_swarm_optimization.pdf``)::
+Pseudocódigo, seguindo o slide 18 do tema 10 da disciplina (PSO; ver ``docs/references.md``)::
 
     inicializar posições x_k e velocidades v_k ao acaso; x_0 <- construtiva  # representation.py
     decodificar cada x_k numa solução e avaliar                              # decoder.py

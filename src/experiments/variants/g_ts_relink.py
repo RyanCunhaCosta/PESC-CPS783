@@ -21,9 +21,9 @@ Implementação
 
 Referências
     - Glover, F.; Laguna, M.; Martí, R. (2000). Fundamentals of scatter search and path relinking. Control
-      and Cybernetics, 29(3), 653-684. Arquivo: docs/articles/path relinking.pdf
-    - Glover, F. A Template for Scatter Search and Path Relinking. Arquivo: docs/articles/path relinking
-      97.pdf
+      and Cybernetics, 29(3), 653-684.
+    - Glover, F. (1998). A template for scatter search and path relinking. Artificial Evolution (AE 1997),
+      LNCS 1363, Springer, 1-51.
 """
 
 from dataclasses import replace

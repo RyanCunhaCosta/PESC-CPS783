@@ -19,8 +19,7 @@ Implementação
 Referências
     - Checklist do colega do projeto (anotações de planejamento), item correspondente.
     - Jakubcová, M.; Máca, P.; Pech, P. (2014). A Comparison of Selected Modifications of the Particle Swarm
-      Optimization Algorithm. Journal of Applied Mathematics, 2014, 293087. Arquivo: docs/articles/A
-      Comparison of Selected Modifications of the Particle Swarm.pdf
+      Optimization Algorithm. Journal of Applied Mathematics, 2014, 293087. DOI: 10.1155/2014/293087.
 """
 
 from dataclasses import replace

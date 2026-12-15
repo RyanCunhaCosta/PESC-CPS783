@@ -12,6 +12,8 @@ Consultado em: 2026-11-22
 
 ## Conteúdo por tema → arquivos locais
 
+Os PDFs (slides e leituras) ficam só na cópia local, fora do git; estão no Moodle da disciplina.
+
 | Tema | Item no Moodle | Arquivo local |
 |---|---|---|
 | 1. Introdução ao Curso | Introdução ao Curso (slides) | `lectures/01_tema1_introducao_curso.pdf` |
@@ -38,10 +40,10 @@ Consultado em: 2026-11-22
 | 12. Ant Colony Optimization | ACO (slides) | `lectures/12_tema12_ant_colony_optimization.pdf` |
 | Códigos para a Mochila 0-1 | MHs_Mochila01 (notebook com todas as MHs + tabela comparativa) | `readings/mochila_01_mhs_comparativo.ipynb` |
 | Códigos para a Mochila 0-1 | Guloso_BL (guloso por densidade + busca local swap) | `readings/mochila_01_guloso_busca_local.ipynb` |
-| Trabalho Computacional | Grupos, enunciado (CFLP com conflitos) e solução inicial gulosa (páginas) | `trabalhos/.later/enunciado/enunciado_trabalho_computacional.md` |
+| Trabalho Computacional | Grupos, enunciado (CFLP com conflitos) e solução inicial gulosa (páginas) | `assignment/statement.md` |
 | Trabalho Computacional | Instância toy.txt | `data/inputs/toy.txt` |
-| Trabalho Computacional | Classe Instance e leitura do arquivo (notebook) | `trabalhos/.later/enunciado/classe_instance_leitura_entrada.ipynb` |
-| Trabalho Computacional | Instruções (critérios de avaliação, página, 29/11) | `trabalhos/criterios/instrucoes_avaliacao.md` |
+| Trabalho Computacional | Classe Instance e leitura do arquivo (notebook) | `assignment/classe_instance_leitura_entrada.ipynb` |
+| Trabalho Computacional | Instruções (critérios de avaliação, página, 29/11) | `assignment/grading_criteria.md` |
 | Trabalho Computacional | Instâncias I_50 … I_1000 (13 arquivos, baixados em 30/11) | `data/inputs/I_*.txt` |
 
 Trabalho computacional: grupo Renan Barbosa e Ryan Costa, com TS e PSO. Ainda não há listas de exercícios no Moodle.

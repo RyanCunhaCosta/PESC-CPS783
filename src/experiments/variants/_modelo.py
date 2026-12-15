@@ -12,7 +12,7 @@ Objetivo
     O que o experimento quer medir.
 
 Referências
-    - Autor (ano). Título. Veículo. Arquivo: docs/articles/... (se houver).
+    - Autor (ano). Título. Veículo. DOI (se houver). Acrescente a referência também em docs/references.md.
 
 Para criar uma variante nova: copie este arquivo para ``src/experiments/variants/<nome_canonico>.py`` (nome canônico
 em minúsculas, com ``-`` trocado por ``_``), preencha o docstring e declare ``NOME``, ``CONSTRUTIVA`` e

@@ -42,3 +42,8 @@ data/outputs/viewer.html
 
 # arquivos de backup do claude
 .claude
+
+# PDFs de terceiros (artigos, slides e leituras da disciplina): ficam só na cópia local; ver docs/references.md
+docs/articles/*.pdf
+docs/moodle/lectures/*.pdf
+docs/moodle/readings/*.pdf
