@@ -50,7 +50,9 @@ markers = ["slow: rodadas longas (campanha curta, registros gravados, variantes 
 [tool.ruff]
 line-length = 120
 target-version = "py311"
+# docs/ (scripts da apresentação) e os notebooks antigos ficam fora do lint, mesmo quando passados pelo nome
 extend-exclude = ["notebooks/history", "docs"]
+force-exclude = true
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "D"]
