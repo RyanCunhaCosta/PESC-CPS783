@@ -22,11 +22,9 @@ desempate sorteado, `D` por demanda ou `R` aleatória. As principais variantes, 
 | `G-TS-n2flex-tabu_jc20` | ponto a ponto | a mesma Busca Tabu, mas com tamanho de lista dependente da instância |
 | `T-TS-n2flex` | ponto a ponto | Busca Tabu idêntica à variante G-TS-n2flex, mas há sorteio para desempatar ordenação |
 | `T-TS-n2flex-tabu_jc20` | ponto a ponto | a mesma Busca Tabu anterior, mas com tamanho de lista dependente da instância |
-
 | `G-PSO-Y-w_9to4_lin` | populacional | PSO com partícula só de abertura `y`; clientes em ordem fixa por demanda |
 | `G-PSO-YP-w_9to4_lin` | populacional | PSO com abertura `y` e prioridade dos clientes |
 | `G-PSO-YPL-w_9to4_lin` | populacional | PSO-YP com busca local no gbest (PSO híbrido) |
-
 | `G-PSO-YP-w_9to4_lin-pr` | populacional | PSO com abertura `y` e prioridade dos clientes coom aplicação de path-relinking no final |
 | `G-TS-n2flex-pr` | ponto a ponto | idêntica à G-TS-n2flex, mas com aplicação de path-relinking no final |
 
