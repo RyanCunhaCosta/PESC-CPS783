@@ -12,22 +12,30 @@ custo fixo mais custo de transporte. O enunciado completo está em
 
 Metaheurísticas implementadas: Busca Tabu (ponto a ponto) e PSO com decodificador guloso (populacional), em 40
 variantes. Cada variante é um arquivo em [`src/experiments/variants/`](src/experiments/variants/), nomeado pela
-taxonomia em [`docs/experiments/taxonomy.md`](docs/experiments/taxonomy.md)
+taxonomia em [`experiments/taxonomy.md`](experiments/taxonomy.md)
 (`<construtiva>-<algoritmo>[-<estrutura>-<inércia>][-extras]`). A construtiva é `G` gulosa, `T` gulosa com
-desempate sorteado, `D` por demanda ou `R` aleatória. As bases são:
+desempate sorteado, `D` por demanda ou `R` aleatória. As principais variantes, expostas na apresentação do trabalho, foram:
 
 | Nome | Tipo | Descrição |
 |---|---|---|
-| `G-TS` | ponto a ponto | Busca Tabu com as vizinhanças N1 (realocação) e N2 (troca), avaliação por delta vetorizada, partindo da gulosa |
-| `R-TS` | ponto a ponto | a mesma Busca Tabu, partindo de uma solução aleatória viável sorteada com a semente |
+| `G-TS-n2flex` | ponto a ponto | Busca Tabu com as vizinhanças N1 (realocação) e N2 (a melhor entre troca total ou parcial), avaliação por delta vetorizada, partindo da gulosa - lista tabu de tamanho 8 |
+| `G-TS-n2flex-tabu_jc20` | ponto a ponto | a mesma Busca Tabu, mas com tamanho de lista dependente da instância |
+| `T-TS-n2flex` | ponto a ponto | Busca Tabu idêntica à variante G-TS-n2flex, mas há sorteio para desempatar ordenação |
+| `T-TS-n2flex-tabu_jc20` | ponto a ponto | a mesma Busca Tabu anterior, mas com tamanho de lista dependente da instância |
+
 | `G-PSO-Y-w_9to4_lin` | populacional | PSO com partícula só de abertura `y`; clientes em ordem fixa por demanda |
 | `G-PSO-YP-w_9to4_lin` | populacional | PSO com abertura `y` e prioridade dos clientes |
 | `G-PSO-YPL-w_9to4_lin` | populacional | PSO-YP com busca local no gbest (PSO híbrido) |
 
-Nos textos e no notebook, as três bases do PSO aparecem com o nome curto: PSO-Y, PSO-YP e PSO-YPL.
+| `G-PSO-YP-w_9to4_lin-pr` | populacional | PSO com abertura `y` e prioridade dos clientes coom aplicação de path-relinking no final |
+| `G-TS-n2flex-pr` | ponto a ponto | idêntica à G-TS-n2flex, mas com aplicação de path-relinking no final |
+
+
+
+Nos textos e no notebook, as três variantes do PSO aparecem também como PSO-Y, PSO-P e PSO-H.
 
 As outras variantes ligam um recurso por vez sobre uma base (outra inércia, troca flexível, reinício, path
-relinking etc.). A lista completa, com hipóteses e baselines, está em [`docs/experiments/index.md`](docs/experiments/index.md)
+relinking etc.). A lista completa, com hipóteses e baselines, está em [`experiments/index.md`](experiments/index.md)
 (gerada por `uv run cflp-variants`).
 
 Para entender o código, comece pelo notebook [`notebooks/assignment.ipynb`](notebooks/assignment.ipynb), que
@@ -51,16 +59,18 @@ explica cada parte e roda tudo na instância de exemplo.
 │   ├── exact/                          milp (ótimo da toy)
 │   ├── metaheuristics/
 │   │   ├── stopping.py                 critério de parada
-│   │   ├── incumbent.py                melhor solução da rodada e curva de convergência (TS e PSO)
 │   │   ├── stages.py                   variantes em etapas (TS + TS, TS + PSO) com elite compartilhada
 │   │   ├── tabu_search/                parameters, tabu_list, selection (aspiração), algorithm (laço)
 │   │   └── pso/                        parameters, encoding (chaves aleatórias ou binário), dynamics, swarm,
-│   │                                   extensions (recursos opcionais), algorithm
+│   │                                   incumbent (melhor da rodada), extensions (recursos opcionais), algorithm
 │   ├── experiments/                    catalog, runner (uma rodada), run_records (JSON), variant_info (fichas e
 │   │   │                               diferenças), progress (barras), cli (comandos)
 │   │   └── variants/                   um .py por variante (NOME, CONSTRUTIVA, PARAMETROS) e _modelo.py
 │   └── reporting/                      summary_table (BIni/Best/Gap...) e viewer (página com corte do tempo)
-├── tests/                              testes (pytest), um arquivo por pasta de src/; references/ tem as implementações de referência
+├── experiments/                        documentação dos experimentos: taxonomia, hipóteses, plano, diagrama e o
+│                                       índice gerado das variantes
+├── tools/                              migrate_run_records.py (conversão única dos JSONs para o formato 2)
+├── tests/                              testes (pytest), um arquivo por pasta de src/; golden/ e references/
 ├── notebooks/
 │   ├── assignment.ipynb                  apresentação do trabalho na toy
 │   └── history/                      notebooks originais (Busca Tabu v1 e v2, PSO), só como registro
@@ -71,12 +81,9 @@ explica cada parte e roda tudo na instância de exemplo.
 │       ├── tables/                     tabelas-resumo (cflp-table)
 │       └── viewer.html                 página com corte do tempo (cflp-viewer, fora do git)
 └── docs/
-    ├── references.md                   referências (artigos e material da disciplina; os PDFs ficam fora do git)
-    ├── moodle/                         enunciado e critérios (assignment/) e a lista do material da disciplina
-    ├── experiments/                    documentação dos experimentos: taxonomia, hipóteses, plano, diagrama e o
-    │                                   índice gerado das variantes
+    ├── moodle/                         enunciado e critérios (assignment/), slides (lectures/), leituras (readings/)
     ├── report/                         relatório final
-    └── presentation/                   tabelas e animações da apresentação, e os scripts/ que as geram
+    └── presentation/                   slides da apresentação
 ```
 
 Cada arquivo de `src/` tem uma única responsabilidade e abre com uma docstring que explica a parte do método que
@@ -126,8 +133,8 @@ pip install -e . pytest jupyter
 Com o pip, os comandos dos próximos passos ficam sem o `uv run` na frente.
 
 **4. Confira se está tudo funcionando** rodando os testes (cerca de um minuto). Os testes marcados como lentos
-(a campanha curta, os registros gravados e as variantes de path relinking) ficam de fora; `-m slow` roda só eles
-(cerca de um minuto):
+(a referência das 40 variantes, a campanha curta e os registros gravados) ficam de fora; `-m slow` roda só eles
+(cerca de dois minutos):
 
 ```powershell
 uv run pytest
@@ -186,9 +193,9 @@ Outros comandos úteis:
 | O quê | Comando (a partir da raiz) |
 |---|---|
 | Reexecutar o notebook e salvar as saídas | `uv run jupyter nbconvert --to notebook --execute --inplace notebooks/assignment.ipynb` |
-| Verificação de estilo e tipos | `uv run ruff check src tests` e `uv run mypy` |
+| Verificação de estilo e tipos | `uv run ruff check src tests tools` e `uv run mypy` |
 | Listar as variantes (nome, hipótese, baseline) | `uv run cflp-variants --list` |
-| Regenerar `docs/experiments/index.md` | `uv run cflp-variants` |
+| Regenerar `experiments/index.md` | `uv run cflp-variants` |
 | O que muda entre duas variantes | `uv run cflp-diff G-PSO-YP-w_9to4_lin G-PSO-YPL-w_9to4_lin` |
 | Ajuda dos comandos | `uv run cflp-run --help` |
 
@@ -203,7 +210,7 @@ Outros comandos úteis:
   retomar e dividir o trabalho entre computadores.
 - A melhor solução de cada rodada é conferida por um verificador independente
   (`verificar_viabilidade`, em `src/domain/feasibility.py`) antes de ser gravada.
-- O decodificador do PSO e a busca local do PSO-YPL rodam compilados com numba. A primeira chamada em cada
+- O decodificador do PSO e a busca local do PSO-H rodam compilados com numba. A primeira chamada em cada
   processo compila as funções (alguns segundos) e grava um cache em `__pycache__/`; as rodadas seguintes
   já começam compiladas. Como a parada é por tempo, a compilação não muda a duração da rodada, só quantas
   iterações cabem nela.
